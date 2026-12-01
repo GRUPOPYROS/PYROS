@@ -1,0 +1,58 @@
+import {test,expect} from '@playwright/test';
+test.beforeEach(async({context})=>{
+  await context.route(/^https?:\/\//,route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+});
+test('guarda dos pares distintos, recarga y recupera el anterior desde IndexedDB',async({page})=>{
+  await page.goto('/');
+  const a=page.getByLabel('Registro A',{exact:true}),b=page.getByLabel('Registro B',{exact:true});
+  await expect(a).toHaveValue('FLEX-005');
+  await page.getByRole('button',{name:'Guardar comparación'}).click();
+  await expect(page.getByRole('status')).toContainText('guardada');
+  await b.selectOption('SAFFIRE-V-2');
+  await page.getByRole('button',{name:'Guardar comparación'}).click();
+  await expect(page.getByRole('status')).toContainText('guardada');
+  await page.reload();
+  await expect(b).toHaveValue('SAFFIRE-V-2');
+  await page.getByRole('button',{name:/Cuaderno/}).click();
+  await page.getByRole('dialog').getByText('FLEX-005 / FLEX-006',{exact:true}).locator('../..').getByRole('button',{name:'Recuperar'}).click();
+  await expect(a).toHaveValue('FLEX-005');await expect(b).toHaveValue('FLEX-006');
+  await page.getByRole('button',{name:'Abrir fuente de FLEX-005'}).click();
+  await expect(page.getByRole('dialog')).toContainText('tabla IX');
+  const url=await page.getByRole('link',{name:'Ver página local'}).getAttribute('href');
+  const source=await page.request.get(url!);
+  expect(source.headers()['content-type']).toContain('text/html');
+  expect(await source.text()).toContain('FLEX-005');
+});
+test('el jurado predice, revela cámaras sincronizadas, pausa y reinicia sin WebGL',async({page})=>{
+  await page.addInitScript(()=>{
+    const original=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(kind:string,...args:unknown[]){
+      if(kind.includes('webgl')) return null;
+      return Reflect.apply(original,this,[kind,...args]);
+    } as typeof original;
+  });
+  await page.goto('/');await page.getByRole('button',{name:/Modo jurado/}).click();
+  const reveal=page.getByRole('button',{name:/Revelar comparación/});
+  await expect(reveal).toBeDisabled();
+  await page.getByRole('button',{name:'Más redondeada'}).click();await reveal.click();
+  await expect(page.getByText('La llama pierde su punta.')).toBeVisible();
+  const time=page.getByLabel('Tiempo de simulación');
+  await expect.poll(async()=>parseFloat((await time.innerText()).replace(',','.'))).toBeGreaterThan(1);
+  await page.getByRole('button',{name:'Pausar'}).click();
+  const t=await time.innerText();await page.waitForTimeout(350);await expect(time).toHaveText(t);
+  await expect(page.locator('canvas:visible')).toHaveCount(2);
+  await expect(page.getByText('Sección 2D',{exact:false}).first()).toBeVisible();
+  await page.getByRole('button',{name:'Reiniciar',exact:true}).click();await expect(time).toHaveText(/^0[.,]0 s$/);
+  const overflows=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);
+  expect(overflows).toBe(false);
+});
+test('consulta evidencia local y explica una medición ausente',async({page})=>{
+  await page.goto('/');await page.getByRole('button',{name:'AI Scientist',exact:true}).click();
+  await page.getByRole('button',{name:'¿Qué presión se registró?'}).click();
+  await expect(page.getByText(/760 mmHg/).first()).toBeVisible();
+  await page.getByRole('button',{name:'FLEX-005 · Fragmento'}).click();
+  await expect(page.getByRole('dialog')).toContainText('FLEX-005');await page.keyboard.press('Escape');
+  await page.getByLabel('Tu pregunta').fill('¿Cuál fue la temperatura máxima?');
+  await page.getByRole('button',{name:'Consultar',exact:true}).click();
+  await expect(page.locator('.response')).toContainText(/no hay evidencia suficiente/i);
+});
