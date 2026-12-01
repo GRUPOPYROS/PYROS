@@ -1,0 +1,16 @@
+import {readdirSync} from 'node:fs';
+import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
+
+function tests(dir) {
+  return readdirSync(dir,{withFileTypes:true}).flatMap(entry => {
+    const file = join(dir,entry.name);
+    if (entry.isDirectory()) return entry.name==='e2e' ? [] : tests(file);
+    return /\.test\.(?:[cm]?js|tsx?)$/.test(file) ? [file] : [];
+  });
+}
+const files=tests('test').sort();
+if (!files.length) throw new Error('No se encontraron pruebas unitarias ni de integración');
+const coverage=process.argv.includes('--coverage') ? ['--experimental-test-coverage','--test-coverage-include=src/**'] : [];
+const result=spawnSync(process.execPath,['--experimental-strip-types','--test',...coverage,...files],{stdio:'inherit'});
+process.exitCode=result.status ?? 1;
