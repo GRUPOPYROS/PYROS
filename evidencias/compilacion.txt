@@ -1,0 +1,13 @@
+> pyros-microgravity-lab@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 37 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                          0.71 kB │ gzip:  0.47 kB
+dist/assets/engine.worker-hP9qs25N.js    1.55 kB
+dist/assets/index-AX5z5RWW.css          23.82 kB │ gzip:  6.43 kB
+dist/assets/index-DG-GWCto.js          273.31 kB │ gzip: 85.92 kB
+✓ built in 2.71s

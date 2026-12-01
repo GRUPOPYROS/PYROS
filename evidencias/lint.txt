@@ -1,0 +1,2 @@
+> pyros-microgravity-lab@1.0.0 lint
+> eslint src test scripts playwright.config.ts vite.config.ts eslint.config.js

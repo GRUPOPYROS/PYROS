@@ -8,7 +8,7 @@
 | Herramienta | Uso | Integrante(s) |
 |---|---|---|
 | Claude Code (extensión de VS Code, modelo Claude Opus 5.5) | Redacción de documentos, planificación por fases, scaffolding y comandos de Git | Sebastián |
-| PENDIENTE | PENDIENTE | Paula |
+| Codex, con la skill `prograsistida` | Especificación de v1, catálogo y contraste de fuentes, interfaz, motor, MCP, pruebas, investigación y materiales de defensa | Implementación asistida por encargo del equipo. La revisión y la aprobación corresponden a Paula Gallardo y Sebastián Rosero. |
 
 Instrucciones persistentes para el agente: `AGENTS.md` (importado por `CLAUDE.md`).
 
@@ -26,6 +26,8 @@ Instrucciones persistentes para el agente: `AGENTS.md` (importado por `CLAUDE.md
 ---
 
 ## Registro
+
+Las fases 0 y 1 conservan el registro histórico que ya estaba en el repositorio. Las decisiones de arquitectura que rigieron la implementación posterior se documentan en la entrada de v1. Las verificaciones de esta entrega atribuidas a Codex se hicieron mediante herramientas o inspección de archivos e imágenes.
 
 ### Fase 0: Contexto (2026-12-01) · `docs/initial-specification` · PR #1
 
@@ -59,6 +61,22 @@ Instrucciones persistentes para el agente: `AGENTS.md` (importado por `CLAUDE.md
   - Que el equipo revise `AGENTS.md`.
 - **Decisión:** se añadió `.gitattributes` (`eol=lf`), que no estaba en el plan, porque Git avisaba de conversiones LF→CRLF en Windows y el CI correrá en Linux.
 
+### Implementación y verificación de v1 (2026-12-01)
+
+**Instrucción del equipo.** Implementar el recorrido «elegir dos registros → comparar → guardar → recargar → recuperar», preparar una predicción sobre gravedad para el jurado y entregar evidencia para los siete rubros del curso. La especificación y los escenarios quedaron registrados antes de implementar las funciones, en `b1314d2`. [Criterios de aceptación](../spec/spec.md) · [Escenarios BDD](../spec/scenarios.feature)
+
+**Trabajo de Codex.** El agente coordinó la curación del catálogo, el puesto de investigación, la recuperación de citas y el motor. Contrastó las corridas con las tablas de los equipos de FLEX y Saffire. Para comprobar las dos filas FLEX, extrajo las páginas 19–20 impresas del informe, verificó que el texto recuperara los ID de ingeniería y las cifras y examinó las dos páginas renderizadas. Las observaciones, los resultados de simulación y las interpretaciones usan etiquetas distintas. [Fuentes y límites](fuentes-nasa.md)
+
+**Decisiones técnicas.** La arquitectura inicial contemplaba servicios FastAPI/PostgreSQL y un solucionador general de fluidos. Para presentar desde un portátil, la v1 usa catálogo versionado, IndexedDB, recuperación local y un modelo reducido con reloj fijo. El cliente puede pedir a Ollama que ordene referencias previamente seleccionadas. La medición del motor compara el mismo cálculo en el hilo principal y en un worker con cinco observaciones por modalidad. [Arquitectura](arquitectura.md) · [Método y mediciones](investigacion.md)
+
+**Comprobaciones ejecutadas.**
+
+- El cliente MCP abrió un proceso por `stdio`, descubrió las dos herramientas, enumeró seis corridas y consultó FLEX-005. La respuesta contiene 6.34 s y la tabla IX. El servidor devolvió un error ante un identificador ausente. La consulta negativa fue parte de la prueba de contrato. [Traza MCP](../evidencias/consulta-mcp.json) · [Prueba de integración](../test/backend/catalog-mcp.test.mjs)
+- Playwright ejecutó los recorridos de cuaderno, modo jurado con WebGL deshabilitado y preguntas con y sin evidencia en escritorio y tablet horizontal, con solicitudes externas bloqueadas. El tamaño de tablet corresponde a un viewport de Chromium. [Pruebas de navegador](../test/e2e/laboratorio.spec.ts)
+- El ensayo del hook introdujo deliberadamente una declaración inválida en un repositorio temporal. El hook detectó el error en el archivo preparado y admitió el commit al corregirlo. Se conserva la salida de ambas ejecuciones. [Salida del hook](../evidencias/prueba-hook.txt)
+
+**Participación humana.** Los nombres de Paula y Sebastián en el pitch identifican a quienes presentarán. La implementación descrita aquí corresponde al trabajo asistido de Codex. La revisión cruzada, el ensayo por los presentadores, la aprobación de PR y la decisión de publicar siguen a cargo del equipo.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso
@@ -67,4 +85,7 @@ Instrucciones persistentes para el agente: `AGENTS.md` (importado por `CLAUDE.md
 |---|---|---|---|---|
 | 1 | 0 | Por defecto, el agente firmó el commit `e21883f` con `Co-Authored-By: Claude`. El equipo quiere que solo figuren sus integrantes, porque la nota individual se mide por el historial de Git. Además, el agente reescribió el commit (`5386f53`, con `push --force-with-lease`) **después** de que el PR #1 ya se había unido con la versión original, así que `main` conserva el trailer en `e21883f`. | Lo señaló Sebastián. En la Fase 1, `git log origin/main` mostró que el merge usó `e21883f`. | Se añadió a `AGENTS.md` la regla de no poner trailers de IA. El historial de `main` **no** se reescribe, porque exigiría un force-push a la rama protegida; se deja documentado aquí. Lección: comprobar el estado del PR antes de reescribir una rama publicada. |
 | 2 | 1 | Al crear la rama con `git switch -c chore/repo-governance origin/main`, Git dejó configurado `origin/main` como upstream. Un `git push` sin argumentos habría intentado empujar a `main`. | El agente lo vio en la salida ("set up to track 'origin/main'"). | `git branch --unset-upstream`; la rama se publicará con `git push -u origin chore/repo-governance`. Lección: usar `--no-track` al ramificar desde una rama remota. |
-| 3 | — | PENDIENTE (el curso exige al menos 3 casos reales al cierre). | | |
+| 3 | AI Scientist | «¿Si subo la presión arderá más tiempo?» y «¿A qué presión estallaría un tanque?» devolvían citas de presión de la cámara. Esos registros solo informan de condiciones ya observadas. | Las dos consultas dieron una respuesta respaldada en apariencia durante las pruebas de recuperación. | Se acotaron las preguntas a intenciones descriptivas y a las variables del par seleccionado. Ambas consultas reciben «no hay evidencia suficiente». [Regresión de consultas](../test/frontend/research.test.ts) |
+| 4 | Comparación | Si una magnitud coincidía en dos estudios, la respuesta podía presentar como equivalentes un tejido y una gota estudiados con aparatos distintos. | Un caso sintético con presión igual y métodos y materiales diferentes exigió identificar esa limitación y falló. | La explicación examina plataforma, tipo y material. El caso quedó incluido entre las pruebas de interpretación. [Regresión de comparabilidad](../test/frontend/research.test.ts) |
+| 5 | Motor | La primera malla recortaba la parte alta de la llama terrestre. Una prueba que solo comprobaba qué llama era más alta seguía pasando. | Al inspeccionar el campo, la emisión en el borde superior llegó a 255 frente a un umbral de medida de 110. | Se amplió el margen por encima del emisor. En el paso 60 el borde quedó en 4 y una prueba verifica que las cuatro máscaras nominales caben dentro del sensor. [Resultados y método](investigacion.md) · [Prueba del motor](../test/sim-engine/model.test.ts) |
+| 6 | Evidencia sin conexión | El primer E2E esperaba un PDF al pulsar «Ver página local». El vínculo abría una ficha HTML de consulta. | La respuesta HTTP de la ficha FLEX tenía tipo `text/html`, distinto del que exigía la prueba. | El E2E comprueba el tipo real y busca el ID de corrida en el texto de la ficha. La ficha enlaza a dos páginas originales de NASA empaquetadas como PDF. [Prueba del recorrido](../test/e2e/laboratorio.spec.ts) · [Ficha local](../public/evidence/flex.html) · [PDF original](../public/evidence/flex-tabla-ix.pdf) |

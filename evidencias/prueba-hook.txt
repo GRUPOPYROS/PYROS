@@ -1,0 +1,8 @@
+Defecto bloqueado por pre-commit
+caso.mjs (1,6) Parsing error: Variable declaration expected.
+Hook PYROS · 1 archivo(s) del índice · 1 incidencia(s)
+Corrección admitida
+[master (root-commit) 2c236f5] fixture
+ 1 file changed, 1 insertion(+)
+ create mode 100644 caso.mjs
+Hook PYROS · 1 archivo(s) del índice · 0 incidencia(s)
