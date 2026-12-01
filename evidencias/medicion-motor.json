@@ -1,0 +1,79 @@
+{
+  "browser": "158.0.8127.37",
+  "platform": "win32 10.0.26200 x64",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-1265U",
+  "node": "v22.17.0",
+  "frames": 24,
+  "firstTick": 45,
+  "rounds": 5,
+  "output": [
+    {
+      "mode": "main",
+      "timerMs": 76.40000009536743,
+      "totalMs": 76.2000002861023,
+      "signature": 31074
+    },
+    {
+      "mode": "worker",
+      "timerMs": 0.10000038146972656,
+      "totalMs": 121.7000002861023,
+      "signature": 31074
+    },
+    {
+      "mode": "worker",
+      "timerMs": 0.09999990463256836,
+      "totalMs": 124,
+      "signature": 31074
+    },
+    {
+      "mode": "main",
+      "timerMs": 78.59999990463257,
+      "totalMs": 78.40000009536743,
+      "signature": 31074
+    },
+    {
+      "mode": "main",
+      "timerMs": 80.5,
+      "totalMs": 80.19999980926514,
+      "signature": 31074
+    },
+    {
+      "mode": "worker",
+      "timerMs": 0.09999990463256836,
+      "totalMs": 154.19999980926514,
+      "signature": 31074
+    },
+    {
+      "mode": "worker",
+      "timerMs": 0.09999990463256836,
+      "totalMs": 141.09999990463257,
+      "signature": 31074
+    },
+    {
+      "mode": "main",
+      "timerMs": 78.39999961853027,
+      "totalMs": 78.09999990463257,
+      "signature": 31074
+    },
+    {
+      "mode": "main",
+      "timerMs": 74.10000038146973,
+      "totalMs": 73.90000009536743,
+      "signature": 31074
+    },
+    {
+      "mode": "worker",
+      "timerMs": 0.09999990463256836,
+      "totalMs": 125.69999980926514,
+      "signature": 31074
+    }
+  ],
+  "main": {
+    "medianTimerMs": 78.39999961853027,
+    "medianTotalMs": 78.09999990463257
+  },
+  "worker": {
+    "medianTimerMs": 0.09999990463256836,
+    "medianTotalMs": 125.69999980926514
+  }
+}
