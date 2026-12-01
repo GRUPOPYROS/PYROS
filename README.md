@@ -2,7 +2,7 @@
 
 ¿Cómo cambia la forma de una llama cuando solo cambia la gravedad? PYROS invita al jurado a hacer una predicción, comparar dos cámaras sincronizadas y contrastar su respuesta con una fotografía de la NASA. El laboratorio también permite investigar seis corridas publicadas, guardar una comparación y volver a la tabla que respalda cada observación.
 
-Proyecto final de **Programación Asistida de Aplicaciones, USFQ**, de Paula Gallardo y Sebastián Rosero. [Guion de defensa y preguntas técnicas](docs/defensa.md) · [Ver la demo grabada](evidencias/demo-jurado.webm) · [Notas de la candidata v1.0](docs/release-v1.0.md)
+Proyecto final de **Programación Asistida de Aplicaciones, USFQ**, de Paula Gallardo y Sebastián Rosero. [Guía para Sebastián: instalar, probar y colaborar](docs/guia-para-sebastian.md) · [Guion de defensa](docs/defensa.md) · [Demo grabada](evidencias/demo-jurado.webm) · [Notas de la candidata v1.0](docs/release-v1.0.md)
 
 ![Pantalla inicial de PYROS en escritorio. El comparador muestra dos corridas FLEX y permite abrir sus fuentes.](evidencias/escritorio.png)
 
@@ -10,9 +10,11 @@ Proyecto final de **Programación Asistida de Aplicaciones, USFQ**, de Paula Gal
 
 **Con el ZIP de la entrega.** Instala Node.js 22.17 o posterior, extrae todo el ZIP y abre `ABRIR-PYROS.cmd` en Windows. En otros sistemas, ejecuta `node scripts/servir.mjs` desde la carpeta extraída. Con el servidor en marcha, abre la dirección local. Los datos, imágenes, tipografía y páginas de evidencia vienen en el paquete. [Inicio](http://127.0.0.1:4173/) · [Entrar directamente al modo jurado](http://127.0.0.1:4173/#jurado)
 
-**Desde un clon limpio.** La entrega completa está en la rama `ci/entrega-hackaton` del clon de trabajo y del respaldo Git. Puedes crear otra copia con `git clone -b ci/entrega-hackaton PYROS-entrega.bundle PYROS-revision`. Abre una terminal en la raíz de esa copia con Node.js 22.17 o posterior y npm. [Estado de publicación y revisión](docs/entrega.md)
+**Desde GitHub.** Con acceso al repositorio y Node.js 22.17 o posterior, abre una terminal y ejecuta estos comandos. La rama de entrega contiene el laboratorio, las pruebas y el material de defensa. [Estado de publicación y revisión](docs/entrega.md)
 
 ```sh
+git clone --branch ci/entrega-hackaton https://github.com/paugallardo-collab/PYROS.git
+cd PYROS
 npm ci
 npm run build
 node scripts/servir.mjs

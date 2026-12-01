@@ -14,4 +14,4 @@
 
 El comando `npm run test:coverage` también genera `coverage/lcov.info` para las herramientas de cobertura. Actions conserva ese archivo con el nombre `pyros-cobertura`.
 
-La edición v1.0 se verificó localmente. Quedan por registrar en GitHub los enlaces de las ejecuciones de Actions, sus artefactos y la revisión humana. [Entrega para revisión](../docs/entrega.md)
+La tabla conserva los resultados de la verificación local. Para comprobar la ejecución en GitHub y descargar los artefactos, abre el control `verificar` desde el PR de la entrega. [PR de integración](https://github.com/paugallardo-collab/PYROS/pull/4/checks) · [Historial de Actions](https://github.com/paugallardo-collab/PYROS/actions/workflows/ci.yml) · [Orden de revisión](../docs/entrega.md)

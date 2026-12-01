@@ -4,9 +4,14 @@ La rama que contiene el producto, las pruebas y la defensa es **ci/entrega-hacka
 
 ## Estado en GitHub
 
-La cuenta conectada fue `paugallardo-collab`. GitHub devolvió `viewerPermission: READ` y rechazó el push a `SebastianRKN/PYROS` con HTTP 403. Las ramas y sus commits están en el clon local. Para publicarlas en el repositorio original hace falta acceso de escritura para esa cuenta y aceptar la invitación si GitHub la solicita. La aprobación cruzada, los merges, las protecciones de rama y la publicación de la versión corresponden al equipo. [Repositorio](https://github.com/SebastianRKN/PYROS)
+Paula publicó la entrega en su repositorio privado y envió una invitación de escritura a **SebastianRKN**. La página de inicio abre la rama `ci/entrega-hackaton`, que contiene la aplicación completa. El historial conserva los commits de la propuesta y la gobernanza del repositorio de Sebastián. Los PR quedan abiertos para revisión del equipo. [Repositorio de Paula](https://github.com/paugallardo-collab/PYROS) · [Guía para Sebastián](guia-para-sebastian.md) · [Repositorio original](https://github.com/SebastianRKN/PYROS)
 
-## Cambios preparados para los PR
+## Orden de revisión de los PR
+
+1. [Base de gobernanza del repositorio](https://github.com/paugallardo-collab/PYROS/pull/1).
+2. [Catálogo NASA y servidor MCP](https://github.com/paugallardo-collab/PYROS/pull/2).
+3. [Laboratorio, cuaderno y reto de gravedad](https://github.com/paugallardo-collab/PYROS/pull/3).
+4. [Integración, demo y guía de colaboración](https://github.com/paugallardo-collab/PYROS/pull/4).
 
 | Rama de origen → base propuesta | Qué revisar | Cómo probar en esa rama |
 |---|---|---|
@@ -38,4 +43,4 @@ cd PYROS-revision
 git branch -r
 ```
 
-El clon principal ya tiene configurado como `origin` el repositorio en GitHub. En el clon restaurado desde el respaldo, `origin` apunta al propio bundle.
+El clon de trabajo usa `origin` para el repositorio de Paula y `upstream` para el original de Sebastián. En un clon restaurado desde el respaldo, `origin` apunta al propio bundle. Para recibir la versión más reciente con la guía de colaboración, utiliza el clon de GitHub descrito en el README.
