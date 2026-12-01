@@ -12,4 +12,6 @@
 | Distribución de latencias de diez lotes, máquina y versiones | [Mediciones](medicion-motor.json) · [Método](../docs/investigacion.md) |
 | Vulnerabilidades conocidas reportadas por el registro npm para el lockfile | [Auditoría npm](auditoria-npm.json) |
 
+El comando `npm run test:coverage` también genera `coverage/lcov.info` para las herramientas de cobertura. Actions conserva ese archivo con el nombre `pyros-cobertura`.
+
 La edición v1.0 se verificó localmente. Quedan por registrar en GitHub los enlaces de las ejecuciones de Actions, sus artefactos y la revisión humana. [Entrega para revisión](../docs/entrega.md)

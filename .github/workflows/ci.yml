@@ -19,6 +19,11 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run test:coverage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pyros-cobertura
+          path: coverage/lcov.info
+          if-no-files-found: error
       - run: node scripts/verificar-hook.mjs
       - run: npm run build
       - run: npm run demo:pack

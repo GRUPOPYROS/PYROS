@@ -1,4 +1,4 @@
-import {readdirSync} from 'node:fs';
+import {mkdirSync, readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 
@@ -11,6 +11,12 @@ function tests(dir) {
 }
 const files=tests('test').sort();
 if (!files.length) throw new Error('No se encontraron pruebas unitarias ni de integración');
-const coverage=process.argv.includes('--coverage') ? ['--experimental-test-coverage','--test-coverage-include=src/**'] : [];
+const coverage=[];
+if (process.argv.includes('--coverage')) {
+  mkdirSync('coverage', {recursive:true});
+  coverage.push('--experimental-test-coverage','--test-coverage-include=src/**',
+    '--test-reporter=tap','--test-reporter-destination=stdout',
+    '--test-reporter=lcov','--test-reporter-destination=coverage/lcov.info');
+}
 const result=spawnSync(process.execPath,['--experimental-strip-types','--test',...coverage,...files],{stdio:'inherit'});
 process.exitCode=result.status ?? 1;
