@@ -103,3 +103,16 @@ button,select{cursor:pointer}button{color:inherit}a{color:inherit}button:disable
 .rank-coverage.is-partial{color:#f0d27a}
 .rank-row{grid-template-columns:120px minmax(0,1fr) minmax(90px,28%) 52px 150px}
 @media(max-width:920px){.rank-row{grid-template-columns:100px 1fr 60px}}
+/* Explorador y cuaderno (RF-09, RF-13) */
+.explorer .panel{padding:18px;margin:14px 0}.explorer h2{font-size:17px;margin:2px 0 10px}
+.filter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;align-items:end;margin-bottom:10px}
+.range{border:1px solid var(--line);border-radius:6px;padding:6px 8px;display:flex;gap:6px}.range legend{font-size:12px;color:var(--sub);padding:0 4px}.range input{width:100%;min-width:0}
+.check{display:flex;gap:8px;align-items:center;font-size:14px}.run-list{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.run-list label{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel-alt)}.run-list small{color:var(--sub);margin-left:auto}
+.warnings{margin:6px 0 12px;padding-left:18px;color:#f0d27a;font-size:14px;line-height:1.45}
+.many{width:100%;font-size:14px}.many th,.many td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.many th small,.row-note{display:block;color:var(--sub);font-size:12px;font-weight:400}
+.many td.missing{color:var(--sub);font-style:italic}.many .cite{display:block;font-size:12px;color:#a5e0f4}
+.notebook-panel textarea{width:100%;font:inherit;background:var(--panel-alt);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
+.cites{border:1px solid var(--line);border-radius:6px;padding:8px;margin:10px 0;display:grid;gap:4px}.cites legend{font-size:12px;color:var(--sub)}
+.session-list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}.session-list li{display:flex;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:6px;padding:8px 10px}.session-list small{color:var(--sub)}.session-list p{margin:4px 0 0;font-size:14px}
+.scenario-panel textarea{width:100%;font:inherit;background:var(--panel-alt);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}

@@ -111,3 +111,38 @@ test('RF-11 · cada módulo muestra su etiqueta de origen',async({page})=>{
   await page.getByRole('button',{name:'Simulación',exact:true}).click();
   await expect(page.locator('[data-evidence="RESULTADO DEL MODELO"]')).toBeVisible();
 });
+test('RF-09/RF-13 · filtra, compara tres corridas, guarda la sesión con cita, recarga, recupera y exporta',async({page})=>{
+  await page.goto('/');await page.getByRole('button',{name:'Explorador',exact:true}).click();
+  await page.getByLabel('O₂ mínimo').fill('22');
+  await expect(page.locator('.run-list li')).toHaveCount(2);
+  await page.getByLabel('O₂ mínimo').fill('abc');
+  await expect(page.getByRole('alert')).toContainText('Rango inválido');
+  await page.getByRole('button',{name:'Limpiar filtros'}).first().click();
+  for (const id of ['SAFFIRE-I-1','SAFFIRE-III-1','FLEX-005']) await page.locator('.run-list label',{hasText:id}).locator('input').check();
+  const table=page.locator('table.many');
+  await expect(table.locator('thead th')).toHaveCount(5);
+  await expect(table.locator('tr',{hasText:'Velocidad de aire'})).toContainText('no reportado');
+  await expect(table.locator('tr',{hasText:'Presión'})).toContainText('kPa normalizados');
+  await expect(page.locator('.warnings')).toContainText('no es un experimento controlado');
+  await page.getByLabel('Título').fill('Flujo en Saffire');
+  await page.getByLabel('Nota del estudiante').fill('Cambia el flujo y la longitud de llama.');
+  await page.locator('.cites label',{hasText:'Saffire'}).first().locator('input').check();
+  await page.getByRole('button',{name:'Guardar sesión'}).click();
+  await expect(page.getByRole('status')).toContainText('guardada');
+  await page.reload();await page.getByRole('button',{name:'Explorador',exact:true}).click();
+  await expect(page.locator('.session-list li',{hasText:'Flujo en Saffire'})).toContainText('Cambia el flujo');
+  await page.locator('.session-list li',{hasText:'Flujo en Saffire'}).getByRole('button',{name:'Recuperar'}).click();
+  await expect(page.locator('table.many thead th')).toHaveCount(5);
+  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Exportar JSON'}).click()]);
+  const json=JSON.parse(await (await import('node:fs/promises')).readFile(await download.path(),'utf8'));
+  expect(json.format).toBe('pyros-cuaderno');
+  expect(json.sessions[0].citations[0].url).toMatch(/^https:\/\/ntrs\.nasa\.gov\//);
+});
+test('RF-13 · un escenario editado se guarda en el cuaderno y aparece en el explorador',async({page})=>{
+  await page.goto('/');await page.getByRole('button',{name:'Escenarios',exact:true}).click();
+  await page.getByLabel('Nota sobre este escenario').fill('Comparar con FM2 cuando haya datos.');
+  await page.getByRole('button',{name:'Guardar en cuaderno'}).click();
+  await expect(page.locator('.scenario-panel [role=status]')).toContainText('guardados en el cuaderno');
+  await page.getByRole('button',{name:'Explorador',exact:true}).click();
+  await expect(page.locator('.session-list li',{hasText:'Cabina tipo ISS'})).toContainText('escenario');
+});

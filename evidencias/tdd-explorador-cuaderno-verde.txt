@@ -1,0 +1,21 @@
+✔ RF-08 · el comparador lee el catálogo v2 y obtiene exactamente los registros v1 (5.8349ms)
+✔ RF-08 · cada corrida conserva su campaña y la plataforma de su investigación (0.7376ms)
+✔ RF-09 · sin filtros aparecen todas las corridas; los filtros categóricos combinan (5.2967ms)
+✔ RF-09 · los rangos usan valores normalizados (kPa, %, m/s) y respetan los faltantes (0.9654ms)
+✔ RF-09 · comparar tres corridas marca igualdades, diferencias y faltantes con unidad original (1.0251ms)
+✔ RF-09 · presión en mmHg y kPa se compara por su valor normalizado sin perder la unidad original (0.4898ms)
+✔ RF-09 · los avisos explican por qué el conjunto no es un experimento controlado (0.6619ms)
+✔ RF-09 · la comparación exige de 2 a MAX_COMPARE corridas distintas y conocidas (0.7694ms)
+✔ RF-09 · un rango abierto por un lado funciona y uno con texto no numérico se rechaza (0.2509ms)
+✔ RF-13 · una sesión guarda corridas, filtros, nota y citas con fecha y clave estables (2.2693ms)
+✔ RF-13 · se rechazan corridas o citas inexistentes y notas demasiado largas (0.8762ms)
+✔ RF-13 · al leer del navegador se valida la sesión y se descartan datos dañados (0.4438ms)
+✔ RF-13 · la exportación JSON incluye cada cita con su fuente completa (2.7322ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 428.0497

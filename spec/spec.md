@@ -42,7 +42,9 @@ Archivos: `model` = `test/sim-engine/model.test.ts`, `catalog` = `test/frontend/
 | RF-10 | Definir un escenario | schema: «un parámetro de escenario sin fuente…»; ranking: «los escenarios versionados resuelven sus fuentes…»; vm: «editar un valor con fuente lo convierte en SUPUESTO…»; e2e: «RF-10/RF-12 · el ranking explica cada variable…» |
 | RF-11 | Distinguir el origen de la información | e2e: «RF-11 · cada módulo muestra su etiqueta de origen»; `EvidenceTag` y `EVIDENCE_KINDS` |
 | RF-12 | Ordenar por similitud | ranking: 7 pruebas (determinismo, faltantes, unidades, pesos, gravedad parcial, límites); e2e: «RF-10/RF-12…» |
-| RF-09 · RF-13 | Comparar varias corridas · Guardar una sesión | PENDIENTE (siguiente bloque de la Fase 2) |
+| RF-09 | Comparar varias corridas | explore (`test/frontend/explore.test.ts`): 7 pruebas (filtros categóricos, rangos normalizados y abiertos, faltantes, relaciones, conversión mmHg/kPa, avisos, límites 2–6); e2e: «RF-09/RF-13 · filtra, compara tres corridas…» |
+| RF-13 | Guardar una sesión de investigación | sessions (`test/frontend/sessions.test.ts`): 4 pruebas (creación determinista, rechazo de datos inexistentes, validación al leer, exportación con citas); e2e: «RF-09/RF-13…», «RF-13 · un escenario editado se guarda…». Límite: una sesión de escenario se guarda y exporta, pero aún no se restaura en la vista Escenarios. |
+| RF-08 (comparador) | Validar el catálogo versionado | adapter (`test/frontend/adapter.test.ts`): el comparador lee v2 y obtiene exactamente los registros v1 |
 | RNF-01 | Presentar en tablet · Usar el laboratorio con teclado y lector de pantalla | e2e (proyectos escritorio y tablet): «accesibilidad del laboratorio…», «el jurado predice… sin WebGL»; `scripts/auditar-contraste.mjs` |
 | RNF-02 | Desconectar red externa | e2e: todas las pruebas bloquean dominios externos en `beforeEach` |
 | RNF-03 | Rechazar defecto | `scripts/verificar-hook.mjs` (pre-commit, en CI); hooks: 5 pruebas de los hooks del agente; CI: `npm audit --audit-level=high` |
