@@ -1,0 +1,51 @@
+# --- Secretos: nunca se versionan (solo .env.example) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Node / TypeScript (src/frontend, src/sim-engine) ---
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Cobertura y reportes de pruebas ---
+coverage/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+junit*.xml
+playwright-report/
+test-results/
+blob-report/
+
+# --- Python (src/backend, src/mcp-server) ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# --- Datos locales (documentos descargados, volúmenes) ---
+data/raw/
+pgdata/
+
+# --- Agente: configuración local personal ---
+.claude/settings.local.json
+
+# --- IDE / sistema operativo ---
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
