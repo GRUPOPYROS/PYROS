@@ -98,6 +98,22 @@ Las fases 0 y 1 conservan el registro histórico que ya estaba en el repositorio
 
 **Pendiente para Sebastián.** Revisar el diff y poder explicar en la defensa por qué la prueba anterior era tautológica y qué significa el umbral.
 
+### Bloque C1 · ViewModels MVVM (2026-12-01, rama `refactor/viewmodels`)
+
+**Qué hizo el agente.**
+- Escribió primero `test/frontend/viewmodels.test.ts`. En rojo falló con `ERR_MODULE_NOT_FOUND` porque los módulos no existían.
+- Extrajo la lógica a funciones puras (`comparison.logic.ts`, `catalog.logic.ts`, `scientist.logic.ts` y `simulation.logic.ts`).
+- Creó los hooks `useComparison`, `useCatalog`, `useScientist` y `useSimulation`.
+- Dejó `App.tsx` y `SimulationLab.tsx` como vistas. `App.tsx` pasó de 18 llamadas a `useState` a 4, y `SimulationLab.tsx` de 10 a 0.
+
+**Mejoras de comportamiento detectadas al extraer.**
+- `readSnapshot` mostraba al usuario el mensaje crudo de `JSON.parse` si la sesión guardada estaba corrupta. `parseSnapshot` lo traduce a «La sesión guardada no se pudo leer».
+- `orderCitations` conserva las citas que el ranking no menciona. Antes solo lo garantizaba `rankEvidence`.
+
+**Qué se verificó.** Las 5 pruebas nuevas pasaron de rojo a verde. En total pasan 27 unitarias y de integración y 8 E2E, con `tsc`, ESLint y build limpios. El worker se sigue empaquetando (`engine.worker-*.js`).
+
+**Pendiente para Sebastián.** Poder explicar la separación View / ViewModel / lógica pura y por qué las pruebas atacan la lógica pura y no los hooks: no hay React Testing Library en el proyecto.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso
@@ -111,3 +127,4 @@ Las fases 0 y 1 conservan el registro histórico que ya estaba en el repositorio
 | 5 | Motor | La primera malla recortaba la parte alta de la llama terrestre. Una prueba que solo comprobaba qué llama era más alta seguía pasando. | Al inspeccionar el campo, la emisión en el borde superior llegó a 255 frente a un umbral de medida de 110. | Se amplió el margen por encima del emisor. En el paso 60 el borde quedó en 4 y una prueba verifica que las cuatro máscaras nominales caben dentro del sensor. [Resultados y método](investigacion.md) · [Prueba del motor](../test/sim-engine/model.test.ts) |
 | 6 | Evidencia sin conexión | El primer E2E esperaba un PDF al pulsar «Ver página local». El vínculo abría una ficha HTML de consulta. | La respuesta HTTP de la ficha FLEX tenía tipo `text/html`, distinto del que exigía la prueba. | El E2E comprueba el tipo real y busca el ID de corrida en el texto de la ficha. La ficha enlaza a dos páginas originales de NASA empaquetadas como PDF. [Prueba del recorrido](../test/e2e/laboratorio.spec.ts) · [Ficha local](../public/evidence/flex.html) · [PDF original](../public/evidence/flex-tabla-ix.pdf) |
 | 7 | C2 · Motor | Las pruebas nuevas de altura por gravedad y de simetría pasaron desde el primer intento. Presentarlas como «TDD en rojo» habría sido falso: son pruebas de caracterización del comportamiento existente. Además, el primer intento de guardar la salida en rojo escribió en `/tmp`, que no existe en Git Bash de Windows, y produjo un archivo vacío. | La salida en rojo mostró ✔ en esas dos pruebas; el `grep` sobre el archivo de `/tmp` no devolvió nada. | Solo las tres pruebas de oxígeno cuentan como rojo→verde. Las otras se documentan como caracterización. La salida se guardó en el scratchpad de la sesión y luego en `evidencias/tdd-oxigeno-rojo.txt`. |
+| 8 | C1 · Refactor | Para reescribir `SimulationLab.tsx`, el agente lanzó un comando que mezclaba un heredoc de Python con un `node -e`. Bash avisó «here-document … delimited by end-of-file» y el agente creyó que no se había ejecutado. Repitió la reescritura con otro script, que abortó porque el archivo ya estaba cambiado. | El guardián del segundo script falló («Corte inesperado») y `git diff --stat` mostró el cambio ya aplicado. | Se inspeccionó el archivo resultante, se verificó que no quedaban `useState` ni setters antiguos y se pasaron `tsc`, las pruebas y el E2E. Lección: no encadenar intérpretes con heredocs ambiguos y comprobar siempre `git diff` tras un comando con avisos. |

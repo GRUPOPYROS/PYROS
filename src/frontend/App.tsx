@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import catalogue from '../data/catalog.json';
-import { rankEvidence } from '../data/ollama';
 import { SimulationLab } from '../sim-engine/SimulationLab';
-import { ask, buildRows, comparisonScope, formatReading, normalize } from './research';
-import type { Answer, Citation, Experiment, Reading, Reference, Section } from './research';
-import { readHistory, savePair } from './notebook';
-import type { SavedComparison } from './notebook';
+import { buildRows, comparisonScope, formatReading } from './research';
+import type { Citation, Experiment, Reading, Reference, Section } from './research';
+import { useCatalog } from './viewmodels/useCatalog';
+import { useComparison } from './viewmodels/useComparison';
+import { useScientist } from './viewmodels/useScientist';
 import './console.css';
 
 const records: Experiment[] = catalogue.records;
-const ids = new Set(records.map(r => r.id));
 type Page = 'research' | 'scientist' | 'simulation';
 type Overlay = 'catalog' | 'notebook' | Reference | null;
 const heroSource = 'https://www.nasa.gov/image-article/studying-flames-microgravity/';
@@ -74,43 +73,18 @@ function Results({a,b,open}:{a:Experiment;b:Experiment;open:OpenRef}) {
     {[a,b].map((r,i)=><div className="observation" key={r.id}><span className={i?'color-b':'color-a'}>{i?'B':'A'}</span><p>{r.summary} <button className="inline-ref" onClick={()=>open(r)} aria-label={'Evidencia de '+r.id}>↗</button></p></div>)}
   </section></div>
 }
+const optionList=(values:string[])=>values.map(s=><option key={s} value={s}>{s}</option>);
 function Catalog({choose}:{choose:(id:string,slot:'A'|'B')=>void}) {
-  const [q,setQ]=useState(''),[fuel,setFuel]=useState(''),[type,setType]=useState(''),[oxy,setOxy]=useState('');
-  const options=(arr:string[])=>[...new Set(arr)].sort().map(s=><option key={s} value={s}>{s}</option>);
-  const oxygen=(r:Experiment)=>formatReading(r.conditions.find(v=>v.key==='oxygen'));
-  const matches=records.filter(r=>(!fuel||r.fuel===fuel)&&(!type||r.type===type)&&(!oxy||oxygen(r)===oxy)&&normalize([r.id,r.title,r.program,r.platform,r.fuel].join(' ')).includes(normalize(q.trim())));
-  return <div className="padded"><label className="label">Buscar en el catálogo<input placeholder="ID, misión o material" type="search" value={q} onChange={e=>setQ(e.target.value)}/></label><div className="filters">
-    <label className="label">Combustible<select value={fuel} onChange={e=>setFuel(e.target.value)}><option value="">Todos</option>{options(records.map(r=>r.fuel))}</select></label>
-    <label className="label">Tipo<select value={type} onChange={e=>setType(e.target.value)}><option value="">Todos</option>{options(records.map(r=>r.type))}</select></label>
-    <label className="label">Oxígeno<select value={oxy} onChange={e=>setOxy(e.target.value)}><option value="">Todos</option>{options(records.map(oxygen))}</select></label></div>
+  const {filters,options,matches,setFilter,clear}=useCatalog(records);
+  return <div className="padded"><label className="label">Buscar en el catálogo<input placeholder="ID, misión o material" type="search" value={filters.q} onChange={e=>setFilter('q',e.target.value)}/></label><div className="filters">
+    <label className="label">Combustible<select value={filters.fuel} onChange={e=>setFilter('fuel',e.target.value)}><option value="">Todos</option>{optionList(options.fuel)}</select></label>
+    <label className="label">Tipo<select value={filters.type} onChange={e=>setFilter('type',e.target.value)}><option value="">Todos</option>{optionList(options.type)}</select></label>
+    <label className="label">Oxígeno<select value={filters.oxygen} onChange={e=>setFilter('oxygen',e.target.value)}><option value="">Todos</option>{optionList(options.oxygen)}</select></label></div>
     <p className="counter" aria-live="polite">{matches.length} de {records.length} registros</p>{matches.map(r=><div key={r.id} className="catalog-line"><div><strong>{r.id}</strong><p>{r.fuel} · {r.platform}</p></div><div className="row-actions">{(['A','B'] as const).map(slot=><button key={slot} className={'chip slot-'+slot.toLowerCase()} onClick={()=>choose(r.id,slot)} aria-label={'Usar '+r.id+' en registro '+slot}>Usar {slot}</button>)}</div></div>)}
-    {!matches.length&&<p>Sin registros para estos filtros. <button className="text-link" onClick={()=>{setQ('');setFuel('');setType('');setOxy('')}}>Limpiar filtros</button></p>}</div>
+    {!matches.length&&<p>Sin registros para estos filtros. <button className="text-link" onClick={clear}>Limpiar filtros</button></p>}</div>
 }
 function Scientist({a,b,openRef}:{a:Experiment;b:Experiment;openRef:(r:Reference)=>void}) {
-  const [question,setQuestion]=useState(''),[answer,setAnswer]=useState<Answer>(),[asked,setAsked]=useState('');
-  const [rankStatus,setRankStatus]=useState(''),[ranking,setRanking]=useState(false);
-  const controller=useRef<AbortController | null>(null);
-  useEffect(()=>()=>controller.current?.abort(),[]);
-  function submit(q:string){
-    if(!q.trim())return;
-    controller.current?.abort();
-    setRanking(false);setRankStatus('');setQuestion(q);setAsked(q);setAnswer(ask(q,a,b));
-  }
-  async function reorder(){
-    if (!answer) return;
-    controller.current?.abort();
-    const current=new AbortController();
-    controller.current=current;setRanking(true);setRankStatus('Consultando el modelo local…');
-    try {
-      const candidates=answer.citations.map(c=>({id:c.recordId+'/'+c.sourceId, excerpt:[a,b].find(r=>r.id===c.recordId)?.sources.find(s=>s.id===c.sourceId)?.excerpt??''}));
-      const order=await rankEvidence(asked,candidates,current.signal);
-      if (current.signal.aborted) return;
-      const sorted=order.flatMap(id=>answer.citations.filter(c=>c.recordId+'/'+c.sourceId===id));
-      setAnswer({...answer,citations:sorted});
-      setRankStatus('Fuentes ordenadas por pertinencia con Ollama.');
-    } catch {if(!current.signal.aborted)setRankStatus('Ollama no está disponible. Conservas todas las fuentes locales.');}
-    finally {if(!current.signal.aborted)setRanking(false);}
-  }
+  const {question,setQuestion,answer,asked,rankStatus,ranking,submit,reorder}=useScientist(a,b);
   return <main id="main" className="scientist wrap"><div className="page-title"><div><span className="eyebrow"><Icon name="spark"/> Interpretación IA · recuperación local</span><h1>AI Scientist</h1><p>Consulta los fragmentos publicados de {a.id} y {b.id}. El motor de búsqueda funciona sin conexión.</p></div></div>
     <section className="panel scientist-box"><span className="eyebrow">Preguntas sobre esta comparación</span><div className="suggestions">{['¿Qué condiciones cambiaron?','¿Qué observaron?','¿Qué presión se registró?','¿Qué limita la comparación?'].map(q=><button className="btn quiet" key={q} onClick={()=>submit(q)}>{q}</button>)}</div>
     <form onSubmit={e=>{e.preventDefault();submit(question)}}><label className="label">Tu pregunta<input maxLength={500} value={question} placeholder="Pregunta por una variable o un resultado…" onChange={e=>setQuestion(e.target.value)}/></label><button className="btn primary" disabled={!question.trim()}>Consultar <Icon name="arrow"/></button></form>
@@ -120,15 +94,10 @@ function Scientist({a,b,openRef}:{a:Experiment;b:Experiment;openRef:(r:Reference
 export default function App() {
   const initialJury=location.hash==='#jurado'||new URLSearchParams(location.search).has('jurado');
   const [page,setPage]=useState<Page>(initialJury?'simulation':'research'),[jury,setJury]=useState(initialJury);
-  const [pair,setPair]=useState<[string,string]>([records[0].id,records[1].id]),[overlay,setOverlay]=useState<Overlay>(null);
-  const [history,setHistory]=useState<SavedComparison[]>([]),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[notice,setNotice]=useState('');
-  const interacted=useRef(false);
-  useEffect(()=>{let alive=true;readHistory(ids).then(list=>{if(alive){setHistory(list);if(list[0]&&!interacted.current)setPair([list[0].a,list[0].b])}}).catch(()=>{if(alive)setNotice('No se pudo abrir el cuaderno de este navegador.')}).finally(()=>{if(alive)setLoading(false)});return()=>{alive=false}},[]);
-  const a=records.find(r=>r.id===pair[0])!,b=records.find(r=>r.id===pair[1])!;
-  function choose(id:string,slot:'A'|'B'){interacted.current=true;setNotice('');setPair(([l,r])=>slot==='A'?[id,id===r?l:r]:[id===l?r:l,id])}
+  const [overlay,setOverlay]=useState<Overlay>(null);
+  const {pair,a,b,history,loading,saving,notice,choose,restore,save}=useComparison(records);
   function navigate(dest:Page,isJury=false){setJury(isJury);setPage(dest);setOverlay(null);window.scrollTo({top:0});}
   function open(rec:Experiment,sourceId=rec.sources[0]?.id){if(sourceId)setOverlay({recordId:rec.id,sourceId})}
-  async function save(){setSaving(true);try{const saved=await savePair(a.id,b.id);setHistory(h=>[saved,...h.filter(v=>v.key!==saved.key)]);setNotice('Comparación guardada en tu cuaderno.')}catch{setNotice('No se pudo guardar la comparación. Comprueba el almacenamiento del navegador.')}finally{setSaving(false)}}
   const sourceRecord=typeof overlay==='object' && overlay ? records.find(r=>r.id===overlay.recordId) : undefined;
   const citation=sourceRecord && typeof overlay==='object' && overlay ? sourceRecord.sources.find(s=>s.id===overlay.sourceId) : undefined;
   return <div className="pyros"><a className="skip" href="#main">Saltar al contenido</a><header className="app-bar"><div className="bar-inner wrap"><button className="logo-btn" aria-label="PYROS, inicio" onClick={()=>navigate('research')}><Logo/></button><nav aria-label="Módulos">{(['research','simulation','scientist'] as const).map((dest,i)=><button key={dest} aria-current={page===dest?'page':undefined} onClick={()=>navigate(dest)}><Icon name={(['chart','orbit','spark'] as const)[i]}/>{names[dest]}</button>)}</nav><button className="notebook-btn" onClick={()=>setOverlay('notebook')}><Icon name="book"/><span>Cuaderno</span>{history.length>0&&<small>{history.length}</small>}</button></div></header>
@@ -142,7 +111,7 @@ export default function App() {
     {page==='scientist'&&<Scientist a={a} b={b} openRef={setOverlay}/>}
     {page==='simulation'&&<main id="main" className="sim-host wrap"><SimulationLab key={jury?'jury':'lab'} jury={jury} onExit={()=>navigate('research')}/></main>}
     {overlay==='catalog'&&<Modal title="Catálogo de experimentos" onClose={()=>setOverlay(null)}><Catalog choose={(id,slot)=>{choose(id,slot);setOverlay(null)}}/></Modal>}
-    {overlay==='notebook'&&<Modal title="Cuaderno de comparaciones" onClose={()=>setOverlay(null)}><div className="padded"><p className="body-note">Comparaciones guardadas en este navegador.</p>{loading?<p>Abriendo cuaderno…</p>:history.length?history.map(item=><div key={item.key} className="catalog-line"><div><strong>{item.a} / {item.b}</strong><p>{new Date(item.savedAt).toLocaleString('es-EC')}</p></div><button className="btn quiet" onClick={()=>{interacted.current=true;setPair([item.a,item.b]);navigate('research');setNotice('Comparación recuperada del cuaderno.')}}>Recuperar</button></div>):<p>Aún no hay comparaciones guardadas. Elige dos registros y pulsa «Guardar comparación».</p>}</div></Modal>}
+    {overlay==='notebook'&&<Modal title="Cuaderno de comparaciones" onClose={()=>setOverlay(null)}><div className="padded"><p className="body-note">Comparaciones guardadas en este navegador.</p>{loading?<p>Abriendo cuaderno…</p>:history.length?history.map(item=><div key={item.key} className="catalog-line"><div><strong>{item.a} / {item.b}</strong><p>{new Date(item.savedAt).toLocaleString('es-EC')}</p></div><button className="btn quiet" onClick={()=>{restore(item);navigate('research')}}>Recuperar</button></div>):<p>Aún no hay comparaciones guardadas. Elige dos registros y pulsa «Guardar comparación».</p>}</div></Modal>}
     {sourceRecord&&citation&&<Modal title="Fuente experimental" onClose={()=>setOverlay(null)}><SourceView record={sourceRecord} source={citation}/></Modal>}
   </div>
 }
