@@ -1,0 +1,31 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Glob|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/bloquear-env.mjs\"",
+            "timeout": 10,
+            "onFailure": "block",
+            "statusMessage": "Hook PYROS: comprobando acceso a secretos"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/lint-editado.mjs\"",
+            "timeout": 60,
+            "statusMessage": "Hook PYROS: ESLint del archivo editado"
+          }
+        ]
+      }
+    ]
+  }
+}
