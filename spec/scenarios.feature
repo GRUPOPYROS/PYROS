@@ -1,0 +1,53 @@
+# language: es
+Característica: Laboratorio PYROS para demostración con evidencia
+  Escenario: Comparar corridas
+    Dado el catálogo NASA y dos corridas seleccionables
+    Cuando elijo una como A y otra como B
+    Entonces veo las condiciones y resultados con unidades, el localizador de fuente y los límites
+    Y una medición ausente aparece como «no reportado»
+
+  Escenario: Reabrir comparación
+    Dado un par de corridas seleccionado
+    Cuando guardo ese par, cambio la selección y recargo la página
+    Entonces puedo abrirlo desde el historial y recuperar sus dos identificadores en orden
+
+  Escenario: Predecir forma
+    Dado el modo jurado abierto desde inicio
+    Cuando elijo una hipótesis y revelo el resultado
+    Entonces ambas cámaras muestran el mismo instante y escala bajo gravedades distintas
+    Y al pausar o reiniciar cambian simultáneamente el reloj y las medidas de ambas
+
+  Escenario: Variar gravedad
+    Dado un mismo estado inicial y un mismo número de pasos
+    Cuando repito la corrida con los mismos parámetros obtengo el mismo campo
+    Y cuando cambio gravedad la geometría calculada responde
+
+  Escenario: Preguntar con y sin evidencia
+    Dado un registro con una medición respaldada y otra ausente
+    Cuando pregunto por cada medición
+    Entonces obtengo la cita local pertinente o una explicación de la evidencia faltante
+
+  Escenario: Consultar registro
+    Dado un cliente conectado por stdio
+    Cuando descubre herramientas y solicita una corrida publicada
+    Entonces recibe los valores del catálogo con procedencia y solo dispone de lecturas
+
+  Escenario: Presentar en tablet
+    Dado un viewport horizontal de iPad y WebGL no disponible
+    Cuando comparo y pauso la experiencia
+    Entonces puedo leer los resultados y consultar la fuente con la representación 2D
+
+  Escenario: Desconectar red externa
+    Dado el proyecto instalado y el servidor local en ejecución
+    Cuando se bloquea el acceso a dominios externos
+    Entonces puedo usar el catálogo, su evidencia local y el modo jurado
+
+  Escenario: Rechazar defecto
+    Dado el control de calidad instalado
+    Cuando se introduce un fallo de sintaxis en una prueba controlada
+    Entonces el control termina con error y al corregirlo termina correctamente
+
+  Escenario: Medir motor
+    Dado el mismo motor y configuración
+    Cuando se mide su ejecución directa y en worker
+    Entonces ambas mediciones identifican muestras, unidades y límites
