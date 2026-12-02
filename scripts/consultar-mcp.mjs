@@ -3,13 +3,20 @@ import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 
-export async function consultarCatalogo() {
+/** Abre un cliente MCP conectado por stdio al servidor de PYROS. El servidor importa el ranking en TypeScript,
+ * por eso se lanza con --experimental-strip-types (Node ≥ 22.6; en Node ≥ 23.6 ya viene activado). */
+export async function conectarCatalogo() {
   const transport = new StdioClientTransport({
-    command:process.execPath, args:[fileURLToPath(new URL('../src/mcp-server/server.mjs', import.meta.url))]
+    command:process.execPath, args:['--experimental-strip-types', fileURLToPath(new URL('../src/mcp-server/server.mjs', import.meta.url))]
   });
   const client = new Client({name:'pyros-defensa',version:'1.0.0'});
+  await client.connect(transport);
+  return client;
+}
+
+export async function consultarCatalogo() {
+  const client = await conectarCatalogo();
   try {
-    await client.connect(transport);
     const {tools} = await client.listTools();
     const catalog = await client.callTool({name:'listar_experimentos',arguments:{}});
     const selected = await client.callTool({name:'consultar_experimento',arguments:{id:'FLEX-005'}});
