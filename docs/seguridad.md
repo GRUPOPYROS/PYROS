@@ -29,3 +29,24 @@ Activos: catálogo NASA versionado, cuaderno local del usuario, integridad de la
 
 **Cadena de suministro.** `npm ci` con lockfile; `npm audit --audit-level=high` en cada PR (el 2026-12-01 dio 0 vulnerabilidades en 255 dependencias, [informe](../evidencias/auditoria-npm.json)); Dependabot semanal para npm y GitHub Actions (`.github/dependabot.yml`). npm 11 bloqueó el script de instalación de `esbuild` sin aprobación explícita; el build funciona porque esbuild incluye el binario de la plataforma como dependencia opcional.
 
+
+## Revisión de la Fase 6 (2026-12-02)
+
+`/security-review` no se pudo ejecutar sobre este repositorio: la sesión del agente estaba abierta en otra carpeta y la skill lee el Git de esa carpeta. La revisión de las superficies añadidas en las Fases 2–5 se hizo a mano con esta checklist, y cada punto tiene una prueba o un comando reproducible.
+
+| Superficie nueva | Riesgo | Control | Verificación |
+|---|---|---|---|
+| Servidor de la demo (`scripts/servir.mjs`) | Inyección de scripts, *clickjacking* y fuga de *referrer* | CSP sin scripts en línea (`script-src 'self'`), `object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'`, `form-action 'none'`; `connect-src` limitado a Ollama en loopback; `nosniff`, `no-referrer`, COOP y `Permissions-Policy`. Las cabeceras van también en las respuestas de error. Excepción documentada: `style-src-attr 'unsafe-inline'`, por los atributos `style` de React. | `test/backend/servidor-demo.test.mjs`. Los 20 E2E pasan con la CSP activa. |
+| Salida de la carpeta `dist/` | Lectura de archivos fuera de la distribución | `/../` y `%2e%2e` se normalizan dentro de la raíz; una barra codificada (`..%2f`) llega a la comprobación de carpeta y recibe 403. Ninguna variante devuelve 200. | Misma prueba, con rutas enviadas sin normalizar mediante `http.request`. |
+| Cuaderno (IndexedDB v2) y exportación JSON | Registros dañados o manipulados en el perfil local | `readStoredSession` valida el tipo, los ID existentes, las citas y el tamaño de la nota (≤ 2000) y descarta lo inválido. La app no importa archivos JSON. La nota se muestra como texto (React escapa). | `test/frontend/sessions.test.ts` |
+| Escenarios editables | Valores no numéricos o negativos | `editScenarioParam` rechaza NaN y negativos; el error se muestra sin aplicar el cambio. | `test/frontend/viewmodels.test.ts`, E2E de escenarios |
+| MCP `calcular_ranking` y `listar_escenarios` | Argumentos fuera de rango, objetos con claves extra o respuestas enormes | Esquemas Zod con límites (`strict()`), máximo 6 resultados, errores tipados y anotaciones de solo lectura. No lee rutas proporcionadas por el cliente. | `test/backend/mcp-ranking.test.mjs` |
+| Proveedor Ollama | Inyección en fragmentos o respuestas, y fallos | La pregunta y los fragmentos se envían como JSON de datos, con límites de 600 y 1400 caracteres y 8 candidatos. Solo se aceptan ID conocidos; los campos extra de la respuesta se ignoran. | `test/frontend/ollama.test.ts` (5 pruebas) |
+| Cobertura | Regresiones sin detectar | Umbrales en `scripts/tests.mjs`: líneas 90 %, ramas 80 % y funciones 85 %. Se comprobó que un umbral no alcanzado hace fallar la ejecución (código 1). | `npm run test:coverage` (2026-12-02: 99,78 / 93,07 / 98,89) |
+| Dependencias | Vulnerabilidades conocidas | `npm audit --audit-level=high` en la CI y Dependabot semanal | 2026-12-02: `found 0 vulnerabilities` |
+
+**Riesgos residuales.**
+- La CSP solo aplica cuando se usa `scripts/servir.mjs`; `npm run dev` (Vite) no la envía.
+- Quien comparte el perfil del navegador puede leer y borrar el cuaderno.
+- No hay pruebas con un modelo Ollama real.
+- La protección de la rama `main` sigue sin activar: es una acción de quien administre el repositorio.

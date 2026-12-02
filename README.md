@@ -1,6 +1,8 @@
 # PYROS · Fuego en microgravedad
 
-¿Cómo cambia la forma de una llama cuando solo cambia la gravedad? PYROS invita al jurado a hacer una predicción, comparar dos cámaras sincronizadas y contrastar su respuesta con una fotografía de la NASA. El laboratorio también permite investigar seis corridas publicadas, guardar una comparación y volver a la tabla que respalda cada observación.
+¿Cómo cambia la forma de una llama cuando solo cambia la gravedad? PYROS invita al jurado a hacer una predicción, comparar dos cámaras sincronizadas y contrastar su respuesta con una fotografía de la NASA. El laboratorio también permite investigar seis corridas publicadas de la NASA, compararlas, ordenarlas por similitud con un escenario de misión y guardar sesiones de investigación con sus citas.
+
+PYROS está inspirado en el reto *Flame in Freefall* de NASA Space Apps Challenge 2026. No es software de certificación ni predice incendios reales: el simulador es un **modelo educativo** y el ranking mide **similitud de condiciones, no riesgo**.
 
 Proyecto final de **Programación Asistida de Aplicaciones, USFQ**, de Paula Gallardo y Sebastián Rosero. [Guía para Sebastián: instalar, probar y colaborar](docs/guia-para-sebastian.md) · [Guion de defensa](docs/defensa.md) · [Demo grabada](evidencias/demo-jurado.webm) · [Notas de la candidata v1.0](docs/release-v1.0.md)
 
@@ -10,10 +12,10 @@ Proyecto final de **Programación Asistida de Aplicaciones, USFQ**, de Paula Gal
 
 **Con el ZIP de la entrega.** Instala Node.js 22.17 o posterior, extrae todo el ZIP y abre `ABRIR-PYROS.cmd` en Windows. En otros sistemas, ejecuta `node scripts/servir.mjs` desde la carpeta extraída. Con el servidor en marcha, abre la dirección local. Los datos, imágenes, tipografía y páginas de evidencia vienen en el paquete. [Inicio](http://127.0.0.1:4173/) · [Entrar directamente al modo jurado](http://127.0.0.1:4173/#jurado)
 
-**Desde GitHub.** Con acceso al repositorio y Node.js 22.17 o posterior, abre una terminal y ejecuta estos comandos. La rama de entrega contiene el laboratorio, las pruebas y el material de defensa. [Estado de publicación y revisión](docs/entrega.md)
+**Desde GitHub.** Con Node.js 22.17 o posterior, abre una terminal y ejecuta estos comandos. La rama `main` contiene la versión integrada. [Estado de publicación y revisión](docs/entrega.md)
 
 ```sh
-git clone --branch ci/entrega-hackaton https://github.com/paugallardo-collab/PYROS.git
+git clone https://github.com/paugallardo-collab/PYROS.git
 cd PYROS
 npm ci
 npm run build
@@ -33,6 +35,16 @@ Abre **http://127.0.0.1:4173/** y pulsa **Modo jurado**. La primera instalación
 
 ![Dos cámaras sincronizadas en la vista horizontal de tablet. Cada canal muestra la forma calculada y su relación alto/ancho.](evidencias/tablet-jurado.png)
 
+## Los cinco módulos
+
+| Módulo | Qué permite | Requisitos |
+| --- | --- | --- |
+| **Comparador** | Contrastar dos corridas: condiciones, observaciones, unidades, límites y fuente de cada valor. | RF-01, RF-02 |
+| **Explorador** | Filtrar por texto, investigación, combustible, tipo, eje de seguridad y rangos de O₂, presión y flujo; comparar de 2 a 6 corridas; guardar sesiones con nota y citas, y exportarlas en JSON. | RF-08, RF-09, RF-13 |
+| **Escenarios** | Elegir una plantilla de misión (ISS, Luna, Marte, Tierra) cuyos parámetros tienen fuente o se marcan SUPUESTO, editarla y ordenar las corridas por similitud con pesos editables y desglose por variable. | RF-10, RF-11, RF-12 |
+| **Simulación** | Dos cámaras sincronizadas con un modelo educativo en un Web Worker, con WebGL 2 (o Canvas 2D como respaldo) y modo jurado. | RF-03, RF-04, RF-07, RNF-06 |
+| **AI Scientist** | Preguntas sobre el par activo con citas, o abstención con «no hay evidencia suficiente». Ollama es opcional y solo reordena citas. | RF-05, RF-14 |
+
 ## Investigar una comparación
 
 1. En **Comparador**, conserva FLEX-005 y FLEX-006 o usa **Catálogo** para filtrar las seis corridas. Dos son gotas de metanol FLEX en la ISS. Cuatro son ensayos Saffire con tejidos a bordo de Cygnus.
@@ -45,8 +57,9 @@ Abre **http://127.0.0.1:4173/** y pulsa **Modo jurado**. La primera instalación
 
 | En pantalla | Qué representa |
 | --- | --- |
-| **Dato NASA** | Mediciones transcritas de la tabla IX del informe FLEX y la tabla 2 del informe Saffire. Cada campo conserva la unidad de su documento. [Fuentes, páginas y selección](docs/fuentes-nasa.md) |
-| **Simulación educativa** | El motor de transporte estima una distribución de emisión relativa en una malla. Calcula alto/ancho con las celdas que superan un umbral. Los colores identifican las cámaras. La comparación con las velas de NASA Glenn es cualitativa. [Método, coeficientes y límites](docs/investigacion.md) |
+| **DATO PUBLICADO** | Mediciones transcritas de la tabla IX del informe FLEX y la tabla 2 del informe Saffire. Cada campo conserva la unidad de su documento. [Fuentes, páginas y selección](docs/fuentes-nasa.md) |
+| **RESULTADO DEL MODELO** | El motor de transporte estima una distribución de emisión relativa en una malla. Calcula alto/ancho con las celdas que superan un umbral. Los colores identifican las cámaras. La comparación con las velas de NASA Glenn es cualitativa. [Método, coeficientes y límites](docs/investigacion.md) |
+| **RANKING** / **SUPUESTO** | El ranking ordena por similitud de condiciones y muestra qué variables faltan; un parámetro de escenario sin fuente se etiqueta SUPUESTO. [ADR del ranking](docs/adr/0004-ranking-determinista.md) |
 | **Interpretación IA** | Recuperación local de los fragmentos de los dos registros activos. La respuesta cita los fragmentos pertinentes o reconoce que falta evidencia. **Ordenar fuentes con Ollama** permite pedirle a `llama3.2:3b` en `127.0.0.1:11434` que ordene las citas disponibles. La consulta científica y sus fuentes siguen disponibles con Ollama apagado. [Controles del proveedor](docs/seguridad.md) |
 
 ## Reproducir la ingeniería
@@ -55,7 +68,10 @@ Abre **http://127.0.0.1:4173/** y pulsa **Modo jurado**. La primera instalación
 | --- | --- |
 | Revisar el código y ejecutar pruebas unitarias y de integración | `npm run lint` y `npm run test:coverage` |
 | Comprobar escritorio y tablet horizontal | `npm run build`, `npx playwright install chromium` y `npm run test:e2e` |
-| Consultar el catálogo con un cliente MCP real | `npm run mcp:demo` |
+| Consultar el catálogo, los escenarios y el ranking con un cliente MCP real (4 herramientas de solo lectura) | `npm run mcp:demo` |
+| Evaluar el asistente con 18 preguntas etiquetadas | `node --experimental-strip-types scripts/evaluar-recuperacion.ts` |
+| Barrido del motor y coste de cálculo frente a render | `node --experimental-strip-types scripts/barrido-motor.ts` y `node scripts/medir-render.mjs` |
+| Auditar el contraste de la paleta | `node scripts/auditar-contraste.mjs` |
 | Probar el hook con un defecto controlado y su corrección | `node scripts/verificar-hook.mjs` |
 | Repetir el ensayo de rendimiento del motor | `node scripts/medir-motor.mjs` con Chromium instalado |
 | Generar la carpeta distribuible | Ejecuta `npm run build` y después `npm run demo:pack` para crear `build/pyros-v1.0/` |
@@ -75,7 +91,9 @@ La investigación midió el tiempo de espera de una tarea de la interfaz durante
 
 ## Documentación y créditos
 
-- **Diseño y proceso.** [Especificación con requisitos](spec/spec.md) · [Escenarios BDD](spec/scenarios.feature) · [Arquitectura](docs/arquitectura.md) · [Contratos de datos](docs/api.md) · [Bitácora de IA](docs/bitacora_ia.md) · [Retrospectiva](docs/retrospectiva.md).
+- **Límites conocidos.** El simulador prescribe la flotación en función de g, así que la forma entre entornos sale por construcción; el flujo lateral casi no deforma la llama; la extinción es un corte en 16 % O₂ con fuente pendiente. [Auditoría del motor](docs/auditoria-motor.md). Ningún valor del catálogo ha sido verificado todavía a mano por el equipo frente a los PDF. [Registro de fuentes](docs/registro-fuentes.md)
+- **Privacidad e IA.** La app no usa cuentas ni envía datos a terceros. El cuaderno vive en IndexedDB del navegador. Ollama, si se activa, corre en `127.0.0.1`. El servidor de la demo envía una CSP estricta. [Seguridad](docs/seguridad.md)
+- **Diseño y proceso.** [Especificación con requisitos](spec/spec.md) · [Escenarios BDD](spec/scenarios.feature) · [Arquitectura](docs/arquitectura.md) · [Contratos de datos](docs/api.md) · [Modelo de datos](docs/modelo-datos.md) · [ADR](docs/adr/) · [Sistema visual](DESIGN.md) · [Bitácora de IA](docs/bitacora_ia.md) · [Retrospectiva](docs/retrospectiva.md).
 - **Verificación.** [Configuración de CI](.github/workflows/ci.yml) · [Servidor MCP y cliente](docs/mcp.md) · [Consulta MCP registrada](evidencias/consulta-mcp.json) · [Salida del hook](evidencias/prueba-hook.txt).
 - **Ciencia y materiales gráficos.** Mediciones de FLEX y Saffire, fotografía de dos velas de NASA Glenn y fotografía de portada del experimento Flame Design. [Procedencia científica](docs/fuentes-nasa.md) · [Imagen Flame Design de NASA](https://www.nasa.gov/image-article/studying-flames-microgravity/).
 - **Licencias.** [Código del proyecto](LICENSE) · [Tipografía Barlow Semi Condensed](public/fonts/OFL.txt).

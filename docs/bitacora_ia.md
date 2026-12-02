@@ -242,6 +242,21 @@ El agente siguió sobre la cadena de ramas existente.
 
 **Límite.** No hay pruebas con un modelo Ollama real: todas las respuestas del proveedor están simuladas con `fetch` falso.
 
+### Fase 6 · calidad, seguridad y documentación (2026-12-02, rama `feat/fase6-calidad-entrega`)
+
+**Qué hizo el agente.**
+- **Servidor de la demo:** CSP y cabeceras de seguridad, con pruebas. Los 20 E2E pasan con la CSP activa.
+- **Cobertura:** umbrales mínimos. Comprobó que un umbral no alcanzado hace fallar la ejecución (código 1).
+- **Revisión de seguridad manual:** `/security-review` lee la carpeta de la sesión, que es otro repositorio.
+- **Documentación:** `DESIGN.md` escrito a mano (Impeccable no está instalado) y README actualizado con los cinco módulos, los límites y la privacidad.
+
+**Pendiente del equipo.**
+- Activar la protección de `main`.
+- Que Paula revise los PR #5–#16.
+- Verificar a mano el catálogo contra los PDF.
+- Probar con un lector de pantalla, un iPad, una GPU física y Ollama real.
+- Decidir si `LICENSE` debe nombrar a ambos integrantes (hoy solo dice «Sebastian Rosero»).
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso
@@ -262,3 +277,5 @@ El agente siguió sobre la cadena de ramas existente.
 | 12 | Fase 2 · cuaderno | El agente escribió la implementación de `sessions.ts` en el mismo paso que su prueba. El rojo se obtuvo después, retirando el módulo temporalmente. Es un TDD más débil que escribir la prueba primero. | Revisión del orden de las llamadas al preparar la evidencia. | Se declara aquí. La evidencia `tdd-cuaderno-rojo.txt` corresponde a la ausencia del módulo, no a un comportamiento incorrecto. |
 | 13 | Fase 3 · medición | La primera medición del render WebGL sincronizaba con `gl.finish()` y dio 0,025 ms por fotograma. Era imposible con GPU por software: Chromium no espera al proceso de GPU con `finish`. Presentarla habría sido un benchmark falso. | El valor era tres órdenes de magnitud menor que el de Canvas 2D sobre una imagen 16 veces menor, con SwiftShader. | Sincronización con `readPixels` (10,87 ms) y explicación en el script, el ADR 0005 y la auditoría. |
 | 14 | Fase 5 · MCP | Al escribir la prueba del ranking por MCP, el agente dejó una aserción terminada en `|| true` que siempre pasaba. Era una prueba tautológica, justo lo que AGENTS.md prohíbe. | Revisión de la prueba antes de implementar. | Se eliminó la línea antes de escribir el código. Las demás aserciones comprueban valores concretos. |
+| 15 | Fase 6 · seguridad | La primera prueba de *path traversal* usaba `fetch` con `%2e%2e`. `fetch` normaliza la ruta antes de enviarla, así que la prueba no atacaba nada. Después el agente esperaba un 403 donde el servidor responde un 404 seguro, porque `new URL()` normaliza `/../` dentro de la raíz. | Por el resultado real de la prueba (`actual: 404`). | Rutas enviadas sin normalizar con `http.request`. Se comprueba la propiedad que importa: nunca un 200 fuera de `dist/`. Una barra codificada sí da 403. |
+| 16 | Fase 6 · README y umbral | El agente escribió en el README «el equipo no participó en el certamen», una afirmación sin verificar. Además, intentó demostrar el umbral de cobertura con un caso que no podía fallar (líneas al 100 % en `ollama.ts`). | Relectura del texto frente a la regla del prompt; el código de salida 0 en una prueba que debía fallar. | Se eliminó la frase. El umbral se comprobó con ramas (94,44 % < 100 % → código 1). |
