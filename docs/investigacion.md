@@ -34,6 +34,8 @@ El hilo principal pudo atender el temporizador durante el cálculo en el worker.
 
 La conclusión se mantiene: el worker libera el hilo principal a cambio de más tiempo total. Los valores absolutos dependen del equipo y no deben compararse entre las dos tablas. [Datos de la réplica](../evidencias/medicion-motor-replica-oxigeno.json)
 
+**Cálculo frente a render (Fase 3, 2026-12-01).** `scripts/medir-render.mjs` mide por separado, por fotograma: cálculo 1,41 ms, render WebGL 2 10,87 ms y Canvas 2D 0,10 ms (Chromium 159 sin interfaz con SwiftShader, i5-1035G4). La primera versión sincronizaba con `gl.finish()` y daba 0,025 ms: Chromium no espera al proceso de GPU, así que se cambió a `readPixels`. Con GPU por software el render domina; con una GPU real queda por medir. [Datos](../evidencias/medicion-render.json) · [Auditoría del motor](auditoria-motor.md)
+
 ## Modelo que se midió
 
 El simulador evalúa una sección de 76 × 128 celdas a pasos fijos de 1/12 s. Superpone emisiones discretas en una corriente prescrita. La varianza de cada emisión crece con la difusión, el centro se desplaza con el flujo lateral y la flotación efectiva, y la contribución disminuye con la edad. Una banda alrededor de una concentración elegida representa la capa luminosa. El oxígeno, la presión, la temperatura ambiente y el perfil de fuente alteran el campo. Los coeficientes están elegidos con fines educativos. La composición del gas, la química, las temperaturas de llama y la extinción de un material concreto requieren un modelo experimentalmente calibrado. [Motor](../src/sim-engine/model.ts)

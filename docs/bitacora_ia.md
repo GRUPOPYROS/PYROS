@@ -212,6 +212,22 @@ El agente siguió sobre la cadena de ramas existente.
 
 **Límites.** Una sesión de escenario aún no se restaura en la vista Escenarios; solo se guarda y se exporta. La descarga del JSON se probó en Chromium.
 
+### Fase 3 · auditoría del motor (2026-12-01, rama `feat/fase3-motor`)
+
+**Qué hizo el agente.**
+- **Auditoría:** `docs/auditoria-motor.md`, con 10 hallazgos. Entre ellos: flotación prescrita, flujo que casi no deforma la llama, extinción brusca y WebGL 1 en lugar de 2.
+- **Contrato del motor:** `ENGINE_LIMITS` como contrato único. Pruebas de contrato y de barrido de 768 combinaciones (en rojo: `does not provide an export named 'ENGINE_LIMITS'`).
+- **Evidencias de sensibilidad y coste:** el barrido de sensibilidad (`evidencias/barrido-motor.txt`) y la medición de cálculo frente a render.
+- **Render:** `painters.ts` con WebGL 2 primero.
+- **Interfaz:** explicación en pantalla de por qué en microgravedad se ve un anillo (es un corte vertical).
+- **Decisión:** ADR 0005, que deja fuera Three.js y WebGPU.
+
+**Qué se verificó.** 4 pruebas nuevas, todas las anteriores y 20 E2E, entre ellos el recorrido sin WebGL.
+
+**Pendiente para Sebastián.**
+- Pedir a un docente de combustión que revise `docs/auditoria-motor.md`.
+- Medir el render en un equipo con GPU física.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso
@@ -230,3 +246,4 @@ El agente siguió sobre la cadena de ramas existente.
 | 10 | Fase 0 · fuentes | Al intentar verificar el título oficial, el subagente de WebFetch falló por un error de certificado TLS («unable to get local issuer certificate»). Una búsqueda web devolvió un post de LinkedIn que lo llamaba «AI-Powered». Aceptar esa fuente secundaria habría introducido un título incorrecto. | El fallo explícito del subagente y la discrepancia con el PDF del curso. | Se abrió la página oficial en el navegador integrado: el título es «SI-Powered». Solo se cita la página oficial. |
 | 11 | Fase 2 · explorador | La primera versión de `filterRuns` rechazaba `±Infinity` con `Number.isFinite`. Con eso, un rango abierto por un lado («O₂ ≥ 22») habría mostrado «Rango inválido». Además, una prueba del agente esperaba `null` en la celda de flujo de FLEX, cuando el catálogo sí registra el campo como «no reportado» con su fuente. | Revisando el ViewModel antes de la UI (lo que pasaba de `±Infinity` como rango abierto) y por la salida real de la prueba (`actual: {… value: null …}`). | Prueba nueva en rojo, cambio a `Number.isNaN` y verde. La expectativa de la celda se corrigió a `value: null`, que es más fiel a la fuente. |
 | 12 | Fase 2 · cuaderno | El agente escribió la implementación de `sessions.ts` en el mismo paso que su prueba. El rojo se obtuvo después, retirando el módulo temporalmente. Es un TDD más débil que escribir la prueba primero. | Revisión del orden de las llamadas al preparar la evidencia. | Se declara aquí. La evidencia `tdd-cuaderno-rojo.txt` corresponde a la ausencia del módulo, no a un comportamiento incorrecto. |
+| 13 | Fase 3 · medición | La primera medición del render WebGL sincronizaba con `gl.finish()` y dio 0,025 ms por fotograma. Era imposible con GPU por software: Chromium no espera al proceso de GPU con `finish`. Presentarla habría sido un benchmark falso. | El valor era tres órdenes de magnitud menor que el de Canvas 2D sobre una imagen 16 veces menor, con SwiftShader. | Sincronización con `readPixels` (10,87 ms) y explicación en el script, el ADR 0005 y la auditoría. |
