@@ -58,6 +58,7 @@ Ejecutar en la raíz con Node 22.17 o superior y npm. La demo estándar arranca 
 | Servir el build o abrir el modo jurado | `node scripts/servir.mjs` y abrir `http://127.0.0.1:4173/#jurado` |
 | Instalar Chromium y probar escritorio y tablet | `npx playwright install chromium`, `npm run build`, `npm run test:e2e` |
 | Configurar y probar el hook | `npm run hook:install`, `node scripts/verificar-hook.mjs` |
+| Hooks del agente (Claude Code) | `.claude/settings.json`: PreToolUse bloquea `.env` (`scripts/hooks/bloquear-env.mjs`) y PostToolUse ejecuta ESLint sobre el archivo editado (`scripts/hooks/lint-editado.mjs`). Pruebas: `node --test test/hooks/hooks-agente.test.mjs`. |
 | Comprobar los archivos preparados en Git | `npm run quality` |
 | Consultar el MCP con un cliente de prueba | `npm run mcp:demo` |
 | Repetir la medición de hilo principal y worker | `node scripts/medir-motor.mjs` |

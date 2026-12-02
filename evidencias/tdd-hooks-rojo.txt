@@ -1,0 +1,97 @@
+✖ PreToolUse bloquea leer, editar o usar en Bash un archivo .env (código 2 y motivo en stderr) (185.9795ms)
+✖ PreToolUse permite .env.example y archivos normales (código 0) (149.6435ms)
+✖ PreToolUse falla cerrado ante una entrada que no es JSON (181.2197ms)
+✖ PostToolUse devuelve decision=block con los errores de ESLint del archivo editado (208.7039ms)
+✔ PostToolUse ignora archivos que ESLint no analiza o que están fuera del proyecto (449.3003ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1494.3954
+
+✖ failing tests:
+
+test at test\hooks\hooks-agente.test.mjs:13:1
+✖ PreToolUse bloquea leer, editar o usar en Bash un archivo .env (código 2 y motivo en stderr) (185.9795ms)
+  AssertionError [ERR_ASSERTION]: {"tool_name":"Read","tool_input":{"file_path":"C:\\Users\\USER\\Desktop\\PYROS-oficial\\.env"}}
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file:///C:/Users/USER/Desktop/PYROS-oficial/test/hooks/hooks-agente.test.mjs:25:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\hooks\hooks-agente.test.mjs:30:1
+✖ PreToolUse permite .env.example y archivos normales (código 0) (149.6435ms)
+  AssertionError [ERR_ASSERTION]: {"tool_name":"Read","tool_input":{"file_path":"C:\\Users\\USER\\Desktop\\PYROS-oficial\\.env.example"}}
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/USER/Desktop/PYROS-oficial/test/hooks/hooks-agente.test.mjs:37:39)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\hooks\hooks-agente.test.mjs:40:1
+✖ PreToolUse falla cerrado ante una entrada que no es JSON (181.2197ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file:///C:/Users/USER/Desktop/PYROS-oficial/test/hooks/hooks-agente.test.mjs:42:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\hooks\hooks-agente.test.mjs:45:1
+✖ PostToolUse devuelve decision=block con los errores de ESLint del archivo editado (208.7039ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/USER/Desktop/PYROS-oficial/test/hooks/hooks-agente.test.mjs:51:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

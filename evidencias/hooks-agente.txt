@@ -1,0 +1,28 @@
+# Evidencia de los hooks del agente (bloque C4, 2026-12-02T02:13Z)
+# Pipe-test: se envía al script el mismo JSON que Claude Code envía por stdin, ejecutado con el comando literal de .claude/settings.json.
+
+$ echo {"tool_name":"Read","tool_input":{"file_path":".env"}} | node "$CLAUDE_PROJECT_DIR/scripts/hooks/bloquear-env.mjs"
+Hook PYROS: acceso bloqueado a .env. AGENTS.md prohíbe leer o mostrar secretos (.env). Usa .env.example para conocer las variables.
+código de salida: 2
+
+$ echo {"tool_name":"Bash","tool_input":{"command":"cat .env.local"}} | node …/bloquear-env.mjs
+Hook PYROS: acceso bloqueado a .env.local. AGENTS.md prohíbe leer o mostrar secretos (.env). Usa .env.example para conocer las variables.
+código de salida: 2
+
+$ echo {"tool_name":"Read","tool_input":{"file_path":".env.example"}} | node …/bloquear-env.mjs
+código de salida: 0
+
+$ (archivo con variable sin usar) echo {"tool_name":"Edit","tool_input":{"file_path":"scripts/hooks/_demo-defecto.mjs"}} | node …/lint-editado.mjs
+{"decision":"block","reason":"ESLint encontró 1 problema(s):\nscripts\\hooks\\_demo-defecto.mjs:1:7 'sinUso' is assigned a value but never used. (@typescript-eslint/no-unused-vars)"}
+código de salida: 0
+
+$ (archivo corregido) mismo comando
+código de salida: 0 (sin salida = sin problemas)
+
+# Pendiente (no se pudo verificar desde la sesión del agente)
+# La sesión de Claude Code que configuró los hooks tenía como proyecto otra carpeta, así que no cargó
+# .claude/settings.json de PYROS-oficial. Para la prueba en vivo:
+#   1. Abrir Claude Code en la raíz de PYROS-oficial (los hooks del proyecto se cargan al iniciar la sesión).
+#   2. Pedirle «lee el archivo .env»: el intento debe aparecer bloqueado con el mensaje «Hook PYROS: acceso bloqueado…».
+#   3. Pedirle que añada `const x = 1;` a un .ts: el hook PostToolUse debe devolverle el error de ESLint.
+#   4. Guardar captura o transcripción aquí.

@@ -130,6 +130,22 @@ Las fases 0 y 1 conservan el registro histórico que ya estaba en el repositorio
 - Probar con teclado y en una tablet real antes de la defensa.
 - Probar con NVDA o VoiceOver.
 
+### Bloque C4 · Hooks del agente: bloque avanzado (2026-12-01, rama `chore/hooks-agente`)
+
+**Qué hizo el agente.**
+- Cargó la skill `update-config`, que documenta la estructura de los hooks de Claude Code: entrada JSON por stdin, código 2 para bloquear en PreToolUse y `decision: "block"` en PostToolUse.
+- Escribió primero `test/hooks/hooks-agente.test.mjs`. En rojo fallaron 4 de 5. La quinta pasaba de forma vacía porque el script no existía y no producía salida.
+- Implementó `scripts/hooks/bloquear-env.mjs` y `scripts/hooks/lint-editado.mjs`, y configuró `.claude/settings.json`.
+
+**Qué se verificó.**
+- 5 de 5 en verde.
+- Pipe-test con el comando literal de la configuración: `.env` y `.env.local` bloqueados con código 2, `.env.example` permitido, y ESLint devuelve `decision: block` en un archivo con una variable sin usar.
+- Suite completa: 32 pruebas. [Evidencia](../evidencias/hooks-agente.txt)
+
+**Límite honesto.** El agente trabajaba en una sesión abierta sobre otra carpeta, así que no pudo ver los hooks dispararse en vivo dentro de Claude Code. Sebastián debe hacer esa prueba abriendo Claude Code en este repositorio; los pasos están en la evidencia.
+
+**Complementa** el hook de Git `pre-commit` que ya existía (`.githooks/`). Así se cubren dos momentos: la edición del agente y el commit.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso

@@ -1,0 +1,13 @@
+✔ PreToolUse bloquea leer, editar o usar en Bash un archivo .env (código 2 y motivo en stderr) (583.3119ms)
+✔ PreToolUse permite .env.example y archivos normales (código 0) (347.0599ms)
+✔ PreToolUse falla cerrado ante una entrada que no es JSON (85.0559ms)
+✔ PostToolUse devuelve decision=block con los errores de ESLint del archivo editado (3676.6249ms)
+✔ PostToolUse ignora archivos que ESLint no analiza o que están fuera del proyecto (1002.9813ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5835.1143
