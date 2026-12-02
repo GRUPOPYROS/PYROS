@@ -2,7 +2,9 @@
   "transport": "stdio",
   "tools": [
     "listar_experimentos",
-    "consultar_experimento"
+    "consultar_experimento",
+    "listar_escenarios",
+    "calcular_ranking"
   ],
   "records": [
     "FLEX-005",

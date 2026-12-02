@@ -228,6 +228,20 @@ El agente siguió sobre la cadena de ramas existente.
 - Pedir a un docente de combustión que revise `docs/auditoria-motor.md`.
 - Medir el render en un equipo con GPU física.
 
+### Fase 5 · IA, RAG y MCP (2026-12-02, rama `feat/fase5-ia-mcp`)
+
+**Qué hizo el agente.**
+- **Evaluación del recuperador:** 18 preguntas etiquetadas antes de ejecutar. La primera ejecución acertó 17/18 (el verbo «usó» bloqueaba una pregunta descriptiva); tras corregirlo, 18/18.
+- **Pruebas del proveedor Ollama:** límites de tamaño, texto inyectado en la respuesta y errores (HTTP, JSON roto, lista vacía, cancelación).
+- **MCP:** las herramientas `listar_escenarios` y `calcular_ranking`, de solo lectura, con límites y errores tipados.
+- **ADR 0006:** los embeddings no se adoptan y no se midieron (se explica por qué).
+
+**Qué se verificó.**
+- 70 pruebas unitarias y de integración.
+- Traza MCP actualizada (`evidencias/consulta-mcp.json`).
+
+**Límite.** No hay pruebas con un modelo Ollama real: todas las respuestas del proveedor están simuladas con `fetch` falso.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso
@@ -247,3 +261,4 @@ El agente siguió sobre la cadena de ramas existente.
 | 11 | Fase 2 · explorador | La primera versión de `filterRuns` rechazaba `±Infinity` con `Number.isFinite`. Con eso, un rango abierto por un lado («O₂ ≥ 22») habría mostrado «Rango inválido». Además, una prueba del agente esperaba `null` en la celda de flujo de FLEX, cuando el catálogo sí registra el campo como «no reportado» con su fuente. | Revisando el ViewModel antes de la UI (lo que pasaba de `±Infinity` como rango abierto) y por la salida real de la prueba (`actual: {… value: null …}`). | Prueba nueva en rojo, cambio a `Number.isNaN` y verde. La expectativa de la celda se corrigió a `value: null`, que es más fiel a la fuente. |
 | 12 | Fase 2 · cuaderno | El agente escribió la implementación de `sessions.ts` en el mismo paso que su prueba. El rojo se obtuvo después, retirando el módulo temporalmente. Es un TDD más débil que escribir la prueba primero. | Revisión del orden de las llamadas al preparar la evidencia. | Se declara aquí. La evidencia `tdd-cuaderno-rojo.txt` corresponde a la ausencia del módulo, no a un comportamiento incorrecto. |
 | 13 | Fase 3 · medición | La primera medición del render WebGL sincronizaba con `gl.finish()` y dio 0,025 ms por fotograma. Era imposible con GPU por software: Chromium no espera al proceso de GPU con `finish`. Presentarla habría sido un benchmark falso. | El valor era tres órdenes de magnitud menor que el de Canvas 2D sobre una imagen 16 veces menor, con SwiftShader. | Sincronización con `readPixels` (10,87 ms) y explicación en el script, el ADR 0005 y la auditoría. |
+| 14 | Fase 5 · MCP | Al escribir la prueba del ranking por MCP, el agente dejó una aserción terminada en `|| true` que siempre pasaba. Era una prueba tautológica, justo lo que AGENTS.md prohíbe. | Revisión de la prueba antes de implementar. | Se eliminó la línea antes de escribir el código. Las demás aserciones comprueban valores concretos. |
