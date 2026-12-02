@@ -114,6 +114,22 @@ Las fases 0 y 1 conservan el registro histórico que ya estaba en el repositorio
 
 **Pendiente para Sebastián.** Poder explicar la separación View / ViewModel / lógica pura y por qué las pruebas atacan la lógica pura y no los hooks: no hay React Testing Library en el proyecto.
 
+### Bloque C3 · Accesibilidad del laboratorio (2026-12-01, rama `feat/ux-laboratorio`)
+
+**Qué hizo el agente.**
+- No había una skill `frontend-design`, así que auditó a mano con una checklist escrita.
+- Creó `scripts/auditar-contraste.mjs`: 11 pares, todos AA.
+- Encontró cinco problemas: tipografía de 8–10 px, deslizadores sin unidad para el lector de pantalla, atajos no anunciados, grupo de predicciones sin rol y ausencia de «reducir movimiento».
+- Escribió primero dos E2E, que fallaron en rojo, y aplicó las cinco mejoras.
+
+**Qué se verificó.** 12 E2E (escritorio y tablet), `tsc`, ESLint y build. [Auditoría con salidas](../evidencias/auditoria-accesibilidad.md)
+
+**Decisión.** Sebastián delegó la elección de mejoras al agente. Se aplicaron las cinco porque ninguna cambia el flujo de la demo.
+
+**Pendiente para Sebastián.**
+- Probar con teclado y en una tablet real antes de la defensa.
+- Probar con NVDA o VoiceOver.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso

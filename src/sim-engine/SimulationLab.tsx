@@ -18,7 +18,7 @@ function Hypothesis({choice,setChoice,reveal}:{choice:number|null;setChoice:(ind
     <div className="sim-kicker"><i/> Hipótesis del jurado</div>
     <h2>¿Cómo cambiará la forma de la llama si solo cambia la gravedad?</h2>
     <p>Del laboratorio terrestre a una cámara en caída libre. Elige la forma que esperas ver en microgravedad.</p>
-    <div className="sim-options" aria-label="Predicciones">
+    <div className="sim-options" role="group" aria-label="Predicciones">
       {choices.map((label,i)=><button className={choice===i?'selected':''} aria-pressed={choice===i} key={label} onClick={()=>setChoice(i)}>
         <span className={'sim-diagram variant-'+i} aria-hidden="true"><b/><em/><i/></span>
         <span>{label}</span>
@@ -49,10 +49,10 @@ export function SimulationLab({jury,onExit}:{jury:boolean;onExit:()=>void}){
     {jury && !revealed ? <Hypothesis choice={choice} setChoice={setChoice} reveal={reveal}/> : <>
       <div className="sim-toolbar"><div className="sim-kicker"><i/> Simulación educativa</div><span className="sim-synced">Cámaras sincronizadas</span>
         <time aria-label="Tiempo de simulación">{fmt(pair.tick/STEPS_PER_SECOND,1)} s</time>
-        <button onClick={toggle}>{running?'Pausar':'Reanudar'}</button><button onClick={reset}>Reiniciar</button>
+        <button onClick={toggle} aria-keyshortcuts="Space">{running?'Pausar':'Reanudar'}</button><button onClick={reset} aria-keyshortcuts="R">Reiniciar</button>
         <select aria-label="Velocidad de reproducción" value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value="0.5">0,5×</option><option value="1">1×</option><option value="2">2×</option></select></div>
       <div className="sim-cameras"><Camera which="A" env={left} field={pair.left} locked={jury} onChange={setLeft}/><Camera which="B" env={right} field={pair.right} locked={jury} onChange={setRight}/></div>
-      <div className="sim-caption"><span>Misma escala · emisión relativa · color por cámara</span><span>Sección de 76 × 128 celdas</span></div>
+      <div className="sim-caption"><span>Misma escala · emisión relativa · color por cámara</span><span>Atajos: Espacio pausa o reanuda · R reinicia</span><span>Sección de 76 × 128 celdas</span></div>
       {jury?<aside className="sim-evidence">
         <a href={import.meta.env.BASE_URL+'media/candle-gravity.jpg'} aria-label="Ampliar fotografía NASA sin conexión" target="_blank" rel="noreferrer"><img src={import.meta.env.BASE_URL+'media/candle-gravity.jpg'} alt="Fotografía NASA de velas en gravedad terrestre (izquierda) y microgravedad (derecha)"/></a>
         <div><div className="sim-kicker"><i/> Observación NASA · Glenn</div><h2>La llama pierde su punta.</h2>
@@ -63,7 +63,7 @@ export function SimulationLab({jury,onExit}:{jury:boolean;onExit:()=>void}){
         {jury?<p>Atmósfera de ensayo · 101,3 kPa · 21 % O₂ · 293 K · flujo 0 m/s · fuente tipo mecha. Solo cambia la aceleración efectiva.</p>:<>
         <div className="sim-control-grid">{([
           ['pressure','Presión','kPa',60,125,0.1],['oxygen','Oxígeno','%',OXYGEN_RANGE[0],OXYGEN_RANGE[1],0.5],['temperature','Temperatura','K',260,325,1],['wind','Flujo lateral','m/s',0,0.35,0.01]
-        ] as const).map(([k,label,unit,min,max,step])=><label key={k}>{label}<output>{fmt(conditions[k],step>=1?0:step===0.01?2:1)} {unit}</output><input aria-label={label} type="range" min={min} max={max} step={step} value={conditions[k]} onChange={e=>update(k,Number(e.target.value))}/></label>)}</div>
+        ] as const).map(([k,label,unit,min,max,step])=>{const text=fmt(conditions[k],step>=1?0:step===0.01?2:1)+' '+unit;return <label key={k}>{label}<output>{text}</output><input aria-label={label} aria-valuetext={text} type="range" min={min} max={max} step={step} value={conditions[k]} onChange={e=>update(k,Number(e.target.value))}/></label>})}</div>
         <div className="sim-storage"><label>Fuente <select aria-label="Perfil de fuente" value={conditions.fuel} onChange={e=>setFuel(e.target.value==='gas'?'gas':'wax')}><option value="wax">Mecha ideal</option><option value="gas">Emisor de gas ideal</option></select></label><button onClick={save}>Guardar sesión</button><button onClick={load}>Recuperar sesión</button></div>
         <span role="status">{notice}</span></>}</details>
       <p className="sim-limits">Modelo educativo simplificado; no predice incendios reales. La microgravedad se aproxima con 0 m/s² en el marco de la cámara. Luna y Marte representan hábitats con la atmósfera de ensayo.</p>

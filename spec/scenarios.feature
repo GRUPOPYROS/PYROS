@@ -49,6 +49,12 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Cuando comparo y pauso la experiencia
     Entonces puedo leer los resultados y consultar la fuente con la representación 2D
 
+  Escenario: Usar el laboratorio con teclado y lector de pantalla
+    Dado el sistema configurado para reducir movimiento
+    Cuando abro la simulación
+    Entonces arranca en pausa y los atajos Espacio y R están anunciados
+    Y cada deslizador expone su valor con unidad y ningún texto visible mide menos de 11 px
+
   Escenario: Desconectar red externa
     Dado el proyecto instalado y el servidor local en ejecución
     Cuando se bloquea el acceso a dominios externos

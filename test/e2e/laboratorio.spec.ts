@@ -56,6 +56,26 @@ test('sin oxígeno ambas cámaras muestran «Sin llama» y al restaurarlo vuelve
   await expect(page.locator('.sim-telemetry.sim-out')).toHaveCount(0);
   await expect(page.getByText('ALTO / ANCHO').first()).toBeVisible();
 });
+test('accesibilidad del laboratorio: unidades leídas, atajos visibles y movimiento reducido',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');await page.getByRole('button',{name:'Simulación',exact:true}).click();
+  const time=page.getByLabel('Tiempo de simulación');
+  const t=await time.innerText();await page.waitForTimeout(400);await expect(time).toHaveText(t);
+  const toggle=page.getByRole('button',{name:'Reanudar'});
+  await expect(toggle).toHaveAttribute('aria-keyshortcuts','Space');
+  await expect(page.getByText(/Espacio.*pausa.*R.*reinicia/i)).toBeVisible();
+  await expect(page.getByLabel('Oxígeno',{exact:true})).toHaveAttribute('aria-valuetext','21,0 %');
+  await expect(page.getByLabel('Presión',{exact:true})).toHaveAttribute('aria-valuetext',/101,3 kPa/);
+  await page.locator('body').click({position:{x:5,y:5}});
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('button',{name:'Pausar'})).toBeVisible();
+  const tiny=await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(el=>el.checkVisibility() && el.textContent?.trim() && parseFloat(getComputedStyle(el).fontSize)<11).map(el=>el.className||el.tagName));
+  expect(tiny).toEqual([]);
+});
+test('el jurado ve las predicciones agrupadas',async({page})=>{
+  await page.goto('/#jurado');
+  await expect(page.getByRole('group',{name:'Predicciones'})).toBeVisible();
+});
 test('consulta evidencia local y explica una medición ausente',async({page})=>{
   await page.goto('/');await page.getByRole('button',{name:'AI Scientist',exact:true}).click();
   await page.getByRole('button',{name:'¿Qué presión se registró?'}).click();
