@@ -1,0 +1,66 @@
+✖ RF-14 · el recuperador local acierta el conjunto etiquetado: abstención, citas y valores (20.9651ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 484.4792
+
+✖ failing tests:
+
+test at test\frontend\evaluation.test.ts:12:1
+✖ RF-14 · el recuperador local acierta el conjunto etiquetado: abstención, citas y valores (20.9651ms)
+  AssertionError [ERR_ASSERTION]: [
+    {
+      "id": "Q07",
+      "ok": false,
+      "expected": "answer",
+      "got": "missing",
+      "citationsExpected": [
+        "SAFFIRE-I-1/SAFFIRE-I-1-T2",
+        "SAFFIRE-III-1/SAFFIRE-III-1-T2"
+      ],
+      "citationsGot": [],
+      "missingText": [
+        "20 cm/s",
+        "25 cm/s"
+      ],
+      "ms": 0.4127000000000294
+    }
+  ]
+  + actual - expected
+  
+  + [
+  +   {
+  +     citationsExpected: [
+  +       'SAFFIRE-I-1/SAFFIRE-I-1-T2',
+  +       'SAFFIRE-III-1/SAFFIRE-III-1-T2'
+  +     ],
+  +     citationsGot: [],
+  +     expected: 'answer',
+  +     got: 'missing',
+  +     id: 'Q07',
+  +     missingText: [
+  +       '20 cm/s',
+  +       '25 cm/s'
+  +     ],
+  +     ms: 0.4127000000000294,
+  +     ok: false
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/Users/USER/Desktop/PYROS-oficial/test/frontend/evaluation.test.ts:15:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ { id: 'Q07', ok: false, expected: 'answer', got: 'missing', citationsExpected: [Array], citationsGot: [], missingText: [Array], ms: 0.4127000000000294 } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
