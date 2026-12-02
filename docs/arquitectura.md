@@ -4,7 +4,8 @@ Una sola aplicación sirve la experiencia completa desde un portátil. En la def
 
 ```mermaid
 flowchart LR
-  V[Vista React] --> VM[Selección A/B y estado de presentación]
+  V[Vistas React: App.tsx, SimulationLab.tsx] --> VM[ViewModels: useComparison, useCatalog, useScientist, useSimulation]
+  VM --> L[Lógica pura *.logic.ts]
   VM --> R[Comparación y recuperación local]
   R --> C[(Catálogo NASA versionado)]
   VM --> DB[(IndexedDB)]
@@ -19,7 +20,8 @@ flowchart LR
 
 | Responsabilidad | Implementación | Decisión y consecuencia |
 |---|---|---|
-| Presentación y estado | React/TypeScript en `src/frontend` | Los componentes muestran las comparaciones. La selección y los estados de carga, éxito y error coordinan los cambios de vista. Los cálculos de comparación y recuperación viven en funciones puras de `research.ts`. |
+| Presentación (View) | Componentes React en `src/frontend/App.tsx` y `src/sim-engine/SimulationLab.tsx` | Solo pintan estado y llaman acciones. No guardan reglas de negocio. |
+| Estado y acciones (ViewModel) | Hooks en `src/frontend/viewmodels/` | Patrón MVVM equivalente. `useComparison` gestiona el par A/B, el cuaderno y los avisos. `useCatalog` gestiona filtros y resultados. `useScientist` gestiona la pregunta, la respuesta y el orden opcional con Ollama. `useSimulation` gestiona la hipótesis, el reloj, las cámaras, las condiciones y la sesión. Las reglas están en funciones puras `*.logic.ts` probadas sin React (`test/frontend/viewmodels.test.ts`). Los cálculos de comparación y recuperación siguen en `research.ts`. |
 | Acceso a datos | JSON curado + IndexedDB en `notebook.ts` | El JSON conserva identificadores estables por campo y por fuente. IndexedDB guarda los pares del estudiante en transacciones. El cuaderno pertenece a ese dispositivo, navegador y origen. |
 | Motor y representación | `src/sim-engine` | La propuesta inicial planteaba un solucionador completo de fluidos. La v1 usa un modelo reducido de advección y difusión con flotación y pérdidas. Ambas cámaras comparten reloj, dominio y condiciones iniciales. El renderizador usa el campo calculado con WebGL y dispone de una proyección Canvas. |
 | Interpretación | Recuperación por intención y variable en el par activo | Presenta evidencia acotada, con citas navegables y una respuesta de insuficiencia. El modo opcional pide al modelo local ordenar identificadores conocidos. El cliente conserva los fragmentos originales. |

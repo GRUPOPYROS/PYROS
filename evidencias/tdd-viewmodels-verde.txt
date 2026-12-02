@@ -1,0 +1,13 @@
+✔ ViewModel de comparación: asignar un ID a A conserva B o intercambia si coincide (1.8039ms)
+✔ ViewModel de comparación: guardar un par existente lo mueve al inicio sin duplicarlo (0.2969ms)
+✔ ViewModel del catálogo: filtra por combustible, tipo, oxígeno y texto sin tildes (0.7237ms)
+✔ ViewModel del científico: ordena citas según el ranking y conserva las no mencionadas al final (0.3879ms)
+✔ ViewModel de simulación: la sesión guardada se valida antes de restaurarla (0.9556ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 199.9065
