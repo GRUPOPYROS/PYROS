@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -62,5 +63,8 @@ test('PostToolUse devuelve decision=block con los errores de ESLint del archivo 
 
 test('PostToolUse ignora archivos que ESLint no analiza o que están fuera del proyecto', () => {
   assert.equal(run('lint-editado.mjs', {tool_name: 'Edit', tool_input: {file_path: join(root, 'docs/api.md')}}).stdout.trim(), '');
-  assert.equal(run('lint-editado.mjs', {tool_name: 'Edit', tool_input: {file_path: 'C:/otro/proyecto/x.ts'}}).stdout.trim(), '');
+  const missing = run('lint-editado.mjs', {tool_name: 'Edit', tool_input: {file_path: join(root, 'src/no-existe.ts')}});
+  assert.equal(missing.status, 0);
+  assert.equal(missing.stdout.trim(), '');
+  assert.equal(run('lint-editado.mjs', {tool_name: 'Edit', tool_input: {file_path: join(tmpdir(), 'fuera-del-proyecto.ts')}}).stdout.trim(), '');
 });

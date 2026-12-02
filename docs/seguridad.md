@@ -13,3 +13,19 @@ El catálogo es público. El cuaderno permanece en el perfil local del navegador
 | Servidor de demostración | Acceso a carpetas fuera de la distribución | Solo métodos GET/HEAD y archivos bajo `dist/`, direcciones relativas resueltas y frontera de carpeta comprobada. El puerto se limita a 127.0.0.1. |
 
 Las credenciales y los archivos de configuración local se excluyen con `.gitignore`. La demo estándar funciona sin variables. Una revisión de dependencias es válida para el árbol y la fecha consultados. La protección de ramas y la aprobación requieren evidencia en la cuenta del repositorio. La simulación sirve para explicar tendencias y carece de calibración para decisiones de seguridad contra incendios.
+
+## Modelo de amenazas STRIDE (resumen)
+
+Activos: catálogo NASA versionado, cuaderno local del usuario, integridad de las respuestas del AI Scientist, secretos del entorno de desarrollo y la cadena de suministro (dependencias y CI).
+
+| Categoría | Amenaza concreta en PYROS | Mitigación implementada | Riesgo residual |
+|---|---|---|---|
+| **S**uplantación | Una página o proceso local se hace pasar por Ollama en `127.0.0.1:11434` | URL fija en loopback, sin cookies ni redirecciones; los ID devueltos se validan contra la selección | Un proceso malicioso en la misma máquina puede alterar el **orden** de las citas, no su contenido |
+| **T**ampering (manipulación) | Datos corruptos en IndexedDB o `localStorage` alteran la sesión | `readHistory` valida los ID contra el catálogo; `parseSnapshot` valida JSON, entornos y rangos antes de restaurar | Quien controle el perfil del navegador puede borrar el cuaderno |
+| **R**epudio | No se puede reconstruir quién cambió el catálogo o una decisión | Git con autoría real, PR con revisión cruzada, bitácora de IA, sin trailers de IA | Depende de que el equipo respete la protección de `main` |
+| **I**nformation disclosure (divulgación) | El agente lee o vuelca un `.env`; el cuaderno queda visible en un equipo compartido | Hook PreToolUse que bloquea `.env`; `.gitignore` de secretos; la app no usa claves | El cuaderno es visible para quien use el mismo perfil del navegador |
+| **D**enegación de servicio | Una pregunta enorme o un modelo lento bloquean la UI; el cálculo bloquea el hilo principal | Preguntas ≤ 500 caracteres, máximo 8 candidatos y 15 s de tiempo límite para Ollama; motor en Web Worker | Hardware muy lento sigue degradando la animación |
+| **E**levation of privilege (escalada) | Un argumento MCP intenta leer otro archivo o escribir | Zod (`^[A-Z0-9-]+$`, ≤ 48 caracteres), catálogo fijo cargado una vez, solo herramientas de lectura con `readOnlyHint`; CI con `permissions: contents: read` | Un cliente MCP con acceso al disco no necesita el servidor para leer el catálogo público |
+
+**Cadena de suministro.** `npm ci` con lockfile; `npm audit --audit-level=high` en cada PR (el 2026-12-01 dio 0 vulnerabilidades en 255 dependencias, [informe](../evidencias/auditoria-npm.json)); Dependabot semanal para npm y GitHub Actions (`.github/dependabot.yml`). npm 11 bloqueó el script de instalación de `esbuild` sin aprobación explícita; el build funciona porque esbuild incluye el binario de la plataforma como dependencia opcional.
+

@@ -17,3 +17,22 @@ El usuario principal es un docente que contrasta dos registros reales en clase. 
 | RNF-04 | Un ensayo repetible mide el costo del motor en hilo principal y worker, explicita equipo, método y límites. | Medir motor / benchmark |
 
 Datos persistentes de la comparación en IndexedDB, catálogo versionado y fuentes legibles en el cliente. El acceso a registros locales requiere solo el navegador. Las condiciones de laboratorio y el modelo educativo se muestran por separado.
+
+## Trazabilidad requisito → escenario → prueba
+
+Archivos: `model` = `test/sim-engine/model.test.ts`, `catalog` = `test/frontend/catalog.test.mjs`, `research` = `test/frontend/research.test.ts`, `ollama` = `test/frontend/ollama.test.ts`, `vm` = `test/frontend/viewmodels.test.ts`, `mcp` = `test/backend/catalog-mcp.test.mjs`, `hooks` = `test/hooks/hooks-agente.test.mjs`, `e2e` = `test/e2e/laboratorio.spec.ts`.
+
+| Requisito | Escenario BDD | Pruebas automatizadas |
+|---|---|---|
+| RF-01 | Comparar corridas | catalog: «RF-01 · recuperar cada corrida…», «RF-01 · distinguir el diámetro…»; research: «una variable ausente queda sin comparar…», «unidades incompatibles…»; vm: «ViewModel del catálogo: filtra…» |
+| RF-02 | Reabrir comparación | e2e: «guarda dos pares distintos, recarga y recupera…»; vm: «ViewModel de comparación: asignar un ID…», «…guardar un par existente…» |
+| RF-03 | Predecir forma | e2e: «el jurado predice, revela cámaras sincronizadas…», «el jurado ve las predicciones agrupadas»; model: «Dos cámaras idénticas reproducen…» |
+| RF-04 | Variar gravedad | model: «La sección difusiva resulta aproximadamente circular…», «Las condiciones comunes cambian el campo…», «Reiniciar reproduce el instante inicial…», «La máscara medida cabe en el sensor…»; vm: «ViewModel de simulación: la sesión guardada se valida…» |
+| RF-05 | Preguntar con y sin evidencia | research: «la recuperación local devuelve la presión…», «una pregunta sobre temperatura no hereda…», «una palabra compartida no convierte…», «la comparación con materiales y aparatos diferentes…»; ollama: «el proveedor local solo reordena…», «una referencia inventada…»; vm: «ViewModel del científico…»; e2e: «consulta evidencia local y explica una medición ausente» |
+| RF-06 | Consultar registro | mcp: «MCP por stdio descubre herramientas…» |
+| RF-07 | Extinguir por falta de oxígeno · Ordenar altura por gravedad | model: «Con 0 % de O₂ no hay llama…», «El umbral educativo de O₂…», «El rango de O₂ admite 0–40 %…», «La altura de llama crece con la gravedad…», «Sin flujo lateral ni flotación…»; e2e: «sin oxígeno ambas cámaras muestran «Sin llama»…» |
+| RNF-01 | Presentar en tablet · Usar el laboratorio con teclado y lector de pantalla | e2e (proyectos escritorio y tablet): «accesibilidad del laboratorio…», «el jurado predice… sin WebGL»; `scripts/auditar-contraste.mjs` |
+| RNF-02 | Desconectar red externa | e2e: todas las pruebas bloquean dominios externos en `beforeEach` |
+| RNF-03 | Rechazar defecto | `scripts/verificar-hook.mjs` (pre-commit, en CI); hooks: 5 pruebas de los hooks del agente; CI: `npm audit --audit-level=high` |
+| RNF-04 | Medir motor | `scripts/medir-motor.mjs` → `evidencias/medicion-motor*.json` (ensayo, no prueba de aprobado/suspenso) |
+

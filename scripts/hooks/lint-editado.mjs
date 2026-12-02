@@ -1,6 +1,7 @@
 // Hook PostToolUse de Claude Code: ejecuta ESLint sobre el archivo que el agente acaba de escribir o editar.
 // Si hay problemas, responde {"decision":"block","reason":…}: Claude Code devuelve el motivo al agente para que lo corrija.
 // Ignora archivos fuera del proyecto, extensiones que ESLint no analiza y rutas ignoradas por eslint.config.js.
+import { existsSync } from 'node:fs';
 import { relative, resolve, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ESLint } from 'eslint';
@@ -18,6 +19,7 @@ if (!inside || !/\.(?:[cm]?js|tsx?)$/.test(file)) process.exit(0);
 
 const eslint = new ESLint({cwd: project});
 const target = resolve(project, file);
+if (!existsSync(target)) process.exit(0);
 if (await eslint.isPathIgnored(target)) process.exit(0);
 const [result] = await eslint.lintFiles([target]);
 const problems = result?.messages ?? [];
