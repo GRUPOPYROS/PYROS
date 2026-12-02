@@ -1,0 +1,138 @@
+> pyros-microgravity-lab@1.0.0 test:coverage
+> node scripts/tests.mjs --coverage
+
+TAP version 13
+# Subtest: MCP por stdio descubre herramientas, devuelve evidencia de FLEX y rechaza otros identificadores
+ok 1 - MCP por stdio descubre herramientas, devuelve evidencia de FLEX y rechaza otros identificadores
+  ---
+  duration_ms: 925.2479
+  type: 'test'
+  ...
+# Subtest: RF-01 · recuperar cada corrida, su unidad y su fuente publicada
+ok 2 - RF-01 · recuperar cada corrida, su unidad y su fuente publicada
+  ---
+  duration_ms: 32.418
+  type: 'test'
+  ...
+# Subtest: RF-01 · distinguir el diámetro de una gota de la longitud de una llama
+ok 3 - RF-01 · distinguir el diámetro de una gota de la longitud de una llama
+  ---
+  duration_ms: 3.2677
+  type: 'test'
+  ...
+# (node:76524) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: el proveedor local solo reordena citas conocidas y conserva el resto
+ok 4 - el proveedor local solo reordena citas conocidas y conserva el resto
+  ---
+  duration_ms: 121.8389
+  type: 'test'
+  ...
+# Subtest: una referencia inventada por el proveedor nunca llega al resultado
+ok 5 - una referencia inventada por el proveedor nunca llega al resultado
+  ---
+  duration_ms: 3.8699
+  type: 'test'
+  ...
+# (node:55884) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: una variable ausente queda sin comparar, aunque haya una medición en A
+ok 6 - una variable ausente queda sin comparar, aunque haya una medición en A
+  ---
+  duration_ms: 4.7672
+  type: 'test'
+  ...
+# Subtest: unidades incompatibles impiden interpretar los números como una diferencia
+ok 7 - unidades incompatibles impiden interpretar los números como una diferencia
+  ---
+  duration_ms: 0.4253
+  type: 'test'
+  ...
+# Subtest: la recuperación local devuelve la presión de ambas corridas con sus dos fragmentos
+ok 8 - la recuperación local devuelve la presión de ambas corridas con sus dos fragmentos
+  ---
+  duration_ms: 11.7359
+  type: 'test'
+  ...
+# Subtest: una pregunta sobre temperatura no hereda el valor de la presión
+ok 9 - una pregunta sobre temperatura no hereda el valor de la presión
+  ---
+  duration_ms: 23.5237
+  type: 'test'
+  ...
+# Subtest: una palabra compartida no convierte una hipótesis, un consejo ni otra corrida en una respuesta
+ok 10 - una palabra compartida no convierte una hipótesis, un consejo ni otra corrida en una respuesta
+  ---
+  duration_ms: 3.9681
+  type: 'test'
+  ...
+# Subtest: la comparación con materiales y aparatos diferentes explica esa limitación aun cuando todas las presiones coincidan
+ok 11 - la comparación con materiales y aparatos diferentes explica esa limitación aun cuando todas las presiones coincidan
+  ---
+  duration_ms: 1.1092
+  type: 'test'
+  ...
+# (node:64824) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Dos cámaras idénticas reproducen exactamente el campo y el reloj
+ok 12 - Dos cámaras idénticas reproducen exactamente el campo y el reloj
+  ---
+  duration_ms: 64.2331
+  type: 'test'
+  ...
+# Subtest: La sección difusiva resulta aproximadamente circular y la terrestre más alargada
+ok 13 - La sección difusiva resulta aproximadamente circular y la terrestre más alargada
+  ---
+  duration_ms: 34.4765
+  type: 'test'
+  ...
+# Subtest: Las condiciones comunes cambian el campo de emisión calculado
+ok 14 - Las condiciones comunes cambian el campo de emisión calculado
+  ---
+  duration_ms: 116.6273
+  type: 'test'
+  ...
+# Subtest: Modelo acotado: datos corruptos y reloj inválido se rechazan
+ok 15 - Modelo acotado: datos corruptos y reloj inválido se rechazan
+  ---
+  duration_ms: 1.3702
+  type: 'test'
+  ...
+# Subtest: Reiniciar reproduce el instante inicial; el impulso se desarrolla con el tiempo
+ok 16 - Reiniciar reproduce el instante inicial; el impulso se desarrolla con el tiempo
+  ---
+  duration_ms: 9.0855
+  type: 'test'
+  ...
+# Subtest: La máscara medida cabe en el sensor en los cuatro escenarios nominales
+ok 17 - La máscara medida cabe en el sensor en los cuatro escenarios nominales
+  ---
+  duration_ms: 73.25
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2334.672
+# start of coverage report
+# -----------------------------------------------------------------
+# file          | line % | branch % | funcs % | uncovered lines
+# -----------------------------------------------------------------
+# src           |        |          |         |
+#  data         |        |          |         |
+#   ollama.ts   | 100.00 |    60.00 |  100.00 |
+#  frontend     |        |          |         |
+#   research.ts |  93.43 |    81.25 |   82.86 | 62 100-102 132-136
+#  mcp-server   |        |          |         |
+#   server.mjs  | 100.00 |   100.00 |  100.00 |
+#  sim-engine   |        |          |         |
+#   model.ts    | 100.00 |    96.67 |  100.00 |
+# -----------------------------------------------------------------
+# all files     |  96.64 |    84.82 |   87.50 |
+# -----------------------------------------------------------------
+# end of coverage report

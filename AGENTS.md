@@ -1,129 +1,68 @@
-# AGENTS.md — Instrucciones persistentes para agentes de IA
+# AGENTS.md · Instrucciones de trabajo de PYROS
 
-> Este archivo lo lee cualquier agente que trabaje en el repositorio (Claude Code lo importa desde `CLAUDE.md`).
-> Responde siempre en **español**. Si una instrucción de una conversación contradice este archivo, pregunta antes de actuar.
+Estas instrucciones se aplican a todo el repositorio. `CLAUDE.md` importa este archivo. Trabaja y responde en español. Consulta al equipo si un conflicto de alcance, datos o permisos requiere su decisión.
 
-## 1. Proyecto
+## Proyecto y alcance de v1.0
 
-**PYROS** es un laboratorio virtual **educativo** de combustión en cuatro entornos (Tierra, espacio/ISS, Luna y Marte), basado en el reto *Flame in Freefall* de NASA Space Apps Challenge 2026.
+PYROS es el proyecto final de Paula Gallardo y Sebastián Rosero para Programación Asistida de Aplicaciones, USFQ, periodo 2026-10. Responde al reto *Flame in Freefall*. Documenta en el repositorio el trabajo que vaya a presentarse para la rúbrica de `Proyecto_Final.pdf`.
 
-- Asignatura: Programación Asistida de Aplicaciones, USFQ, 2026-10.
-- Equipo: Sebastián Rosero y Paula.
-- Rúbrica: `Proyecto_Final.pdf` del curso. Regla de oro: **si no está en el repositorio, no existe**.
-- Contexto: `docs/propuesta.md` (alcance del MVP) y `docs/analisis_viabilidad.md` (decisiones técnicas, modelo físico y riesgos).
+- **NASA Research Center.** La pantalla inicial permite elegir un par entre seis corridas FLEX y Saffire, comparar condiciones y observaciones, abrir el fragmento citado, guardar el par y recuperarlo desde IndexedDB.
+- **Simulation Lab.** El modo jurado pide una predicción y revela dos cámaras sincronizadas. Ambas usan una escala y un reloj común. La exploración añade Luna y Marte.
+- **AI Scientist.** Responde sobre los registros seleccionados con fragmentos consultables localmente. El proveedor Ollama opcional ordena identificadores de evidencias ya recuperadas.
 
-Módulos del MVP:
-1. **Simulation Lab:** motor 2D con vista 3D, controles en vivo, comparación de escenarios, guardado e historial.
-2. **NASA Research Center:** catálogo curado de 4–6 experimentos con procedencia.
-3. **AI Scientist:** RAG con citas obligatorias.
+La propuesta y el análisis preservan el diseño inicial. Para cambios en la versión ejecutable, consulta [arquitectura](docs/arquitectura.md), [contratos](docs/api.md) y [especificación](spec/spec.md).
 
-## 2. Reglas no negociables
+## Especificación, ramas y revisión
 
-### Proceso (SDD)
-- **Especificación antes del código.** Ninguna funcionalidad se implementa sin un requisito con ID (`RF-xx` / `RNF-xx`) en `spec/spec.md` y un escenario BDD en `spec/scenarios.feature`.
-- Mantén la tabla de trazabilidad requisito → escenario → prueba.
+1. Antes de programar cada funcionalidad, registra un criterio con ID `RF-xx` o `RNF-xx` en `spec/spec.md` y un escenario verificable en `spec/scenarios.feature`. Mantén la trazabilidad de requisito a escenario y prueba.
+2. Planifica cada fase. Cuando el equipo ya haya autorizado el trabajo de principio a fin, continúa las decisiones rutinarias dentro de ese alcance. Reserva para los integrantes las decisiones que requieran nueva autorización.
+3. Trabaja en ramas pequeñas con prefijos `feat/`, `fix/`, `docs/`, `test/`, `ci/`, `chore/` o `refactor/`. Haz commits atómicos con Conventional Commits. Evita el push directo a `main`. Cuando los PR dependan entre sí, indica cuál revisar primero y contra qué rama se compara cada uno.
+4. Abre un PR por fase o subfase, con la plantilla de `.github/pull_request_template.md`, instrucciones reproducibles, evidencia y revisor sugerido. La revisión cruzada corresponde a Sebastián y Paula. El agente deja la aprobación y el merge a los integrantes. La política del proyecto exige CI en verde antes de integrar.
+5. Conserva la autoría real. Cada integrante debe aportar y revisar su propio trabajo. Nunca suplantes su identidad ni simules revisiones. Registra el uso de IA en `docs/bitacora_ia.md`. Omite trailers de coautoría de IA y leyendas «Generated with…» en commits y PR.
 
-### Git y PRs
-- Una **rama pequeña por cambio**: `feat/…`, `fix/…`, `docs/…`, `test/…`, `ci/…`, `chore/…`, `refactor/…`.
-- **Nunca** hagas push a `main`. `main` solo se une por PR con el CI en verde.
-- El agente **no** hace merge ni aprueba PRs.
-- Commits pequeños con **Conventional Commits** (`tipo(ámbito): descripción`).
-- **No añadas** trailers `Co-Authored-By` de IA ni "Generated with…" en commits ni en PRs. El uso de IA se declara en `docs/bitacora_ia.md`.
-- Un PR por fase o subfase. Debe llevar descripción, checklist (`.github/pull_request_template.md`), evidencia y revisor sugerido. La revisión es cruzada: Sebastián revisa los PRs de Paula y viceversa.
-- Ambos integrantes deben tener commits. Avisa cuando un cambio sea buen candidato para que lo haga Paula.
+## Arquitectura que se mantiene
 
-### Calidad (TDD)
-- Ciclo: prueba que falla → código mínimo → refactor. Pega la **salida real** de la prueba fallando y después pasando. Nunca la inventes.
-- Las pruebas viven en `test/` en la raíz: `test/sim-engine`, `test/frontend`, `test/backend` y `test/e2e`.
-- El linter y el type-check deben quedar limpios antes de abrir un PR.
+| Área | Contrato |
+| --- | --- |
+| Catálogo y fuentes | `src/data/catalog.json` es la entrada común del navegador y de MCP. Cada medición lleva valor, unidad y `sourceId` del registro. `public/evidence/` conserva las fichas locales y el extracto original de FLEX. |
+| Interfaz y persistencia | React, TypeScript estricto y Vite. `src/frontend/research.ts` compara registros y recupera citas. `notebook.ts` guarda pares ordenados en transacciones de IndexedDB y valida la lectura. |
+| Motor | `src/sim-engine/model.ts` calcula una sección de advección y difusión con flotación prescrita y pérdidas. Es determinista y usa pasos de 1/12 s. `engine.worker.ts` calcula los dos campos. `FlameViewport.tsx` representa los campos mediante WebGL o Canvas 2D. |
+| Asistente | La recuperación descriptiva opera en el cliente. `src/data/ollama.ts` llama por acción del usuario al modelo opcional en loopback, limita los candidatos y valida los ID recibidos. |
+| MCP | `src/mcp-server/server.mjs` usa el SDK oficial, stdio y Zod. Ofrece `listar_experimentos` y `consultar_experimento` sobre un archivo fijo. |
+| Distribución | Vite genera `dist/`. El servidor estático de Node escucha en `127.0.0.1:4173`. La instalación estándar se resuelve con Node, npm y el lockfile. |
 
-### Seguridad
-- Ningún secreto en el repo. `.env` está ignorado y `.env.example` no lleva valores reales.
-- No leas ni muestres el contenido de `.env`.
-- **Antes de añadir una dependencia**, verifica:
-  - que existe en el registro oficial;
-  - que se mantiene (última versión y fecha);
-  - que no tiene vulnerabilidades conocidas (`npm audit` / `pip-audit`).
-  Informa el resultado. **No inventes paquetes ni APIs.**
-- Valida todas las entradas en el backend (Pydantic) y aplica el mínimo privilegio a los servicios, al MCP y a los agentes.
+## Calidad, datos y seguridad
 
-### Verdad y datos
-- **No inventes** datos de NASA, mediciones, resultados de pruebas, commits ni errores. Si falta un dato, déjalo vacío y márcalo **PENDIENTE**.
-- Todo valor físico de un preset (por ejemplo, g de cada cuerpo) lleva su fuente citada.
-- No se usan datos personales reales. Todo es gratuito y corre en local (Docker Compose).
+- Aplica TDD cuando proceda. Guarda salida real del caso que falla, reproduce el defecto, aplica la corrección y vuelve a ejecutar la prueba. Las suites viven en `test/sim-engine/`, `test/frontend/`, `test/backend/` y `test/e2e/`. La carpeta `test/backend/` prueba el servicio MCP.
+- Verifica lint, tipos, pruebas y build antes de abrir un PR de código. Prueba el recorrido afectado en el navegador. Para revisiones de código, simplificación y seguridad usa las herramientas disponibles o documenta la comprobación equivalente en el PR.
+- Entrega un localizador de fuente verificable por cada medición experimental. Conserva las unidades, el tipo de muestra y el método. Representa un campo conocido cuyo valor falta con `null` y muéstralo como «no reportado». Documenta los límites de las comparaciones entre ensayos.
+- Cita las fuentes de las constantes físicas. Mantén independientes la gravedad y la atmósfera del ensayo. Explica que la relación alto/ancho sale de la máscara calculada y que el modelo es educativo. La foto de NASA permite contrastar tendencias de forma.
+- La IA interpreta fragmentos. Una pregunta sin respaldo recibe «no hay evidencia suficiente» y la descripción del dato o ensayo requerido. Valida los identificadores de Ollama y mantén la consulta local disponible ante errores.
+- Usa el mínimo privilegio. Valida los argumentos MCP, las entradas del motor y los datos que se leen del navegador. Usa datos públicos o sintéticos. Nunca leas, imprimas ni añadas al repositorio secretos ni el contenido de `.env`.
+- Antes de añadir dependencias comprueba el registro oficial, mantenimiento, fecha de publicación y auditoría de vulnerabilidades. Conserva el lockfile, registra el resultado real y documenta los problemas abiertos. [Seguridad](docs/seguridad.md)
 
-### Física e IA
-- El simulador es un **modelo EDUCATIVO 2D simplificado** (Stable Fluids + Boussinesq + fracción de mezcla/Burke–Schumann + pérdida radiativa). **Nunca** lo llames "CFD profesional" ni digas que predice incendios reales.
-- La gravedad y la atmósfera (presión, % O₂, composición) son **variables independientes**.
-- La IA **interpreta y cita evidencia; nunca calcula la física**. Si no hay evidencia, responde exactamente "no hay evidencia suficiente".
+## Diseño del laboratorio
 
-## 3. Arquitectura (decidida)
+La comparación A/B ocupa el lugar principal. Conserva la identidad visual de instrumento científico, el fondo grafito, colores consistentes por canal, unidades legibles y etiquetas que distingan dato NASA, simulación e interpretación. Reutiliza los estilos compartidos en `src/frontend/console.css` y los estilos de cámara en `src/sim-engine/simulation.css`. Mantén etiquetas accesibles, controles por teclado y contraste AA. Comprueba escritorio y tablet horizontal, pausa simultánea, consulta de fuentes y respaldo 2D. Distingue las capturas de viewport y una prueba en dispositivo físico.
 
-| Componente | Tecnología y reglas |
-|---|---|
-| `src/sim-engine` | TypeScript puro, sin DOM ni GPU, determinista, paso de tiempo fijo; se ejecuta en un Web Worker. |
-| `src/frontend` | React + TypeScript (`strict`) + Vite + Three.js/React Three Fiber. MVVM equivalente: componentes = View; hooks y store (Zustand) = ViewModel. |
-| `src/backend` | Python 3.12 + FastAPI + Pydantic + SQLAlchemy, en capas `api → application (casos de uso) → domain → infrastructure`. SOLID e inyección de dependencias. |
-| Base de datos | PostgreSQL + pgvector (Docker Compose en local; *service container* en GitHub Actions). |
-| RAG | Interfaz `LLMProvider`: Ollama (opcional), Mock (CI) y modo "solo recuperación". |
-| `src/mcp-server` | Servidor MCP propio que expone el catálogo de experimentos. |
+## Comandos
 
-React se eligió en lugar de Flutter (que recomienda el curso). La justificación está en `docs/arquitectura.md`.
+Ejecutar en la raíz con Node 22.17 o superior y npm. La demo estándar arranca sin crear un archivo de entorno.
 
-## 4. Reglas de diseño (UI)
+| Objetivo | Comando |
+| --- | --- |
+| Instalar versiones del lockfile | `npm ci` |
+| Desarrollo local | `npm run dev` |
+| Lint, pruebas y cobertura de Node | `npm run lint`, `npm test`, `npm run test:coverage` |
+| TypeScript estricto y compilación de Vite | `npm run build` |
+| Servir el build o abrir el modo jurado | `node scripts/servir.mjs` y abrir `http://127.0.0.1:4173/#jurado` |
+| Instalar Chromium y probar escritorio y tablet | `npx playwright install chromium`, `npm run build`, `npm run test:e2e` |
+| Configurar y probar el hook | `npm run hook:install`, `node scripts/verificar-hook.mjs` |
+| Comprobar los archivos preparados en Git | `npm run quality` |
+| Consultar el MCP con un cliente de prueba | `npm run mcp:demo` |
+| Repetir la medición de hilo principal y worker | `node scripts/medir-motor.mjs` |
+| Preparar la carpeta de distribución `build/pyros-v1.0/` | `npm run build`, después `npm run demo:pack` |
 
-- Estética de laboratorio científico futurista y oscuro, no de panel administrativo genérico. Modo oscuro por defecto.
-- La vista 3D de la simulación es la protagonista; los paneles la rodean sin taparla.
-- Los design tokens están en un solo archivo.
-- Accesibilidad:
-  - contraste AA;
-  - navegación por teclado;
-  - etiquetas en todos los controles;
-  - unidades visibles (kPa, % O₂, m/s², K, m/s).
-- Responsive desde 1280 px en escritorio; en móvil basta una vista de solo lectura funcional.
-- Distinción visual obligatoria entre **DATO NASA**, **RESULTADO DEL MODELO** e **INTERPRETACIÓN IA**.
-- Aviso visible: "Modelo educativo simplificado; no predice incendios reales".
+## Cierre de fase
 
-## 5. Comandos
-
-> PENDIENTE (Fase 4): se completan cuando exista el esqueleto del monorepo.
-
-| Tarea | Comando |
-|---|---|
-| Lint frontend / sim-engine | PENDIENTE |
-| Pruebas TS (Vitest) | PENDIENTE |
-| Lint y tipos backend (Ruff, mypy) | PENDIENTE |
-| Pruebas backend (pytest) | PENDIENTE |
-| E2E (Playwright) | PENDIENTE |
-| Levantar todo | PENDIENTE (`docker compose up`) |
-
-## 6. Herramientas del agente
-
-- Usa el **modo plan** al inicio de cada fase y espera aprobación.
-- Corre `/code-review` antes de abrir cada PR de código y corrige los hallazgos reales.
-- Corre `/simplify` después de cada funcionalidad grande.
-- Corre `/security-review` en la Fase 10 y antes del release.
-- Levanta la app y verifica el flujo en el navegador antes de dar algo por terminado.
-- Si una skill no existe, haz la revisión equivalente a mano con una checklist escrita en el PR y anótalo en la bitácora.
-
-## 7. Bitácora de IA (continua)
-
-En `docs/bitacora_ia.md` registra en cada fase:
-- herramientas usadas y prompts clave;
-- qué se delegó y qué se verificó a mano;
-- decisiones;
-- **cada error real del agente** (paquete inexistente, prueba falsa, código inseguro, alucinación…), con cómo se detectó y cómo se corrigió.
-
-Nunca inventes casos.
-
-## 8. Formato de reporte al cerrar cada fase
-
-1. Qué se hizo (archivos y rama).
-2. Enlace al PR y revisor sugerido.
-3. Salida real de lint, pruebas y cobertura.
-4. Qué falta o qué no se pudo verificar.
-5. Errores del agente detectados en la fase.
-6. Criterio de la rúbrica que cubre (con su peso).
-7. Propuesta para la siguiente fase.
-
-Luego **espera aprobación**.
+Documenta archivos y rama, PR y revisor sugerido, comandos y resultados reales, puntos pendientes de verificar, criterio de la rúbrica y siguiente paso. Registra en la bitácora la instrucción recibida, herramientas usadas, decisiones, comprobaciones y errores detectados. Distingue ejecución automatizada, inspección del agente y revisión humana realizada.
