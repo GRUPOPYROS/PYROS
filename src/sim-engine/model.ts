@@ -1,0 +1,85 @@
+/** Discrete source superposition on an advection–diffusion cross-section.
+ * Cells and brightness are reduced units. Time and control inputs are explicit;
+ * there is no fitted chemistry, calibrated thermometry or random rendering state.
+ */
+export const NX = 76;
+export const NY = 128;
+export const STEPS_PER_SECOND = 12;
+export const gravity = {earth: 9.81, space: 0, moon: 1.62, mars: 3.7} as const;
+export type Environment = keyof typeof gravity;
+export interface Conditions {
+  pressure: number;
+  oxygen: number;
+  temperature: number;
+  wind: number;
+  fuel: 'wax' | 'gas';
+}
+export const DEFAULT_CONDITIONS: Conditions = {pressure: 101.3, oxygen: 21, temperature: 293, wind: 0, fuel: 'wax'};
+export interface Field {
+  emission: Uint8Array;
+  width: number;
+  height: number;
+  aspect: number;
+}
+export interface FramePair {tick: number; left: Field; right: Field}
+export interface SampleRequest {conditions: Conditions; left: number; right: number; tick: number}
+const inside = (n: number, low: number, high: number) => Number.isFinite(n) && n >= low && n <= high;
+export function validConditions(c: Conditions): boolean {
+  return !!c && inside(c.pressure, 60, 125) && inside(c.oxygen, 15, 30) &&
+    inside(c.temperature, 260, 325) && inside(c.wind, 0, 0.35) && (c.fuel === 'gas' || c.fuel === 'wax');
+}
+export function sampleField(c: Conditions, g: number, tick: number): Field {
+  if (!validConditions(c) || !inside(g, 0, 12) || !Number.isSafeInteger(tick) || tick < 0) {
+    throw new RangeError('Condiciones de cámara fuera de rango');
+  }
+  const mixture = new Float32Array(NX * NY);
+  const emission = new Uint8Array(NX * NY);
+  const time = tick / STEPS_PER_SECOND;
+  const diffusivity = 12 * (c.temperature / 293) ** 1.5 * (101.3 / c.pressure);
+  const buoyancy = Math.sqrt(g / gravity.earth);
+  const fuelFlux = c.fuel === 'gas' ? 0.85 : 1;
+  const sourceY = 94;
+  // Start with a finite ignition kernel. Each later virtual parcel spreads
+  // with variance 2Dt and loses scalar concentration with age.
+  const ageCount = Math.min(50, 5 + tick);
+  const xWeight = new Float32Array(NX);
+  for (let step = 0; step < ageCount; step++) {
+    const age = step / STEPS_PER_SECOND;
+    const variance = 10 + 2 * diffusivity * age;
+    const phase = time - age;
+    const x0 = (NX - 1) / 2 + c.wind * 9 * age + buoyancy * 0.7 * Math.sin(phase * 3.5) * age;
+    const y0 = sourceY - buoyancy * 12 * age ** 1.32;
+    const strength = 11.5 * fuelFlux * Math.exp(-0.55 * age) / Math.sqrt(variance);
+    const radius = Math.ceil(3.8 * Math.sqrt(variance));
+    const xMin = Math.max(0, Math.floor(x0 - radius));
+    const xMax = Math.min(NX - 1, Math.ceil(x0 + radius));
+    const yMin = Math.max(0, Math.floor(y0 - radius));
+    const yMax = Math.min(NY - 1, Math.ceil(y0 + radius));
+    for (let x = xMin; x <= xMax; x++) xWeight[x] = Math.exp(-((x - x0) ** 2) / (2 * variance));
+    for (let y = yMin; y <= yMax; y++) {
+      const yWeight = strength * Math.exp(-((y - y0) ** 2) / (2 * variance));
+      for (let x = xMin; x <= xMax; x++) mixture[y * NX + x] += xWeight[x] * yWeight;
+    }
+  }
+  // A luminous mixing layer is drawn around a chosen mixture concentration.
+  // Darkness inside means fuel-rich, not physically measured optical opacity.
+  const target = 2.4 * (c.oxygen / 21);
+  let minX = NX, maxX = -1, minY = NY, maxY = -1;
+  for (let i = 0; i < mixture.length; i++) {
+    const scaled = mixture[i] / target;
+    const signal = scaled > 0.015 ? scaled ** 1.8 * Math.exp(1.8 * (1 - scaled)) : 0;
+    const light = Math.round(255 * Math.min(1, signal));
+    emission[i] = light;
+    if (light >= 110) {
+      const x = i % NX, y = Math.floor(i / NX);
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+    }
+  }
+  const width = Math.max(0, 1 + maxX - minX);
+  const height = Math.max(0, 1 + maxY - minY);
+  return {emission, width, height, aspect: width ? height / width : 0};
+}
+export function samplePair(c: Conditions, a: number, b: number, tick: number): FramePair {
+  return {tick, left: sampleField(c, a, tick), right: sampleField(c, b, tick)};
+}
