@@ -7,13 +7,21 @@ import type { Citation, Experiment, Reading, Reference, Section } from './resear
 import { useCatalog } from './viewmodels/useCatalog';
 import { useComparison } from './viewmodels/useComparison';
 import { useScientist } from './viewmodels/useScientist';
+import catalogV2 from '../data/catalog.v2.json';
+import scenarioData from '../data/scenarios.json';
+import type { Catalog, ScenarioSet } from '../data/schema';
+import { EvidenceTag } from './EvidenceTag';
+import { RankingView } from './RankingView';
 import './console.css';
 
 const records: Experiment[] = catalogue.records;
-type Page = 'research' | 'scientist' | 'simulation';
+type Page = 'research' | 'ranking' | 'scientist' | 'simulation';
+// Validados por test/frontend/schema.test.ts y ranking.test.ts; en el navegador se tipan sin volver a cargar Zod.
+const catalog = catalogV2 as Catalog;
+const scenarios = scenarioData as ScenarioSet;
 type Overlay = 'catalog' | 'notebook' | Reference | null;
 const heroSource = 'https://www.nasa.gov/image-article/studying-flames-microgravity/';
-const names = {research:'Comparador', simulation:'Simulación', scientist:'AI Scientist'};
+const names = {research:'Comparador', ranking:'Escenarios', simulation:'Simulación', scientist:'AI Scientist'};
 type IconName = 'chart'|'orbit'|'spark'|'book'|'arrow'|'play'|'layers'|'filter'|'save'|'close'|'out'|'chevron'|'check'|'menu'|'source';
 const paths:Record<IconName,string> = {
   chart:'M3 4v16h18M7 15l4-5 4 2 5-7', orbit:'M20 12a8 8 0 1 1-8-8M18 3v6m-3-3h6M3 18l17-9',
@@ -38,7 +46,7 @@ function Modal({title,onClose,children}:{title:string;onClose:()=>void;children:
   </dialog>;
 }
 function SourceView({record,source}:{record:Experiment;source:Citation}){
-  return <div className="padded source-view"><span className="eyebrow">Dato NASA · {record.id}</span><h3>{source.title}</h3><p className="source-locator">{source.locator}</p>
+  return <div className="padded source-view"><span className="eyebrow"><EvidenceTag kind="DATO PUBLICADO"/> {record.id}</span><h3>{source.title}</h3><p className="source-locator">{source.locator}</p>
     <h4>Lectura del fragmento</h4><p>{source.excerpt}</p><h4>Alcance de la evidencia</h4><p>{record.limitation}</p>
     <div className="row-actions">{source.localUrl && <a className="btn primary" target="_blank" rel="noreferrer" href={source.localUrl}><Icon name="source"/>Ver página local</a>}<a className="btn quiet" target="_blank" rel="noreferrer" href={source.url}>Original NASA <Icon name="out" size={14}/></a></div></div>;
 }
@@ -66,7 +74,7 @@ function Results({a,b,open}:{a:Experiment;b:Experiment;open:OpenRef}) {
     <div className="segment" role="group" aria-label="Datos de la tabla">{(['conditions','observations'] as const).map((s,i)=><button key={s} aria-pressed={section===s} onClick={()=>setSection(s)}>{i?'Observaciones':'Condiciones'}</button>)}</div>
     <div className="table-scroll"><table><caption className="sr">{section==='conditions'?'Condiciones':'Observaciones'} de las corridas seleccionadas</caption><thead><tr><th>Variable</th><th><b className="color-a">A</b> · {a.id}</th><th><b className="color-b">B</b> · {b.id}</th><th>Comparación</th></tr></thead><tbody>{rows.map(r=><tr key={r.key}><th scope="row">{r.label}</th><td><Value rec={a} field={r.a} open={open}/></td><td><Value rec={b} field={r.b} open={open}/></td><td><span className={'relation '+r.relation}>{labels[r.relation]}</span></td></tr>)}</tbody></table></div>
     <div className="matrix-foot">{changed.length ? 'Cambió: '+changed.map(r=>r.label.toLocaleLowerCase('es')).join(', ')+'.' : 'Los campos numéricos con unidades compartidas no muestran diferencias.'}{a.type!==b.type&&<p>{comparisonScope(a,b)}</p>}</div>
-  </section><section className="panel readings"><div className="panel-top"><span className="eyebrow"><Icon name="chart" size={15}/> Dato NASA</span></div>
+  </section><section className="panel readings"><div className="panel-top"><span className="eyebrow"><Icon name="chart" size={15}/> <EvidenceTag kind="DATO PUBLICADO"/></span></div>
     <h3>{observable?.label ?? 'Observaciones publicadas'}</h3>
     {observable && <div className="bar-chart">{[a,b].map((rec,i)=>{const m=i?observable.b!:observable.a!;return <div key={rec.id} className={'bar-item slot-'+(i?'b':'a')}><header><span>{rec.id}</span><button onClick={()=>open(rec,m.sourceId)}>{m.value} <small>{m.unit}</small></button></header><div className="track"><div style={{width:((Number(m.value)/max)*100)+'%'}}/></div></div>})}</div>}
     {!observable && <p className="body-note">Estas fichas carecen de una medición numérica compartida en la misma unidad.</p>}
@@ -100,7 +108,7 @@ export default function App() {
   function open(rec:Experiment,sourceId=rec.sources[0]?.id){if(sourceId)setOverlay({recordId:rec.id,sourceId})}
   const sourceRecord=typeof overlay==='object' && overlay ? records.find(r=>r.id===overlay.recordId) : undefined;
   const citation=sourceRecord && typeof overlay==='object' && overlay ? sourceRecord.sources.find(s=>s.id===overlay.sourceId) : undefined;
-  return <div className="pyros"><a className="skip" href="#main">Saltar al contenido</a><header className="app-bar"><div className="bar-inner wrap"><button className="logo-btn" aria-label="PYROS, inicio" onClick={()=>navigate('research')}><Logo/></button><nav aria-label="Módulos">{(['research','simulation','scientist'] as const).map((dest,i)=><button key={dest} aria-current={page===dest?'page':undefined} onClick={()=>navigate(dest)}><Icon name={(['chart','orbit','spark'] as const)[i]}/>{names[dest]}</button>)}</nav><button className="notebook-btn" onClick={()=>setOverlay('notebook')}><Icon name="book"/><span>Cuaderno</span>{history.length>0&&<small>{history.length}</small>}</button></div></header>
+  return <div className="pyros"><a className="skip" href="#main">Saltar al contenido</a><header className="app-bar"><div className="bar-inner wrap"><button className="logo-btn" aria-label="PYROS, inicio" onClick={()=>navigate('research')}><Logo/></button><nav aria-label="Módulos">{(['research','ranking','simulation','scientist'] as const).map((dest,i)=><button key={dest} aria-current={page===dest?'page':undefined} onClick={()=>navigate(dest)}><Icon name={(['chart','filter','orbit','spark'] as const)[i]}/>{names[dest]}</button>)}</nav><button className="notebook-btn" onClick={()=>setOverlay('notebook')}><Icon name="book"/><span>Cuaderno</span>{history.length>0&&<small>{history.length}</small>}</button></div></header>
     {page==='research'&&<main id="main" className="wrap research"><section className="research-hero"><div className="hero-copy"><span className="eyebrow"><span className="pulse"/> Laboratorio de combustión</span><h1>Fuego en <em>microgravedad.</em></h1><p>Compara experimentos de la NASA y descubre qué sucede con una llama cuando cambia la gravedad.</p><button className="btn primary jury" onClick={()=>navigate('simulation',true)}><Icon name="play" size={13}/> Modo jurado <span aria-hidden="true">/</span><small>Predice y comprueba</small></button></div><div className="hero-visual"><img src="./media/flame-design.png" alt="Llama esférica con puntos brillantes de hollín en el experimento Flame Design de la ISS."/><i className="reticle r1"/><i className="reticle r2"/><a href={heroSource} target="_blank" rel="noreferrer">Flame Design · ISS, 2020 · NASA <Icon name="out" size={11}/></a></div></section>
       <div className="section-heading"><div><span className="eyebrow"><span className="micro-rule"/> NASA Research Center</span><h2>Comparador de corridas</h2></div><div className="row-actions"><button className="btn quiet" onClick={()=>setOverlay('catalog')}><Icon name="filter"/> Catálogo <span className="n-count">{records.length}</span></button><button className="btn outline" disabled={loading||saving} onClick={save}><Icon name="save"/>{saving?'Guardando…':'Guardar comparación'}</button></div></div>
       {(notice||loading)&&<p className="notice" role="status">{notice||(loading?'Abriendo cuaderno…':'')}</p>}
@@ -108,6 +116,7 @@ export default function App() {
       <Results a={a} b={b} open={open}/>
       <details className="limits" key={pair.join('/')}><summary>Límites de esta comparación</summary><p>{comparisonScope(a,b)}</p>{[a,b].map(r=><p key={r.id}><strong>{r.id}.</strong> {r.limitation}</p>)}</details><div className="footer-nav"><span><span className="pulse"/> Catálogo local · {records.length} registros</span><button className="text-link" onClick={()=>navigate('scientist')}>Consultar con AI Scientist <Icon name="arrow" size={14}/></button></div>
     </main>}
+    {page==='ranking'&&<RankingView catalog={catalog} set={scenarios}/>}
     {page==='scientist'&&<Scientist a={a} b={b} openRef={setOverlay}/>}
     {page==='simulation'&&<main id="main" className="sim-host wrap"><SimulationLab key={jury?'jury':'lab'} jury={jury} onExit={()=>navigate('research')}/></main>}
     {overlay==='catalog'&&<Modal title="Catálogo de experimentos" onClose={()=>setOverlay(null)}><Catalog choose={(id,slot)=>{choose(id,slot);setOverlay(null)}}/></Modal>}

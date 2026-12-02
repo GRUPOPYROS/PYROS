@@ -179,6 +179,25 @@ El agente siguió sobre la cadena de ramas existente.
 
 **Skills.** `impeccable`, `emil` y `taste` no están instaladas. `frontend-design` existe en el catálogo de plugins pero no está habilitada. Se aplicó una checklist manual.
 
+### Fase 2 · bloque 1: escenarios, ranking y etiquetas de origen (2026-12-01, rama `feat/fase2-ranking-escenarios`)
+
+**Instrucción de Sebastián.** Hacer los push, los PRs y los merges, y seguir con la Fase 2. El agente unió los PRs #1–#11 con la CI en verde. No aprobó ninguno en su nombre: `main` no tiene protección y los PRs no tienen aprobación.
+
+**Qué hizo el agente.**
+- **Fuentes:** verificó en el navegador integrado la gravedad (NASA Planetary Fact Sheet) y «ISS ~0g» (página de FM2). NTRS dio 504, así que las cifras de atmósfera lunar quedaron como SUPUESTO.
+- **Pruebas primero:**
+  - ranking: en rojo `ERR_MODULE_NOT_FOUND`, en verde 7 de 7;
+  - lógica de edición de escenarios: en rojo `ERR_MODULE_NOT_FOUND`;
+  - dos E2E.
+- **Implementación:**
+  - `ranking.ts` y `scenarios.json`;
+  - las vistas `RankingView` y `EvidenceTag`;
+  - la etiqueta RESULTADO DEL MODELO en el laboratorio;
+  - «Dato NASA» reemplazado por «DATO PUBLICADO».
+- **Skill `dataviz`:** una sola serie, sin leyenda, barras finas con valor directo y tabla de desglose. Su validador da PASS en contraste y FAIL en «lightness band», un control que solo aplica a paletas categóricas.
+
+**Decisión.** No multiplicar la puntuación por la cobertura (ver ADR 0004). En su lugar se marca «faltan datos» en la fila. La decisión surgió al ver en el navegador que FLEX-005, sin dato de flujo, salía primero con 100 %.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso

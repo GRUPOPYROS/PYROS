@@ -1,4 +1,5 @@
 import { FlameViewport } from './FlameViewport';
+import { EvidenceTag } from '../frontend/EvidenceTag';
 import { gravity, OXYGEN_LIMIT, OXYGEN_RANGE, STEPS_PER_SECOND, type Environment, type FramePair } from './model';
 import { isEnvironment } from '../frontend/viewmodels/simulation.logic';
 import { useSimulation } from '../frontend/viewmodels/useSimulation';
@@ -47,7 +48,7 @@ export function SimulationLab({jury,onExit}:{jury:boolean;onExit:()=>void}){
     <div className="sim-heading"><div><div className="sim-kicker"><i/> Simulation Lab</div><h1>{jury?'Predice y comprueba':'Cámara de combustión'}</h1></div>
       <button className="sim-ghost" onClick={onExit}>← Volver al catálogo</button></div>
     {jury && !revealed ? <Hypothesis choice={choice} setChoice={setChoice} reveal={reveal}/> : <>
-      <div className="sim-toolbar"><div className="sim-kicker"><i/> Simulación educativa</div><span className="sim-synced">Cámaras sincronizadas</span>
+      <div className="sim-toolbar"><div className="sim-kicker"><i/> Simulación educativa</div><EvidenceTag kind="RESULTADO DEL MODELO"/><span className="sim-synced">Cámaras sincronizadas</span>
         <time aria-label="Tiempo de simulación">{fmt(pair.tick/STEPS_PER_SECOND,1)} s</time>
         <button onClick={toggle} aria-keyshortcuts="Space">{running?'Pausar':'Reanudar'}</button><button onClick={reset} aria-keyshortcuts="R">Reiniciar</button>
         <select aria-label="Velocidad de reproducción" value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value="0.5">0,5×</option><option value="1">1×</option><option value="2">2×</option></select></div>

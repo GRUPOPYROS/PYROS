@@ -136,6 +136,31 @@ export const scenarioSchema = z.object({
 });
 export type Scenario = z.infer<typeof scenarioSchema>;
 
+/** Archivo de escenarios: fuentes propias + plantillas. Toda sourceId debe resolver dentro del archivo. */
+export const scenarioSetSchema = z.object({
+  schemaVersion: z.literal(SCHEMA_VERSION),
+  sources: z.array(sourceSchema.extend({url: z.url({protocol: /^https$/})})).min(1),
+  scenarios: z.array(scenarioSchema).min(1),
+}).superRefine((set, ctx) => {
+  const ids = new Set(set.sources.map(s => s.id));
+  const seen = new Set<string>();
+  for (const s of set.scenarios) {
+    if (seen.has(s.id)) ctx.addIssue({code: 'custom', message: `ID de escenario duplicado: ${s.id}`});
+    seen.add(s.id);
+    for (const key of ['gravity', 'pressure', 'oxygen', 'flow'] as const) {
+      const id = s[key].sourceId;
+      if (id !== null && !ids.has(id)) ctx.addIssue({code: 'custom', message: `Fuente inexistente ${id} en ${s.id}.${key}`});
+    }
+  }
+});
+export type ScenarioSet = z.infer<typeof scenarioSetSchema>;
+
+export function parseScenarioSet(data: unknown): ScenarioSet {
+  const result = scenarioSetSchema.safeParse(data);
+  if (!result.success) throw new Error('Escenarios inválidos:\n' + result.error.issues.map(i => `- ${i.path.join('.')}: ${i.message}`).join('\n'));
+  return result.data;
+}
+
 export function parseScenario(data: unknown): Scenario {
   const result = scenarioSchema.safeParse(data);
   if (!result.success) throw new Error('Escenario inválido:\n' + result.error.issues.map(i => `- ${i.path.join('.')}: ${i.message}`).join('\n'));

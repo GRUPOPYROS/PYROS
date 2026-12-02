@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "2.0.0",
+  "sources": [
+    {
+      "id": "NASA-PLANETARY-FACTSHEET",
+      "title": "Planetary Fact Sheet - Metric",
+      "organization": "NASA Space Science Data Coordinated Archive",
+      "year": 2026,
+      "documentId": "nssdc.gsfc.nasa.gov/planetary/factsheet",
+      "locator": "Fila «Gravity (m/s2)»: Earth 9.8, Moon 1.6, Mars 3.7",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
+      "accessed": "2026-12-01",
+      "localUrl": null,
+      "excerpt": "Gravedad superficial en m/s²: Tierra 9.8, Luna 1.6, Marte 3.7 (redondeo de la tabla)."
+    },
+    {
+      "id": "NASA-FM2",
+      "title": "Flammability of Materials on the Moon (FM2)",
+      "organization": "NASA Glenn Research Center",
+      "year": 2026,
+      "documentId": "nasa.gov · Physical Sciences · Combustion Science · FM2",
+      "locator": "Sección Background (ISS ~0g) y Approach and Hardware (atmósferas planificadas para hábitats o vehículos lunares)",
+      "url": "https://www.nasa.gov/glenn/glenn-expertise-space-exploration/physical-sciences-program/combustion-science/flammability-of-materials-on-the-moon-fm2/",
+      "accessed": "2026-12-01",
+      "localUrl": null,
+      "excerpt": "Describe las campañas de la ISS como microgravedad (~0g) y que FM2 quemará muestras en condiciones atmosféricas planificadas para futuros hábitats o vehículos lunares. La página no da las cifras de esas atmósferas."
+    },
+    {
+      "id": "SPACEAPPS-2026-FLAME",
+      "title": "Flame in Freefall: SI-Powered Fire Safety Insights from Microgravity Combustion Data",
+      "organization": "NASA Space Apps Challenge",
+      "year": 2026,
+      "documentId": "spaceappschallenge.org/2026/challenges/flame-in-freefall",
+      "locator": "Sección BACKGROUND, párrafo sobre prevención",
+      "url": "https://www.spaceappschallenge.org/2026/challenges/flame-in-freefall/",
+      "accessed": "2026-12-01",
+      "localUrl": null,
+      "excerpt": "Se espera una atmósfera con más oxígeno y menor presión que la terrestre en la base lunar y los rovers presurizados planificados (dato cualitativo, sin cifras)."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "ISS-CABINA",
+      "name": "Cabina tipo ISS en microgravedad",
+      "version": 1,
+      "description": "Plantilla didáctica. La gravedad ~0 se apoya en la descripción de NASA de las campañas de la ISS. La presión, el O₂ y el flujo son supuestos (aire a nivel del mar y una ventilación moderada): falta una fuente primaria de la atmósfera de cabina.",
+      "gravity": {"value": 0, "unit": "m/s²", "sourceId": "NASA-FM2", "assumption": false},
+      "pressure": {"value": 101.3, "unit": "kPa", "sourceId": null, "assumption": true},
+      "oxygen": {"value": 21, "unit": "%", "sourceId": null, "assumption": true},
+      "flow": {"value": 0.2, "unit": "m/s", "sourceId": null, "assumption": true}
+    },
+    {
+      "id": "LUNA-AIRE",
+      "name": "Hábitat lunar con aire terrestre",
+      "version": 1,
+      "description": "Gravedad lunar de la Planetary Fact Sheet. Atmósfera supuesta igual al aire a nivel del mar, para aislar el efecto de la gravedad.",
+      "gravity": {"value": 1.6, "unit": "m/s²", "sourceId": "NASA-PLANETARY-FACTSHEET", "assumption": false},
+      "pressure": {"value": 101.3, "unit": "kPa", "sourceId": null, "assumption": true},
+      "oxygen": {"value": 21, "unit": "%", "sourceId": null, "assumption": true},
+      "flow": {"value": 0.1, "unit": "m/s", "sourceId": null, "assumption": true}
+    },
+    {
+      "id": "LUNA-EXPLORACION",
+      "name": "Hábitat lunar con atmósfera de exploración (supuesta)",
+      "version": 1,
+      "description": "El reto oficial indica de forma cualitativa más O₂ y menor presión en la base lunar y los rovers planificados. Las cifras (56.5 kPa ≈ 8.2 psia y 34 % O₂) son un SUPUESTO tomado de una referencia candidata (Ferkul et al., LPSC 2026, NTRS 20260001966) que no pudo abrirse el 2026-12-01. PENDIENTE de verificar antes de presentarlas como dato.",
+      "gravity": {"value": 1.6, "unit": "m/s²", "sourceId": "NASA-PLANETARY-FACTSHEET", "assumption": false},
+      "pressure": {"value": 56.5, "unit": "kPa", "sourceId": null, "assumption": true},
+      "oxygen": {"value": 34, "unit": "%", "sourceId": null, "assumption": true},
+      "flow": {"value": 0.1, "unit": "m/s", "sourceId": null, "assumption": true}
+    },
+    {
+      "id": "MARTE-HABITAT",
+      "name": "Hábitat marciano (atmósfera supuesta)",
+      "version": 1,
+      "description": "Gravedad marciana de la Planetary Fact Sheet. No hay un estándar publicado de atmósfera interior para Marte: se reutiliza como SUPUESTO la atmósfera de exploración lunar.",
+      "gravity": {"value": 3.7, "unit": "m/s²", "sourceId": "NASA-PLANETARY-FACTSHEET", "assumption": false},
+      "pressure": {"value": 56.5, "unit": "kPa", "sourceId": null, "assumption": true},
+      "oxygen": {"value": 34, "unit": "%", "sourceId": null, "assumption": true},
+      "flow": {"value": 0.1, "unit": "m/s", "sourceId": null, "assumption": true}
+    },
+    {
+      "id": "TIERRA-LAB",
+      "name": "Laboratorio terrestre",
+      "version": 1,
+      "description": "Referencia en 1 g con aire a nivel del mar (supuesto) para contrastar con los ensayos orbitales.",
+      "gravity": {"value": 9.8, "unit": "m/s²", "sourceId": "NASA-PLANETARY-FACTSHEET", "assumption": false},
+      "pressure": {"value": 101.3, "unit": "kPa", "sourceId": null, "assumption": true},
+      "oxygen": {"value": 21, "unit": "%", "sourceId": null, "assumption": true},
+      "flow": {"value": 0, "unit": "m/s", "sourceId": null, "assumption": true}
+    }
+  ]
+}
