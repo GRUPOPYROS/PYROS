@@ -22,6 +22,18 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Cuando repito la corrida con los mismos parámetros obtengo el mismo campo
     Y cuando cambio gravedad la geometría calculada responde
 
+  Escenario: Extinguir por falta de oxígeno
+    Dado el laboratorio de exploración con dos cámaras
+    Cuando bajo el oxígeno a 0 %
+    Entonces ninguna cámara emite luz y ambas indican «Sin llama»
+    Y cuando restauro 21 % vuelve a mostrarse la relación alto/ancho
+
+  Escenario: Ordenar altura por gravedad
+    Dadas las mismas condiciones y el mismo instante
+    Cuando calculo la llama en Luna, Marte y Tierra
+    Entonces la altura medida desde la emisión crece en ese orden
+    Y en microgravedad sin flujo lateral el campo es simétrico
+
   Escenario: Preguntar con y sin evidencia
     Dado un registro con una medición respaldada y otra ausente
     Cuando pregunto por cada medición

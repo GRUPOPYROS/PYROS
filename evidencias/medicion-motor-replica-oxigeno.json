@@ -1,0 +1,79 @@
+{
+  "browser": "159.0.8154.6",
+  "platform": "win32 10.0.26300 x64",
+  "cpu": "Intel(R) Core(TM) i5-1035G4 CPU @ 1.10GHz",
+  "node": "v26.13.1",
+  "frames": 24,
+  "firstTick": 45,
+  "rounds": 5,
+  "output": [
+    {
+      "mode": "main",
+      "timerMs": 56.699999928474426,
+      "totalMs": 56.299999952316284,
+      "signature": 31074
+    },
+    {
+      "mode": "worker",
+      "timerMs": 0,
+      "totalMs": 66.10000002384186,
+      "signature": 31074
+    },
+    {
+      "mode": "worker",
+      "timerMs": 0.10000002384185791,
+      "totalMs": 53.89999997615814,
+      "signature": 31074
+    },
+    {
+      "mode": "main",
+      "timerMs": 77,
+      "totalMs": 76.5,
+      "signature": 31074
+    },
+    {
+      "mode": "main",
+      "timerMs": 58.89999997615814,
+      "totalMs": 58.60000002384186,
+      "signature": 31074
+    },
+    {
+      "mode": "worker",
+      "timerMs": 0.20000004768371582,
+      "totalMs": 68.5,
+      "signature": 31074
+    },
+    {
+      "mode": "worker",
+      "timerMs": 0.20000004768371582,
+      "totalMs": 56,
+      "signature": 31074
+    },
+    {
+      "mode": "main",
+      "timerMs": 50.700000047683716,
+      "totalMs": 50.39999997615814,
+      "signature": 31074
+    },
+    {
+      "mode": "main",
+      "timerMs": 52.199999928474426,
+      "totalMs": 52,
+      "signature": 31074
+    },
+    {
+      "mode": "worker",
+      "timerMs": 0,
+      "totalMs": 67.30000007152557,
+      "signature": 31074
+    }
+  ],
+  "main": {
+    "medianTimerMs": 56.699999928474426,
+    "medianTotalMs": 56.299999952316284
+  },
+  "worker": {
+    "medianTimerMs": 0.10000002384185791,
+    "medianTotalMs": 66.10000002384186
+  }
+}

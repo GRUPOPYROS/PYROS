@@ -46,6 +46,16 @@ test('el jurado predice, revela cámaras sincronizadas, pausa y reinicia sin Web
   const overflows=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);
   expect(overflows).toBe(false);
 });
+test('sin oxígeno ambas cámaras muestran «Sin llama» y al restaurarlo vuelve la medida',async({page})=>{
+  await page.goto('/');await page.getByRole('button',{name:'Simulación',exact:true}).click();
+  const oxygen=page.getByLabel('Oxígeno',{exact:true});
+  await oxygen.fill('0');
+  await expect(page.locator('.sim-telemetry.sim-out')).toHaveCount(2);
+  await expect(page.getByRole('img',{name:/Sin llama en Tierra/})).toBeVisible();
+  await oxygen.fill('21');
+  await expect(page.locator('.sim-telemetry.sim-out')).toHaveCount(0);
+  await expect(page.getByText('ALTO / ANCHO').first()).toBeVisible();
+});
 test('consulta evidencia local y explica una medición ausente',async({page})=>{
   await page.goto('/');await page.getByRole('button',{name:'AI Scientist',exact:true}).click();
   await page.getByRole('button',{name:'¿Qué presión se registró?'}).click();

@@ -77,6 +77,27 @@ Las fases 0 y 1 conservan el registro histórico que ya estaba en el repositorio
 
 **Participación humana.** Los nombres de Paula y Sebastián en el pitch identifican a quienes presentarán. La implementación descrita aquí corresponde al trabajo asistido de Codex. La revisión cruzada, el ensayo por los presentadores, la aprobación de PR y la decisión de publicar siguen a cargo del equipo.
 
+### Bloque C2 · Extinción por oxígeno (2026-12-01, rama `feat/motor-oxigeno`)
+
+**Herramienta.** Claude Code (Claude Opus 5.5) en el equipo de Sebastián.
+
+**Instrucción de Sebastián.** Completar el proyecto delegando la implementación al agente. Sebastián decide el alcance y revisa los PR.
+
+**Qué hizo el agente.**
+- Escribió primero las pruebas del motor: extinción con 0 %, corte en el umbral, rango 0–40 %, altura Luna < Marte < Tierra y simetría sin flujo.
+- Sustituyó la prueba que comparaba `aspect` con `height / width` del propio motor (tautológica) por una medición independiente desde la emisión.
+- Implementó `OXYGEN_LIMIT` y `extinguished` en `model.ts`, el estado «Sin llama» en la UI, RF-07 y dos escenarios BDD.
+- Repitió la medición del motor en el equipo de Sebastián.
+
+**Qué se verificó.**
+- Salida real en rojo: 3 de 11 fallan. Salida en verde: 11 de 11.
+- `tsc`, ESLint, build y un E2E nuevo en escritorio y tablet.
+- La firma de control del benchmark se mantuvo en 31074.
+
+**Decisión.** El umbral de 16 % es educativo. Se cita como orden de magnitud a partir de datos de PMMA y la fuente para una mecha queda PENDIENTE. Por eso no se presenta como dato de vela.
+
+**Pendiente para Sebastián.** Revisar el diff y poder explicar en la defensa por qué la prueba anterior era tautológica y qué significa el umbral.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso
@@ -89,3 +110,4 @@ Las fases 0 y 1 conservan el registro histórico que ya estaba en el repositorio
 | 4 | Comparación | Si una magnitud coincidía en dos estudios, la respuesta podía presentar como equivalentes un tejido y una gota estudiados con aparatos distintos. | Un caso sintético con presión igual y métodos y materiales diferentes exigió identificar esa limitación y falló. | La explicación examina plataforma, tipo y material. El caso quedó incluido entre las pruebas de interpretación. [Regresión de comparabilidad](../test/frontend/research.test.ts) |
 | 5 | Motor | La primera malla recortaba la parte alta de la llama terrestre. Una prueba que solo comprobaba qué llama era más alta seguía pasando. | Al inspeccionar el campo, la emisión en el borde superior llegó a 255 frente a un umbral de medida de 110. | Se amplió el margen por encima del emisor. En el paso 60 el borde quedó en 4 y una prueba verifica que las cuatro máscaras nominales caben dentro del sensor. [Resultados y método](investigacion.md) · [Prueba del motor](../test/sim-engine/model.test.ts) |
 | 6 | Evidencia sin conexión | El primer E2E esperaba un PDF al pulsar «Ver página local». El vínculo abría una ficha HTML de consulta. | La respuesta HTTP de la ficha FLEX tenía tipo `text/html`, distinto del que exigía la prueba. | El E2E comprueba el tipo real y busca el ID de corrida en el texto de la ficha. La ficha enlaza a dos páginas originales de NASA empaquetadas como PDF. [Prueba del recorrido](../test/e2e/laboratorio.spec.ts) · [Ficha local](../public/evidence/flex.html) · [PDF original](../public/evidence/flex-tabla-ix.pdf) |
+| 7 | C2 · Motor | Las pruebas nuevas de altura por gravedad y de simetría pasaron desde el primer intento. Presentarlas como «TDD en rojo» habría sido falso: son pruebas de caracterización del comportamiento existente. Además, el primer intento de guardar la salida en rojo escribió en `/tmp`, que no existe en Git Bash de Windows, y produjo un archivo vacío. | La salida en rojo mostró ✔ en esas dos pruebas; el `grep` sobre el archivo de `/tmp` no devolvió nada. | Solo las tres pruebas de oxígeno cuentan como rojo→verde. Las otras se documentan como caracterización. La salida se guardó en el scratchpad de la sesión y luego en `evidencias/tdd-oxigeno-rojo.txt`. |

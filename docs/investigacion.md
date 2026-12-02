@@ -25,9 +25,20 @@ Si Chromium ya está instalado, el script también acepta la ruta a Chrome en la
 
 El hilo principal pudo atender el temporizador durante el cálculo en el worker. La ida y vuelta de los fotogramas y sus matrices añadió tiempo total. El resultado apoya usar un worker para mantener la interfaz disponible y limitar las solicitudes a un par en vuelo. La prueba mide un lote en un portátil. La latencia de un toque real en un iPad, el coste del renderizador y el consumo de batería requieren mediciones adicionales. Los valores muy cercanos a cero dependen de la resolución del reloj del navegador. [API Web Workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers) · [API Performance.now](https://developer.mozilla.org/en-US/docs/Web/API/Performance/now)
 
+**Réplica tras añadir la extinción por O₂ (2026-12-01, rama `feat/motor-oxigeno`).** Se repitió el mismo protocolo en otro equipo: Chrome 159.0.8154.6 sin interfaz, Windows x64, Intel Core i5-1035G4, Node 26.13.1. La firma de control volvió a dar 31074, así que el cambio no altera el campo en condiciones nominales (21 % O₂).
+
+| Mediana, n = 5 por condición | Cálculo en hilo principal | Cálculo en Web Worker |
+|---|---:|---:|
+| Espera del callback | 56,7 ms | 0,1 ms |
+| Finalización del lote | 56,3 ms | 66,1 ms |
+
+La conclusión se mantiene: el worker libera el hilo principal a cambio de más tiempo total. Los valores absolutos dependen del equipo y no deben compararse entre las dos tablas. [Datos de la réplica](../evidencias/medicion-motor-replica-oxigeno.json)
+
 ## Modelo que se midió
 
 El simulador evalúa una sección de 76 × 128 celdas a pasos fijos de 1/12 s. Superpone emisiones discretas en una corriente prescrita. La varianza de cada emisión crece con la difusión, el centro se desplaza con el flujo lateral y la flotación efectiva, y la contribución disminuye con la edad. Una banda alrededor de una concentración elegida representa la capa luminosa. El oxígeno, la presión, la temperatura ambiente y el perfil de fuente alteran el campo. Los coeficientes están elegidos con fines educativos. La composición del gas, la química, las temperaturas de llama y la extinción de un material concreto requieren un modelo experimentalmente calibrado. [Motor](../src/sim-engine/model.ts)
+
+**Extinción por oxígeno.** El rango de O₂ va de 0 a 40 %. Por debajo de un umbral educativo de 16 % el motor devuelve un campo nulo y la interfaz muestra «Sin llama». El valor es solo un orden de magnitud: concentraciones límite medidas para propagación sobre PMMA rondan 17 % en microgravedad y 18 % en 1 g ([Sci. Rep. 2017](https://doi.org/10.1038/s41598-017-18398-4)). No es un dato de vela ni depende aún de la gravedad. La fuente específica para una mecha queda **PENDIENTE**. Las pruebas verifican extinción con 0 %, el corte en el umbral, la altura creciente Luna < Marte < Tierra medida desde la emisión y la simetría sin flujo ni flotación. [Salida en rojo](../evidencias/tdd-oxigeno-rojo.txt) · [Salida en verde](../evidencias/tdd-oxigeno-verde.txt)
 
 Esta aproximación de transporte sustituyó el solver general de presión propuesto al inicio. Permite calcular cualquier instante de forma determinista, comparar dos cámaras con una sola base temporal y repetir el cálculo en CPU aunque falle la GPU. Cada fotograma WebGL integra muestras de profundidad de la sección para mostrar su volumen de revolución aproximado. Una pérdida de contexto activa la vista plana con los mismos campos que ya calculó el motor. La paleta indica A/B. [Renderizadores](../src/sim-engine/FlameViewport.tsx) · [Control de la sesión](../src/sim-engine/SimulationLab.tsx)
 

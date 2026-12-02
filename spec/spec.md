@@ -10,6 +10,7 @@ El usuario principal es un docente que contrasta dos registros reales en clase. 
 | RF-04 | Explorar cuatro gravedades, modificar parámetros que afecten el campo calculado, comparar A/B y mantener igual escala. | Variar gravedad / pruebas unitarias |
 | RF-05 | El asistente recupera evidencia de los registros seleccionados, abre citas locales y expresa qué falta ante una consulta sin sustento. | Preguntar con y sin evidencia / integración |
 | RF-06 | Un cliente MCP puede descubrir el catálogo y consultar una corrida verificada, sin operaciones de escritura. | Consultar registro / integración sobre stdio |
+| RF-07 | El oxígeno de la cámara se ajusta entre 0 y 40 %. Por debajo de un umbral educativo (16 %, fuente provisional marcada PENDIENTE en el motor) el motor no produce emisión y ambas cámaras muestran «Sin llama» en lugar de la medida. La altura de llama crece con la gravedad (Luna < Marte < Tierra) y sin flujo ni flotación el campo es simétrico. | Extinguir por falta de oxígeno / pruebas unitarias y E2E |
 | RNF-01 | En escritorio e iPad horizontal se pueden usar controles, leer unidades y consultar citas. Teclado, estados vacío/error y render 2D disponible. | Presentar en tablet / navegador y capturas |
 | RNF-02 | Desde un clon con dependencias instaladas, la app, las fuentes locales y el flujo de demo se ejecutan sin nube, claves ni cuentas. | Desconectar red externa / E2E local |
 | RNF-03 | Cada PR analiza, prueba y compila el artefacto. El hook detecta un defecto introducido en un caso controlado. | Rechazar defecto / hook y CI |
