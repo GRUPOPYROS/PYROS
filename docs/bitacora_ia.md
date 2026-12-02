@@ -198,6 +198,20 @@ El agente siguió sobre la cadena de ramas existente.
 
 **Decisión.** No multiplicar la puntuación por la cobertura (ver ADR 0004). En su lugar se marca «faltan datos» en la fila. La decisión surgió al ver en el navegador que FLEX-005, sin dato de flujo, salía primero con 100 %.
 
+### Fase 2 · bloque 2: catálogo único, explorador y cuaderno (2026-12-01, rama `feat/fase2-comparador-cuaderno`)
+
+**Qué hizo el agente.**
+- **Un solo catálogo.** El comparador y el MCP leen solo `catalog.v2.json`. Una prueba de equivalencia demuestra que el adaptador reproduce exactamente los registros v1. La migración había perdido la campaña por corrida y se corrigió con `campaign`.
+- **Explorador (RF-09).** Filtros por texto, investigación, combustible, tipo, eje y rangos normalizados. Comparación de 2 a 6 corridas con relación, nota de conversión y avisos de comparabilidad.
+- **Cuaderno (RF-13).**
+  - Las sesiones guardan corridas, filtros, nota y citas, o bien escenario y pesos.
+  - Se almacenan en IndexedDB v2, que conserva los pares v1.
+  - Se pueden exportar a JSON con las citas completas.
+
+**Qué se verificó.** Rojo y verde de explorador y cuaderno (`evidencias/tdd-*`), 18 E2E de escritorio y tablet, lint y tipos.
+
+**Límites.** Una sesión de escenario aún no se restaura en la vista Escenarios; solo se guarda y se exporta. La descarga del JSON se probó en Chromium.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso
@@ -214,3 +228,5 @@ El agente siguió sobre la cadena de ramas existente.
 | 8 | C1 · Refactor | Para reescribir `SimulationLab.tsx`, el agente lanzó un comando que mezclaba un heredoc de Python con un `node -e`. Bash avisó «here-document … delimited by end-of-file» y el agente creyó que no se había ejecutado. Repitió la reescritura con otro script, que abortó porque el archivo ya estaba cambiado. | El guardián del segundo script falló («Corte inesperado») y `git diff --stat` mostró el cambio ya aplicado. | Se inspeccionó el archivo resultante, se verificó que no quedaban `useState` ni setters antiguos y se pasaron `tsc`, las pruebas y el E2E. Lección: no encadenar intérpretes con heredocs ambiguos y comprobar siempre `git diff` tras un comando con avisos. |
 | 9 | C5 · CI | El agente añadió a la CI un paso que repetía las pruebas de los hooks, que ya corren dentro de `npm run test:coverage`. Además, la prueba «fuera del proyecto» usaba la ruta `C:/otro/proyecto/x.ts`, que en Linux (el sistema de la CI) no es absoluta: se habría resuelto dentro del repositorio y ESLint habría fallado al no encontrar el archivo. | Al revisar `scripts/tests.mjs` (recoge todo `test/` salvo `e2e`) y pensar en qué hace `path.resolve` en Linux. | Se quitó el paso duplicado, la prueba usa `os.tmpdir()` y el hook ignora archivos inexistentes. Hay una prueba nueva para ese caso. |
 | 10 | Fase 0 · fuentes | Al intentar verificar el título oficial, el subagente de WebFetch falló por un error de certificado TLS («unable to get local issuer certificate»). Una búsqueda web devolvió un post de LinkedIn que lo llamaba «AI-Powered». Aceptar esa fuente secundaria habría introducido un título incorrecto. | El fallo explícito del subagente y la discrepancia con el PDF del curso. | Se abrió la página oficial en el navegador integrado: el título es «SI-Powered». Solo se cita la página oficial. |
+| 11 | Fase 2 · explorador | La primera versión de `filterRuns` rechazaba `±Infinity` con `Number.isFinite`. Con eso, un rango abierto por un lado («O₂ ≥ 22») habría mostrado «Rango inválido». Además, una prueba del agente esperaba `null` en la celda de flujo de FLEX, cuando el catálogo sí registra el campo como «no reportado» con su fuente. | Revisando el ViewModel antes de la UI (lo que pasaba de `±Infinity` como rango abierto) y por la salida real de la prueba (`actual: {… value: null …}`). | Prueba nueva en rojo, cambio a `Number.isNaN` y verde. La expectativa de la celda se corrigió a `value: null`, que es más fiel a la fuente. |
+| 12 | Fase 2 · cuaderno | El agente escribió la implementación de `sessions.ts` en el mismo paso que su prueba. El rojo se obtuvo después, retirando el módulo temporalmente. Es un TDD más débil que escribir la prueba primero. | Revisión del orden de las llamadas al preparar la evidencia. | Se declara aquí. La evidencia `tdd-cuaderno-rojo.txt` corresponde a la ausencia del módulo, no a un comportamiento incorrecto. |

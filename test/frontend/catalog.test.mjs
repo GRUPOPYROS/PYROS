@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
-const records = async () => JSON.parse(await readFile(new URL('../../src/data/catalog.json', import.meta.url), 'utf8')).records
+import { runsAsExperiments } from '../../src/data/adapter.ts'
+import { parseCatalog } from '../../src/data/schema.ts'
+
+const records = async () => runsAsExperiments(parseCatalog(JSON.parse(await readFile(new URL('../../src/data/catalog.v2.json', import.meta.url), 'utf8'))))
 
 test('RF-01 · recuperar cada corrida, su unidad y su fuente publicada', async () => {
   const catalog = await records()

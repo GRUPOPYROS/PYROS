@@ -30,6 +30,7 @@ function Breakdown({result}: {result: RankedRun}) {
 export function RankingView({catalog, set}: {catalog: Catalog; set: ScenarioSet}) {
   const vm = useRanking(catalog, set);
   const [open, setOpen] = useState<string | null>(null);
+  const [note, setNote] = useState('');
   const titles = new Map(catalog.runs.map(r => [r.id, r.title]));
   const sourceTitle = (id: string | null) => vm.sources.find(s => s.id === id);
   return <main id="main" className="wrap ranking">
@@ -56,6 +57,10 @@ export function RankingView({catalog, set}: {catalog: Catalog; set: ScenarioSet}
         {RANKING_VARIABLES.map(v => <label className="label weight" key={v}>{labels[v]} <output>{vm.weights[v]}</output>
           <input type="range" min={0} max={5} step={1} value={vm.weights[v]} aria-valuetext={`peso ${vm.weights[v]} de 5`} onChange={e => vm.setWeight(v, Number(e.target.value))}/></label>)}
         <button className="btn quiet" onClick={vm.resetWeights}>Pesos por defecto</button>
+        <h2>Cuaderno</h2>
+        <label className="label">Nota sobre este escenario<textarea rows={2} maxLength={2000} value={note} onChange={e => setNote(e.target.value)}/></label>
+        <button className="btn outline" onClick={() => vm.saveToNotebook(note)}>Guardar en cuaderno</button>
+        {vm.saved && <p className="notice" role="status">{vm.saved}</p>}
       </section>
       <section className="panel ranking-panel" aria-labelledby="ranking-title">
         <div className="panel-top"><h2 id="ranking-title">Ranking de similitud</h2><EvidenceTag kind="RANKING"/></div>

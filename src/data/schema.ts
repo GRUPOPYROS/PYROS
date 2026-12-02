@@ -62,6 +62,8 @@ export const investigationSchema = z.object({
 export const runSchema = z.object({
   id,
   investigationId: id,
+  /** Campaña o vuelo dentro del programa (p. ej. «Saffire III»), tal como lo nombra la fuente. */
+  campaign: text,
   title: text,
   fuel: text,
   geometry: text.nullable(),

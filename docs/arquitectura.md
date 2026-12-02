@@ -4,7 +4,9 @@ Una sola aplicación sirve la experiencia completa desde un portátil. En la def
 
 ```mermaid
 flowchart LR
-  V[Vistas React: App.tsx, SimulationLab.tsx] --> VM[ViewModels: useComparison, useCatalog, useScientist, useSimulation]
+  V[Vistas React: App, Explorador, Escenarios, SimulationLab] --> VM[ViewModels: useComparison, useCatalog, useExplorer, useRanking, useScientist, useSimulation]
+  VM --> D[src/data: schema · adapter · explore · ranking · sessions]
+  D --> C2[(catalog.v2.json · scenarios.json)]
   VM --> L[Lógica pura *.logic.ts]
   VM --> R[Comparación y recuperación local]
   R --> C[(Catálogo NASA versionado)]

@@ -40,6 +40,7 @@
     {
       "id": "FLEX-005",
       "investigationId": "FLEX",
+      "campaign": "FLEX",
       "title": "Gota de metanol · FLEX-005",
       "fuel": "Metanol",
       "geometry": null,
@@ -146,6 +147,7 @@
     {
       "id": "FLEX-006",
       "investigationId": "FLEX",
+      "campaign": "FLEX",
       "title": "Gota de metanol · FLEX-006",
       "fuel": "Metanol",
       "geometry": null,
@@ -252,6 +254,7 @@
     {
       "id": "SAFFIRE-I-1",
       "investigationId": "SAFFIRE",
+      "campaign": "Saffire I",
       "title": "Saffire I-1 · SIBAL",
       "fuel": "SIBAL",
       "geometry": null,
@@ -362,6 +365,7 @@
     {
       "id": "SAFFIRE-III-1",
       "investigationId": "SAFFIRE",
+      "campaign": "Saffire III",
       "title": "Saffire III-1 · SIBAL",
       "fuel": "SIBAL",
       "geometry": null,
@@ -472,6 +476,7 @@
     {
       "id": "SAFFIRE-IV-1",
       "investigationId": "SAFFIRE",
+      "campaign": "Saffire IV",
       "title": "Saffire IV-1 · SIBAL",
       "fuel": "SIBAL",
       "geometry": null,
@@ -582,6 +587,7 @@
     {
       "id": "SAFFIRE-V-2",
       "investigationId": "SAFFIRE",
+      "campaign": "Saffire V",
       "title": "Saffire V-2 · Tejido de algodón",
       "fuel": "Tejido de algodón",
       "geometry": null,

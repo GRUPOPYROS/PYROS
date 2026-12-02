@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { DEFAULT_WEIGHTS, rankRuns, type RankingVariable, type Weights } from '../../data/ranking';
 import type { Catalog, ScenarioSet } from '../../data/schema';
 import { editScenarioParam, type ScenarioKey } from './ranking.logic';
+import { createSession } from '../../data/sessions';
+import { saveSessionRecord } from '../notebook';
 
 /** ViewModel del ranking: escenario elegido (copia editable), pesos y resultado derivado. */
 export function useRanking(catalog: Catalog, set: ScenarioSet) {
@@ -24,5 +26,13 @@ export function useRanking(catalog: Catalog, set: ScenarioSet) {
   const setWeight = (key: RankingVariable, value: number) => setWeights(w => ({...w, [key]: value}));
   const resetScenario = () => selectScenario(scenarioId);
   const resetWeights = () => setWeights(DEFAULT_WEIGHTS);
-  return {scenarios: set.scenarios, sources: set.sources, scenarioId, scenario, weights, ranked, error, selectScenario, edit, setWeight, resetScenario, resetWeights};
+  const [saved, setSaved] = useState('');
+  async function saveToNotebook(note: string) {
+    try {
+      const top = ranked instanceof Error ? [] : ranked.slice(0, 3).map(r => r.runId);
+      await saveSessionRecord(createSession(catalog, {kind: 'scenario', title: scenario.name, runIds: top, filters: null, scenario, weights, note, citations: []}));
+      setSaved('Escenario, pesos y las tres corridas más similares guardados en el cuaderno (Explorador).');
+    } catch (e) { setSaved(e instanceof RangeError ? e.message : 'No se pudo guardar en este navegador.'); }
+  }
+  return {saved, saveToNotebook, scenarios: set.scenarios, sources: set.sources, scenarioId, scenario, weights, ranked, error, selectScenario, edit, setWeight, resetScenario, resetWeights};
 }
