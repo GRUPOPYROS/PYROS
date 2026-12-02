@@ -34,6 +34,42 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Entonces la altura medida desde la emisión crece en ese orden
     Y en microgravedad sin flujo lateral el campo es simétrico
 
+  Escenario: Validar el catálogo versionado
+    Dado el catálogo v2 con investigaciones, corridas, mediciones y fuentes
+    Cuando se valida contra el esquema 2.0.0
+    Entonces cada medición resuelve su fuente con organización, año y página
+    Y cada valor normalizado se reproduce desde el original con su conversión registrada
+    Y un catálogo con una fuente inexistente o un dato ausente normalizado se rechaza
+
+  Escenario: Comparar varias corridas
+    Dado el explorador con filtros por programa, combustible, presión, O₂ y flujo
+    Cuando selecciono tres corridas de investigaciones distintas
+    Entonces veo qué variables coinciden, cuáles difieren y cuáles faltan, con sus unidades originales
+    Y un aviso explica por qué no forman un experimento controlado
+
+  Escenario: Definir un escenario
+    Dada una plantilla de escenario ISS con fuente para presión y O₂
+    Cuando edito el flujo y no tengo una fuente para ese valor
+    Entonces el parámetro queda marcado como «SUPUESTO DE ESCENARIO»
+    Y el escenario no se presenta como recomendación de diseño
+
+  Escenario: Distinguir el origen de la información
+    Dada una pantalla con datos del catálogo, una simulación, un ranking y una respuesta del asistente
+    Cuando la recorro con teclado o lector de pantalla
+    Entonces cada bloque anuncia su etiqueta: DATO PUBLICADO, RESULTADO DEL MODELO, RANKING, INTERPRETACIÓN DE IA o SUPUESTO
+
+  Escenario: Ordenar por similitud
+    Dado un escenario y pesos por variable
+    Cuando calculo el ranking dos veces con la misma entrada
+    Entonces obtengo el mismo orden y el mismo desglose
+    Y una corrida sin flujo reportado muestra esa variable como ausente, sin valor imputado
+    Y el resultado se rotula como similitud de condiciones, no como riesgo
+
+  Escenario: Guardar una sesión de investigación
+    Dados filtros, un escenario editado, una nota y dos citas seleccionadas
+    Cuando guardo, recargo y exporto
+    Entonces recupero todo y el JSON exportado contiene las citas con su fuente
+
   Escenario: Preguntar con y sin evidencia
     Dado un registro con una medición respaldada y otra ausente
     Cuando pregunto por cada medición

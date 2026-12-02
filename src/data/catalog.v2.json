@@ -1,0 +1,779 @@
+{
+  "schemaVersion": "2.0.0",
+  "investigations": [
+    {
+      "id": "FLEX",
+      "name": "Flame Extinguishment Experiment (FLEX)",
+      "program": "FLEX",
+      "objective": "Estudiar la extinción de llamas en microgravedad; el reto oficial lo cita como estudio de supresión por dilución con CO₂ y helio.",
+      "platform": "ISS · laboratorio Destiny",
+      "hardware": null,
+      "fireSafetyAxes": [
+        "supresion"
+      ],
+      "sourceIds": [
+        "SPACEAPPS-2026-FLAME",
+        "FLEX-005-IX",
+        "FLEX-006-IX"
+      ]
+    },
+    {
+      "id": "SAFFIRE",
+      "name": "Spacecraft Fire Safety Demonstration (Saffire)",
+      "program": "Saffire",
+      "objective": "Estudiar la inflamabilidad de materiales sólidos a gran escala; el reto oficial lo cita dentro de prevención por selección de materiales.",
+      "platform": "Cygnus · vuelo orbital",
+      "hardware": null,
+      "fireSafetyAxes": [
+        "prevencion"
+      ],
+      "sourceIds": [
+        "SPACEAPPS-2026-FLAME",
+        "SAFFIRE-I-1-T2",
+        "SAFFIRE-III-1-T2",
+        "SAFFIRE-IV-1-T2",
+        "SAFFIRE-V-2-T2"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "id": "FLEX-005",
+      "investigationId": "FLEX",
+      "title": "Gota de metanol · FLEX-005",
+      "fuel": "Metanol",
+      "geometry": null,
+      "type": "Gota",
+      "summary": "La llama visible se extinguió tras 6.34 s. El diámetro de la gota al extinguirse fue 0.81 mm.",
+      "limitation": "El diámetro de extinción corresponde al líquido. La tabla resume cada corrida y no proporciona altura ni anchura de llama, temperatura máxima o velocidad de aire para esta fila. Dos ensayos no permiten inferir causalidad ni riesgos de incendio.",
+      "sensors": null,
+      "method": null,
+      "measurements": [
+        {
+          "key": "oxygen",
+          "label": "Oxígeno",
+          "role": "condition",
+          "design": null,
+          "value": "21",
+          "unit": "% mol",
+          "uncertainty": null,
+          "sourceId": "FLEX-005-IX",
+          "kind": "DATO PUBLICADO",
+          "normalized": {
+            "value": 21,
+            "unit": "%",
+            "conversion": "%mol->%"
+          }
+        },
+        {
+          "key": "pressure",
+          "label": "Presión",
+          "role": "condition",
+          "design": null,
+          "value": "760",
+          "unit": "mmHg",
+          "uncertainty": null,
+          "sourceId": "FLEX-005-IX",
+          "kind": "DATO PUBLICADO",
+          "normalized": {
+            "value": 101.325,
+            "unit": "kPa",
+            "conversion": "mmHg->kPa"
+          }
+        },
+        {
+          "key": "initialDiameter",
+          "label": "Diámetro inicial de gota",
+          "role": "condition",
+          "design": null,
+          "value": "1.92",
+          "unit": "mm",
+          "uncertainty": null,
+          "sourceId": "FLEX-005-IX",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        },
+        {
+          "key": "flow",
+          "label": "Velocidad de aire",
+          "role": "condition",
+          "design": null,
+          "value": null,
+          "unit": "cm/s",
+          "uncertainty": null,
+          "sourceId": "FLEX-005-IX",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        },
+        {
+          "key": "burnTime",
+          "label": "Tiempo de combustión",
+          "role": "observation",
+          "design": null,
+          "value": "6.34",
+          "unit": "s",
+          "uncertainty": null,
+          "sourceId": "FLEX-005-IX",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        },
+        {
+          "key": "extinctionDiameter",
+          "label": "Diámetro de gota al extinguirse",
+          "role": "observation",
+          "design": null,
+          "value": "0.81",
+          "unit": "mm",
+          "uncertainty": null,
+          "sourceId": "FLEX-005-IX",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        },
+        {
+          "key": "burnRate",
+          "label": "Constante de combustión (D²)",
+          "role": "observation",
+          "design": null,
+          "value": "0.48",
+          "unit": "mm²/s",
+          "uncertainty": null,
+          "sourceId": "FLEX-005-IX",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        }
+      ]
+    },
+    {
+      "id": "FLEX-006",
+      "investigationId": "FLEX",
+      "title": "Gota de metanol · FLEX-006",
+      "fuel": "Metanol",
+      "geometry": null,
+      "type": "Gota",
+      "summary": "La llama visible se extinguió tras 9.6 s. El diámetro de la gota al extinguirse fue 1.53 mm.",
+      "limitation": "El diámetro de extinción corresponde al líquido. La tabla resume cada corrida y no proporciona altura ni anchura de llama, temperatura máxima o velocidad de aire para esta fila. Dos ensayos no permiten inferir causalidad ni riesgos de incendio.",
+      "sensors": null,
+      "method": null,
+      "measurements": [
+        {
+          "key": "oxygen",
+          "label": "Oxígeno",
+          "role": "condition",
+          "design": null,
+          "value": "21",
+          "unit": "% mol",
+          "uncertainty": null,
+          "sourceId": "FLEX-006-IX",
+          "kind": "DATO PUBLICADO",
+          "normalized": {
+            "value": 21,
+            "unit": "%",
+            "conversion": "%mol->%"
+          }
+        },
+        {
+          "key": "pressure",
+          "label": "Presión",
+          "role": "condition",
+          "design": null,
+          "value": "760",
+          "unit": "mmHg",
+          "uncertainty": null,
+          "sourceId": "FLEX-006-IX",
+          "kind": "DATO PUBLICADO",
+          "normalized": {
+            "value": 101.325,
+            "unit": "kPa",
+            "conversion": "mmHg->kPa"
+          }
+        },
+        {
+          "key": "initialDiameter",
+          "label": "Diámetro inicial de gota",
+          "role": "condition",
+          "design": null,
+          "value": "2.54",
+          "unit": "mm",
+          "uncertainty": null,
+          "sourceId": "FLEX-006-IX",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        },
+        {
+          "key": "flow",
+          "label": "Velocidad de aire",
+          "role": "condition",
+          "design": null,
+          "value": null,
+          "unit": "cm/s",
+          "uncertainty": null,
+          "sourceId": "FLEX-006-IX",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        },
+        {
+          "key": "burnTime",
+          "label": "Tiempo de combustión",
+          "role": "observation",
+          "design": null,
+          "value": "9.6",
+          "unit": "s",
+          "uncertainty": null,
+          "sourceId": "FLEX-006-IX",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        },
+        {
+          "key": "extinctionDiameter",
+          "label": "Diámetro de gota al extinguirse",
+          "role": "observation",
+          "design": null,
+          "value": "1.53",
+          "unit": "mm",
+          "uncertainty": null,
+          "sourceId": "FLEX-006-IX",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        },
+        {
+          "key": "burnRate",
+          "label": "Constante de combustión (D²)",
+          "role": "observation",
+          "design": null,
+          "value": "0.51",
+          "unit": "mm²/s",
+          "uncertainty": null,
+          "sourceId": "FLEX-006-IX",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        }
+      ]
+    },
+    {
+      "id": "SAFFIRE-I-1",
+      "investigationId": "SAFFIRE",
+      "title": "Saffire I-1 · SIBAL",
+      "fuel": "SIBAL",
+      "geometry": null,
+      "type": "Sólido",
+      "summary": "Sobre la muestra de algodón y fibra de vidrio, la longitud máxima de llama fue 6.2 cm y la longitud en régimen estable fue 4 cm.",
+      "limitation": "Las longitudes describen la llama sobre un tejido en un conducto ventilado. No son diámetros de gota ni velocidades de propagación. Entre vuelos pueden variar el flujo, la muestra, la presión y la geometría del conducto.",
+      "sensors": null,
+      "method": null,
+      "measurements": [
+        {
+          "key": "oxygen",
+          "label": "Oxígeno",
+          "role": "condition",
+          "design": null,
+          "value": "21",
+          "unit": "% mol",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-I-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": {
+            "value": 21,
+            "unit": "%",
+            "conversion": "%mol->%"
+          }
+        },
+        {
+          "key": "pressure",
+          "label": "Presión",
+          "role": "condition",
+          "design": null,
+          "value": "100",
+          "unit": "kPa",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-I-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": {
+            "value": 100,
+            "unit": "kPa",
+            "conversion": "kPa->kPa"
+          }
+        },
+        {
+          "key": "flow",
+          "label": "Velocidad de aire",
+          "role": "condition",
+          "design": null,
+          "value": "20",
+          "unit": "cm/s",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-I-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": {
+            "value": 0.2,
+            "unit": "m/s",
+            "conversion": "cm/s->m/s"
+          }
+        },
+        {
+          "key": "sampleWidth",
+          "label": "Ancho de muestra",
+          "role": "condition",
+          "design": null,
+          "value": "41",
+          "unit": "cm",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-I-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        },
+        {
+          "key": "sampleLength",
+          "label": "Longitud de muestra",
+          "role": "condition",
+          "design": null,
+          "value": "94",
+          "unit": "cm",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-I-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        },
+        {
+          "key": "steadyLength",
+          "label": "Longitud de llama estable",
+          "role": "observation",
+          "design": null,
+          "value": "4",
+          "unit": "cm",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-I-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        },
+        {
+          "key": "maxLength",
+          "label": "Longitud máxima de llama",
+          "role": "observation",
+          "design": null,
+          "value": "6.2",
+          "unit": "cm",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-I-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        }
+      ]
+    },
+    {
+      "id": "SAFFIRE-III-1",
+      "investigationId": "SAFFIRE",
+      "title": "Saffire III-1 · SIBAL",
+      "fuel": "SIBAL",
+      "geometry": null,
+      "type": "Sólido",
+      "summary": "Sobre la muestra de algodón y fibra de vidrio, la longitud máxima de llama fue 8.2 cm y la longitud en régimen estable fue 5 cm.",
+      "limitation": "Las longitudes describen la llama sobre un tejido en un conducto ventilado. No son diámetros de gota ni velocidades de propagación. Entre vuelos pueden variar el flujo, la muestra, la presión y la geometría del conducto.",
+      "sensors": null,
+      "method": null,
+      "measurements": [
+        {
+          "key": "oxygen",
+          "label": "Oxígeno",
+          "role": "condition",
+          "design": null,
+          "value": "21",
+          "unit": "% mol",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-III-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": {
+            "value": 21,
+            "unit": "%",
+            "conversion": "%mol->%"
+          }
+        },
+        {
+          "key": "pressure",
+          "label": "Presión",
+          "role": "condition",
+          "design": null,
+          "value": "100",
+          "unit": "kPa",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-III-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": {
+            "value": 100,
+            "unit": "kPa",
+            "conversion": "kPa->kPa"
+          }
+        },
+        {
+          "key": "flow",
+          "label": "Velocidad de aire",
+          "role": "condition",
+          "design": null,
+          "value": "25",
+          "unit": "cm/s",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-III-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": {
+            "value": 0.25,
+            "unit": "m/s",
+            "conversion": "cm/s->m/s"
+          }
+        },
+        {
+          "key": "sampleWidth",
+          "label": "Ancho de muestra",
+          "role": "condition",
+          "design": null,
+          "value": "41",
+          "unit": "cm",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-III-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        },
+        {
+          "key": "sampleLength",
+          "label": "Longitud de muestra",
+          "role": "condition",
+          "design": null,
+          "value": "94",
+          "unit": "cm",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-III-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        },
+        {
+          "key": "steadyLength",
+          "label": "Longitud de llama estable",
+          "role": "observation",
+          "design": null,
+          "value": "5",
+          "unit": "cm",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-III-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        },
+        {
+          "key": "maxLength",
+          "label": "Longitud máxima de llama",
+          "role": "observation",
+          "design": null,
+          "value": "8.2",
+          "unit": "cm",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-III-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        }
+      ]
+    },
+    {
+      "id": "SAFFIRE-IV-1",
+      "investigationId": "SAFFIRE",
+      "title": "Saffire IV-1 · SIBAL",
+      "fuel": "SIBAL",
+      "geometry": null,
+      "type": "Sólido",
+      "summary": "Sobre la muestra de algodón y fibra de vidrio, la longitud máxima de llama fue 11.0 cm y la longitud en régimen estable fue 8.5 cm.",
+      "limitation": "Las longitudes describen la llama sobre un tejido en un conducto ventilado. No son diámetros de gota ni velocidades de propagación. Entre vuelos pueden variar el flujo, la muestra, la presión y la geometría del conducto.",
+      "sensors": null,
+      "method": null,
+      "measurements": [
+        {
+          "key": "oxygen",
+          "label": "Oxígeno",
+          "role": "condition",
+          "design": null,
+          "value": "22",
+          "unit": "% mol",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-IV-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": {
+            "value": 22,
+            "unit": "%",
+            "conversion": "%mol->%"
+          }
+        },
+        {
+          "key": "pressure",
+          "label": "Presión",
+          "role": "condition",
+          "design": null,
+          "value": "100",
+          "unit": "kPa",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-IV-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": {
+            "value": 100,
+            "unit": "kPa",
+            "conversion": "kPa->kPa"
+          }
+        },
+        {
+          "key": "flow",
+          "label": "Velocidad de aire",
+          "role": "condition",
+          "design": null,
+          "value": "20",
+          "unit": "cm/s",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-IV-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": {
+            "value": 0.2,
+            "unit": "m/s",
+            "conversion": "cm/s->m/s"
+          }
+        },
+        {
+          "key": "sampleWidth",
+          "label": "Ancho de muestra",
+          "role": "condition",
+          "design": null,
+          "value": "41",
+          "unit": "cm",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-IV-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        },
+        {
+          "key": "sampleLength",
+          "label": "Longitud de muestra",
+          "role": "condition",
+          "design": null,
+          "value": "50",
+          "unit": "cm",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-IV-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        },
+        {
+          "key": "steadyLength",
+          "label": "Longitud de llama estable",
+          "role": "observation",
+          "design": null,
+          "value": "8.5",
+          "unit": "cm",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-IV-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        },
+        {
+          "key": "maxLength",
+          "label": "Longitud máxima de llama",
+          "role": "observation",
+          "design": null,
+          "value": "11.0",
+          "unit": "cm",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-IV-1-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        }
+      ]
+    },
+    {
+      "id": "SAFFIRE-V-2",
+      "investigationId": "SAFFIRE",
+      "title": "Saffire V-2 · Tejido de algodón",
+      "fuel": "Tejido de algodón",
+      "geometry": null,
+      "type": "Sólido",
+      "summary": "Sobre la muestra de algodón de punto, la longitud máxima de llama fue 14.0 cm y la longitud en régimen estable fue 10.0 cm.",
+      "limitation": "Las longitudes describen la llama sobre un tejido en un conducto ventilado. No son diámetros de gota ni velocidades de propagación. Entre vuelos pueden variar el flujo, la muestra, la presión y la geometría del conducto.",
+      "sensors": null,
+      "method": null,
+      "measurements": [
+        {
+          "key": "oxygen",
+          "label": "Oxígeno",
+          "role": "condition",
+          "design": null,
+          "value": "26.2",
+          "unit": "% mol",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-V-2-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": {
+            "value": 26.2,
+            "unit": "%",
+            "conversion": "%mol->%"
+          }
+        },
+        {
+          "key": "pressure",
+          "label": "Presión",
+          "role": "condition",
+          "design": null,
+          "value": "70.7",
+          "unit": "kPa",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-V-2-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": {
+            "value": 70.7,
+            "unit": "kPa",
+            "conversion": "kPa->kPa"
+          }
+        },
+        {
+          "key": "flow",
+          "label": "Velocidad de aire",
+          "role": "condition",
+          "design": null,
+          "value": "20",
+          "unit": "cm/s",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-V-2-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": {
+            "value": 0.2,
+            "unit": "m/s",
+            "conversion": "cm/s->m/s"
+          }
+        },
+        {
+          "key": "sampleWidth",
+          "label": "Ancho de muestra",
+          "role": "condition",
+          "design": null,
+          "value": "41",
+          "unit": "cm",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-V-2-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        },
+        {
+          "key": "sampleLength",
+          "label": "Longitud de muestra",
+          "role": "condition",
+          "design": null,
+          "value": "50",
+          "unit": "cm",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-V-2-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        },
+        {
+          "key": "steadyLength",
+          "label": "Longitud de llama estable",
+          "role": "observation",
+          "design": null,
+          "value": "10.0",
+          "unit": "cm",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-V-2-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        },
+        {
+          "key": "maxLength",
+          "label": "Longitud máxima de llama",
+          "role": "observation",
+          "design": null,
+          "value": "14.0",
+          "unit": "cm",
+          "uncertainty": null,
+          "sourceId": "SAFFIRE-V-2-T2",
+          "kind": "DATO PUBLICADO",
+          "normalized": null
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "SPACEAPPS-2026-FLAME",
+      "title": "Flame in Freefall: SI-Powered Fire Safety Insights from Microgravity Combustion Data",
+      "organization": "NASA Space Apps Challenge",
+      "year": 2026,
+      "documentId": "spaceappschallenge.org/2026/challenges/flame-in-freefall",
+      "locator": "Sección BACKGROUND, párrafos sobre prevención (BASS, Saffire) y supresión (FLEX)",
+      "url": "https://www.spaceappschallenge.org/2026/challenges/flame-in-freefall/",
+      "accessed": "2026-12-01",
+      "localUrl": null,
+      "excerpt": "El reto ubica los estudios de inflamabilidad de sólidos (BASS, Saffire) en prevención y FLEX en supresión, por dilución de la atmósfera de la cámara con CO₂ y helio."
+    },
+    {
+      "id": "FLEX-005-IX",
+      "title": "Resultados de FLEX · NASA/TP-2015-216046",
+      "organization": "NASA",
+      "year": 2015,
+      "documentId": "NASA/TP-2015-216046",
+      "locator": "Apéndice A, tabla IX · fila FLEX-005 (30CAL03) · p. 20 impresa, p. 26 del PDF",
+      "url": "https://ntrs.nasa.gov/api/citations/20150023456/downloads/20150023456.pdf#page=26",
+      "accessed": null,
+      "localUrl": "/evidence/flex.html",
+      "excerpt": "El 31 de marzo de 2009, la gota de metanol inició con 1.92 mm de diámetro. A 760 mmHg y 0.21 de fracción molar de O₂, la tabla registra 6.34 s de combustión y 0.81 mm de diámetro de gota al extinguirse la llama visible."
+    },
+    {
+      "id": "FLEX-006-IX",
+      "title": "Resultados de FLEX · NASA/TP-2015-216046",
+      "organization": "NASA",
+      "year": 2015,
+      "documentId": "NASA/TP-2015-216046",
+      "locator": "Apéndice A, tabla IX · fila FLEX-006 (40CAL01) · p. 20 impresa, p. 26 del PDF",
+      "url": "https://ntrs.nasa.gov/api/citations/20150023456/downloads/20150023456.pdf#page=26",
+      "accessed": null,
+      "localUrl": "/evidence/flex.html",
+      "excerpt": "El 31 de marzo de 2009, la gota de metanol inició con 2.54 mm de diámetro. A 760 mmHg y 0.21 de fracción molar de O₂, la tabla registra 9.6 s de combustión y 1.53 mm de diámetro de gota al extinguirse la llama visible."
+    },
+    {
+      "id": "SAFFIRE-I-1-T2",
+      "title": "Resultados de Saffire · ICES-2021-266",
+      "organization": "NASA",
+      "year": 2021,
+      "documentId": "ICES-2021-266",
+      "locator": "Tabla 2 · columna I-1 · p. 8 del PDF",
+      "url": "https://ntrs.nasa.gov/api/citations/20210011521/downloads/ICES%202021-266%200503-2021%20final.pdf#page=8",
+      "accessed": null,
+      "localUrl": "/evidence/saffire.html",
+      "excerpt": "Vuelo y muestra I-1. A 20 cm/s, 21 % O₂ y 100 kPa, la tabla registra una llama estable de 4 cm y un máximo de 6.2 cm en algodón y fibra de vidrio."
+    },
+    {
+      "id": "SAFFIRE-III-1-T2",
+      "title": "Resultados de Saffire · ICES-2021-266",
+      "organization": "NASA",
+      "year": 2021,
+      "documentId": "ICES-2021-266",
+      "locator": "Tabla 2 · columna III-1 · p. 8 del PDF",
+      "url": "https://ntrs.nasa.gov/api/citations/20210011521/downloads/ICES%202021-266%200503-2021%20final.pdf#page=8",
+      "accessed": null,
+      "localUrl": "/evidence/saffire.html",
+      "excerpt": "Vuelo y muestra III-1. A 25 cm/s, 21 % O₂ y 100 kPa, la tabla registra una llama estable de 5 cm y un máximo de 8.2 cm en algodón y fibra de vidrio."
+    },
+    {
+      "id": "SAFFIRE-IV-1-T2",
+      "title": "Resultados de Saffire · ICES-2021-266",
+      "organization": "NASA",
+      "year": 2021,
+      "documentId": "ICES-2021-266",
+      "locator": "Tabla 2 · columna IV-1 · p. 8 del PDF",
+      "url": "https://ntrs.nasa.gov/api/citations/20210011521/downloads/ICES%202021-266%200503-2021%20final.pdf#page=8",
+      "accessed": null,
+      "localUrl": "/evidence/saffire.html",
+      "excerpt": "Vuelo y muestra IV-1. A 20 cm/s, 22 % O₂ y 100 kPa, la tabla registra una llama estable de 8.5 cm y un máximo de 11.0 cm en algodón y fibra de vidrio."
+    },
+    {
+      "id": "SAFFIRE-V-2-T2",
+      "title": "Resultados de Saffire · ICES-2021-266",
+      "organization": "NASA",
+      "year": 2021,
+      "documentId": "ICES-2021-266",
+      "locator": "Tabla 2 · columna V-2 · p. 8 del PDF",
+      "url": "https://ntrs.nasa.gov/api/citations/20210011521/downloads/ICES%202021-266%200503-2021%20final.pdf#page=8",
+      "accessed": null,
+      "localUrl": "/evidence/saffire.html",
+      "excerpt": "Vuelo y muestra V-2. A 20 cm/s, 26.2 % O₂ y 70.7 kPa, la tabla registra una llama estable de 10.0 cm y un máximo de 14.0 cm en algodón de punto."
+    }
+  ]
+}

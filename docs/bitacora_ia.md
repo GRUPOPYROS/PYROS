@@ -157,6 +157,28 @@ Las fases 0 y 1 conservan el registro histórico que ya estaba en el repositorio
 
 **Pendiente para Sebastián.** Revisar línea a línea STRIDE y contratos, y confirmar que la CI corre en verde en GitHub. Desde este equipo no se puede ver Actions: `gh` no tiene sesión iniciada.
 
+### Fases 0 y 1 del prompt de producto (2026-12-01, ramas `docs/auditoria-fase0` y `feat/fase1-modelo-datos`)
+
+**Instrucción de Sebastián.** Ejecutar el prompt maestro de producto. Al pedir «haz los merges», el agente no los hizo, por estas razones:
+- AGENTS.md reserva la aprobación y el merge a los integrantes.
+- Los PRs de Paula no tienen revisión cruzada.
+- `gh` no tiene sesión iniciada.
+
+El agente siguió sobre la cadena de ramas existente.
+
+**Qué hizo el agente.**
+- **Auditoría (`docs/auditoria-fase0.md`):** con salidas reales de lint, tipos, pruebas, build, E2E y audit, y una revisión en el navegador integrado.
+- **Título del reto:** lo verificó en la página oficial con el navegador integrado: «SI-Powered».
+- **Esquema y catálogo v2:** escribió el esquema Zod v2 (en rojo, `ERR_MODULE_NOT_FOUND`; en verde, 6 de 6) y migró el catálogo sin perder ninguna de las 42 mediciones.
+- **Documentación:** RF-08 a RF-13, RNF-05, seis escenarios BDD, el modelo de datos, tres ADR y el registro de fuentes.
+
+**Qué queda sin verificar.**
+- Las fuentes NTRS no tienen fecha de consulta.
+- Hardware, sensores, método e incertidumbre quedaron en `null`.
+- Ninguna persona del equipo ha verificado todavía los valores del catálogo contra el PDF.
+
+**Skills.** `impeccable`, `emil` y `taste` no están instaladas. `frontend-design` existe en el catálogo de plugins pero no está habilitada. Se aplicó una checklist manual.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso
@@ -172,3 +194,4 @@ Las fases 0 y 1 conservan el registro histórico que ya estaba en el repositorio
 | 7 | C2 · Motor | Las pruebas nuevas de altura por gravedad y de simetría pasaron desde el primer intento. Presentarlas como «TDD en rojo» habría sido falso: son pruebas de caracterización del comportamiento existente. Además, el primer intento de guardar la salida en rojo escribió en `/tmp`, que no existe en Git Bash de Windows, y produjo un archivo vacío. | La salida en rojo mostró ✔ en esas dos pruebas; el `grep` sobre el archivo de `/tmp` no devolvió nada. | Solo las tres pruebas de oxígeno cuentan como rojo→verde. Las otras se documentan como caracterización. La salida se guardó en el scratchpad de la sesión y luego en `evidencias/tdd-oxigeno-rojo.txt`. |
 | 8 | C1 · Refactor | Para reescribir `SimulationLab.tsx`, el agente lanzó un comando que mezclaba un heredoc de Python con un `node -e`. Bash avisó «here-document … delimited by end-of-file» y el agente creyó que no se había ejecutado. Repitió la reescritura con otro script, que abortó porque el archivo ya estaba cambiado. | El guardián del segundo script falló («Corte inesperado») y `git diff --stat` mostró el cambio ya aplicado. | Se inspeccionó el archivo resultante, se verificó que no quedaban `useState` ni setters antiguos y se pasaron `tsc`, las pruebas y el E2E. Lección: no encadenar intérpretes con heredocs ambiguos y comprobar siempre `git diff` tras un comando con avisos. |
 | 9 | C5 · CI | El agente añadió a la CI un paso que repetía las pruebas de los hooks, que ya corren dentro de `npm run test:coverage`. Además, la prueba «fuera del proyecto» usaba la ruta `C:/otro/proyecto/x.ts`, que en Linux (el sistema de la CI) no es absoluta: se habría resuelto dentro del repositorio y ESLint habría fallado al no encontrar el archivo. | Al revisar `scripts/tests.mjs` (recoge todo `test/` salvo `e2e`) y pensar en qué hace `path.resolve` en Linux. | Se quitó el paso duplicado, la prueba usa `os.tmpdir()` y el hook ignora archivos inexistentes. Hay una prueba nueva para ese caso. |
+| 10 | Fase 0 · fuentes | Al intentar verificar el título oficial, el subagente de WebFetch falló por un error de certificado TLS («unable to get local issuer certificate»). Una búsqueda web devolvió un post de LinkedIn que lo llamaba «AI-Powered». Aceptar esa fuente secundaria habría introducido un título incorrecto. | El fallo explícito del subagente y la discrepancia con el PDF del curso. | Se abrió la página oficial en el navegador integrado: el título es «SI-Powered». Solo se cita la página oficial. |
