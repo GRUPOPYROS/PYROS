@@ -1,0 +1,14 @@
+✔ RF-08 · el catálogo v2 cumple el esquema versionado (60.2216ms)
+✔ RF-08 · la migración no pierde ni altera ninguna medición del catálogo v1 (16.6787ms)
+✔ RF-08 · cada dato científico resuelve su fuente con organización, año y página (9.6863ms)
+✔ RF-08 · cada valor normalizado se reproduce desde el original con su fórmula (9.8226ms)
+✔ RF-08 · el esquema rechaza referencias rotas, IDs duplicados y normalizaciones sin dato (16.522ms)
+✔ RF-10 · un parámetro de escenario sin fuente debe declararse SUPUESTO DE ESCENARIO (10.0258ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1268.0382
