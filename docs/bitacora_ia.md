@@ -146,6 +146,17 @@ Las fases 0 y 1 conservan el registro histórico que ya estaba en el repositorio
 
 **Complementa** el hook de Git `pre-commit` que ya existía (`.githooks/`). Así se cubren dos momentos: la edición del agente y el commit.
 
+### Bloques C5 y C6 · Seguridad de la CI y documentación (2026-12-01, rama `ci/seguridad-docs`)
+
+**Qué hizo el agente.**
+- Ejecutó `npm audit`: 0 vulnerabilidades en 255 dependencias.
+- Añadió `npm audit --audit-level=high` a la CI y `.github/dependabot.yml` (npm y GitHub Actions, semanal).
+- Redactó el modelo STRIDE, la tabla de trazabilidad RF → escenario → prueba y los contratos de MCP, worker, almacenamiento local y Ollama.
+
+**Qué se verificó.** Cada fila de la trazabilidad usa el nombre real de una prueba, extraído con `grep` de los archivos de `test/`. Los rangos de los contratos se copiaron de `validConditions`, `server.mjs`, `notebook.ts` y `ollama.ts`.
+
+**Pendiente para Sebastián.** Revisar línea a línea STRIDE y contratos, y confirmar que la CI corre en verde en GitHub. Desde este equipo no se puede ver Actions: `gh` no tiene sesión iniciada.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso
@@ -160,3 +171,4 @@ Las fases 0 y 1 conservan el registro histórico que ya estaba en el repositorio
 | 6 | Evidencia sin conexión | El primer E2E esperaba un PDF al pulsar «Ver página local». El vínculo abría una ficha HTML de consulta. | La respuesta HTTP de la ficha FLEX tenía tipo `text/html`, distinto del que exigía la prueba. | El E2E comprueba el tipo real y busca el ID de corrida en el texto de la ficha. La ficha enlaza a dos páginas originales de NASA empaquetadas como PDF. [Prueba del recorrido](../test/e2e/laboratorio.spec.ts) · [Ficha local](../public/evidence/flex.html) · [PDF original](../public/evidence/flex-tabla-ix.pdf) |
 | 7 | C2 · Motor | Las pruebas nuevas de altura por gravedad y de simetría pasaron desde el primer intento. Presentarlas como «TDD en rojo» habría sido falso: son pruebas de caracterización del comportamiento existente. Además, el primer intento de guardar la salida en rojo escribió en `/tmp`, que no existe en Git Bash de Windows, y produjo un archivo vacío. | La salida en rojo mostró ✔ en esas dos pruebas; el `grep` sobre el archivo de `/tmp` no devolvió nada. | Solo las tres pruebas de oxígeno cuentan como rojo→verde. Las otras se documentan como caracterización. La salida se guardó en el scratchpad de la sesión y luego en `evidencias/tdd-oxigeno-rojo.txt`. |
 | 8 | C1 · Refactor | Para reescribir `SimulationLab.tsx`, el agente lanzó un comando que mezclaba un heredoc de Python con un `node -e`. Bash avisó «here-document … delimited by end-of-file» y el agente creyó que no se había ejecutado. Repitió la reescritura con otro script, que abortó porque el archivo ya estaba cambiado. | El guardián del segundo script falló («Corte inesperado») y `git diff --stat` mostró el cambio ya aplicado. | Se inspeccionó el archivo resultante, se verificó que no quedaban `useState` ni setters antiguos y se pasaron `tsc`, las pruebas y el E2E. Lección: no encadenar intérpretes con heredocs ambiguos y comprobar siempre `git diff` tras un comando con avisos. |
+| 9 | C5 · CI | El agente añadió a la CI un paso que repetía las pruebas de los hooks, que ya corren dentro de `npm run test:coverage`. Además, la prueba «fuera del proyecto» usaba la ruta `C:/otro/proyecto/x.ts`, que en Linux (el sistema de la CI) no es absoluta: se habría resuelto dentro del repositorio y ESLint habría fallado al no encontrar el archivo. | Al revisar `scripts/tests.mjs` (recoge todo `test/` salvo `e2e`) y pensar en qué hace `path.resolve` en Linux. | Se quitó el paso duplicado, la prueba usa `os.tmpdir()` y el hook ignora archivos inexistentes. Hay una prueba nueva para ese caso. |
