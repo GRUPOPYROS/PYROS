@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FlameViewport } from './FlameViewport';
-import { DEFAULT_CONDITIONS, gravity, samplePair, STEPS_PER_SECOND, validConditions, type Conditions, type Environment, type FramePair } from './model';
+import { DEFAULT_CONDITIONS, gravity, OXYGEN_LIMIT, OXYGEN_RANGE, samplePair, STEPS_PER_SECOND, validConditions, type Conditions, type Environment, type FramePair } from './model';
 import './simulation.css';
 
 const names:Record<Environment,string> = {earth:'Tierra',space:'Microgravedad',moon:'Luna',mars:'Marte'};
@@ -68,7 +68,9 @@ function Camera({which,env,field,locked,onChange}:{which:'A'|'B';env:Environment
       <span className="sim-gravity">{env==='space'?'≈ 0':fmt(gravity[env])} <small>m/s²</small></span>
     </header>
     <FlameViewport channel={which} field={field} name={names[env]}/>
-    <div className="sim-telemetry"><span>ALTO / ANCHO</span><strong>{fmt(field.aspect)}<small>×</small></strong><em>{field.height} × {field.width} celdas</em></div>
+    {field.extinguished
+      ? <div className="sim-telemetry sim-out" role="status"><span>ESTADO</span><strong>Sin llama</strong><em>O₂ &lt; {fmt(OXYGEN_LIMIT,0)} % (umbral educativo)</em></div>
+      : <div className="sim-telemetry"><span>ALTO / ANCHO</span><strong>{fmt(field.aspect)}<small>×</small></strong><em>{field.height} × {field.width} celdas</em></div>}
   </article>;
 }
 
@@ -116,7 +118,7 @@ export function SimulationLab({jury,onExit}:{jury:boolean;onExit:()=>void}){
       <details className="sim-controls" open={!jury}><summary>{jury?'Condiciones de ambas cámaras':'Condiciones compartidas'}</summary>
         {jury?<p>Atmósfera de ensayo · 101,3 kPa · 21 % O₂ · 293 K · flujo 0 m/s · fuente tipo mecha. Solo cambia la aceleración efectiva.</p>:<>
         <div className="sim-control-grid">{([
-          ['pressure','Presión','kPa',60,125,0.1],['oxygen','Oxígeno','%',15,30,0.5],['temperature','Temperatura','K',260,325,1],['wind','Flujo lateral','m/s',0,0.35,0.01]
+          ['pressure','Presión','kPa',60,125,0.1],['oxygen','Oxígeno','%',OXYGEN_RANGE[0],OXYGEN_RANGE[1],0.5],['temperature','Temperatura','K',260,325,1],['wind','Flujo lateral','m/s',0,0.35,0.01]
         ] as const).map(([k,label,unit,min,max,step])=><label key={k}>{label}<output>{fmt(conditions[k],step>=1?0:step===0.01?2:1)} {unit}</output><input aria-label={label} type="range" min={min} max={max} step={step} value={conditions[k]} onChange={e=>update(k,Number(e.target.value))}/></label>)}</div>
         <div className="sim-storage"><label>Fuente <select aria-label="Perfil de fuente" value={conditions.fuel} onChange={e=>setConditions(c=>({...c,fuel:e.target.value==='gas'?'gas':'wax'}))}><option value="wax">Mecha ideal</option><option value="gas">Emisor de gas ideal</option></select></label><button onClick={save}>Guardar sesión</button><button onClick={load}>Recuperar sesión</button></div>
         <span role="status">{notice}</span></>}</details>

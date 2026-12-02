@@ -117,7 +117,7 @@ export function FlameViewport({field, channel, name}: Props) {
       gpuView?.dispose();painter.current=undefined;
     };
   },[channel]);
-  return <div className="sim-field" role="img" aria-label={`Llama simulada de ${name}. Relación alto sobre ancho ${field.aspect.toFixed(2)}.`}>
+  return <div className="sim-field" role="img" aria-label={field.extinguished ? `Sin llama en ${name}: oxígeno por debajo del umbral educativo.` : `Llama simulada de ${name}. Relación alto sobre ancho ${field.aspect.toFixed(2)}.`}>
     <span className="sim-sensor">{mode}</span><span className="sim-cross" aria-hidden="true">+</span>
     <canvas ref={accelerated} width={NX*4} height={NY*4} aria-hidden="true" />
     <canvas ref={planar} width={NX} height={NY} aria-hidden="true" hidden />

@@ -6,6 +6,12 @@ export const NX = 76;
 export const NY = 128;
 export const STEPS_PER_SECOND = 12;
 export const gravity = {earth: 9.81, space: 0, moon: 1.62, mars: 3.7} as const;
+/** Umbral EDUCATIVO de O₂ (% molar) por debajo del cual la fuente no sostiene llama.
+ * No está calibrado para una vela. Orden de magnitud tomado de concentraciones límite
+ * medidas para propagación sobre PMMA (17 % en microgravedad, 18 % en 1 g; Sci. Rep. 2017,
+ * doi:10.1038/s41598-017-18398-4). PENDIENTE: fuente específica para mecha/vela. */
+export const OXYGEN_LIMIT = 16;
+export const OXYGEN_RANGE = [0, 40] as const;
 export type Environment = keyof typeof gravity;
 export interface Conditions {
   pressure: number;
@@ -20,20 +26,23 @@ export interface Field {
   width: number;
   height: number;
   aspect: number;
+  /** true cuando el O₂ está por debajo de OXYGEN_LIMIT: el campo es nulo. */
+  extinguished: boolean;
 }
 export interface FramePair {tick: number; left: Field; right: Field}
 export interface SampleRequest {conditions: Conditions; left: number; right: number; tick: number}
 const inside = (n: number, low: number, high: number) => Number.isFinite(n) && n >= low && n <= high;
 export function validConditions(c: Conditions): boolean {
-  return !!c && inside(c.pressure, 60, 125) && inside(c.oxygen, 15, 30) &&
+  return !!c && inside(c.pressure, 60, 125) && inside(c.oxygen, ...OXYGEN_RANGE) &&
     inside(c.temperature, 260, 325) && inside(c.wind, 0, 0.35) && (c.fuel === 'gas' || c.fuel === 'wax');
 }
 export function sampleField(c: Conditions, g: number, tick: number): Field {
   if (!validConditions(c) || !inside(g, 0, 12) || !Number.isSafeInteger(tick) || tick < 0) {
     throw new RangeError('Condiciones de cámara fuera de rango');
   }
-  const mixture = new Float32Array(NX * NY);
   const emission = new Uint8Array(NX * NY);
+  if (c.oxygen < OXYGEN_LIMIT) return {emission, width: 0, height: 0, aspect: 0, extinguished: true};
+  const mixture = new Float32Array(NX * NY);
   const time = tick / STEPS_PER_SECOND;
   const diffusivity = 12 * (c.temperature / 293) ** 1.5 * (101.3 / c.pressure);
   const buoyancy = Math.sqrt(g / gravity.earth);
@@ -78,7 +87,7 @@ export function sampleField(c: Conditions, g: number, tick: number): Field {
   }
   const width = Math.max(0, 1 + maxX - minX);
   const height = Math.max(0, 1 + maxY - minY);
-  return {emission, width, height, aspect: width ? height / width : 0};
+  return {emission, width, height, aspect: width ? height / width : 0, extinguished: false};
 }
 export function samplePair(c: Conditions, a: number, b: number, tick: number): FramePair {
   return {tick, left: sampleField(c, a, tick), right: sampleField(c, b, tick)};
