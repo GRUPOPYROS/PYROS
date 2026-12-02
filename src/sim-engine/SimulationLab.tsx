@@ -1,6 +1,6 @@
 import { FlameViewport } from './FlameViewport';
 import { EvidenceTag } from '../frontend/EvidenceTag';
-import { gravity, OXYGEN_LIMIT, OXYGEN_RANGE, STEPS_PER_SECOND, type Environment, type FramePair } from './model';
+import { gravity, OXYGEN_LIMIT, ENGINE_LIMITS, STEPS_PER_SECOND, type Environment, type FramePair } from './model';
 import { isEnvironment } from '../frontend/viewmodels/simulation.logic';
 import { useSimulation } from '../frontend/viewmodels/useSimulation';
 import './simulation.css';
@@ -63,10 +63,11 @@ export function SimulationLab({jury,onExit}:{jury:boolean;onExit:()=>void}){
       <details className="sim-controls" open={!jury}><summary>{jury?'Condiciones de ambas cámaras':'Condiciones compartidas'}</summary>
         {jury?<p>Atmósfera de ensayo · 101,3 kPa · 21 % O₂ · 293 K · flujo 0 m/s · fuente tipo mecha. Solo cambia la aceleración efectiva.</p>:<>
         <div className="sim-control-grid">{([
-          ['pressure','Presión','kPa',60,125,0.1],['oxygen','Oxígeno','%',OXYGEN_RANGE[0],OXYGEN_RANGE[1],0.5],['temperature','Temperatura','K',260,325,1],['wind','Flujo lateral','m/s',0,0.35,0.01]
+          ['pressure','Presión','kPa',ENGINE_LIMITS.pressure.min,ENGINE_LIMITS.pressure.max,0.1],['oxygen','Oxígeno','%',ENGINE_LIMITS.oxygen.min,ENGINE_LIMITS.oxygen.max,0.5],['temperature','Temperatura','K',ENGINE_LIMITS.temperature.min,ENGINE_LIMITS.temperature.max,1],['wind','Flujo lateral','m/s',ENGINE_LIMITS.wind.min,ENGINE_LIMITS.wind.max,0.01]
         ] as const).map(([k,label,unit,min,max,step])=>{const text=fmt(conditions[k],step>=1?0:step===0.01?2:1)+' '+unit;return <label key={k}>{label}<output>{text}</output><input aria-label={label} aria-valuetext={text} type="range" min={min} max={max} step={step} value={conditions[k]} onChange={e=>update(k,Number(e.target.value))}/></label>})}</div>
         <div className="sim-storage"><label>Fuente <select aria-label="Perfil de fuente" value={conditions.fuel} onChange={e=>setFuel(e.target.value==='gas'?'gas':'wax')}><option value="wax">Mecha ideal</option><option value="gas">Emisor de gas ideal</option></select></label><button onClick={save}>Guardar sesión</button><button onClick={load}>Recuperar sesión</button></div>
         <span role="status">{notice}</span></>}</details>
+      <p className="sim-limits">Cada cámara muestra un <strong>corte vertical</strong> del campo. La luz sale de la capa donde se mezclan combustible y oxígeno, y el interior oscuro es zona rica en combustible. Por eso, en microgravedad, la llama casi esférica se ve en el corte como un anillo; en la foto de la NASA se ve la llama entera. La flotación está prescrita en función de g: la diferencia de forma entre entornos es una consecuencia del modelo, no una medición.</p>
       <p className="sim-limits">Modelo educativo simplificado; no predice incendios reales. La microgravedad se aproxima con 0 m/s² en el marco de la cámara. Luna y Marte representan hábitats con la atmósfera de ensayo.</p>
     </>}
   </section>;

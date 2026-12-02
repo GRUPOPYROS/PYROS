@@ -1,0 +1,12 @@
+✔ Contrato del motor: cada entrada tiene rango, unidad y explicación en un único lugar (2.9539ms)
+✔ Barrido de esquinas del dominio: sin NaN, sin desbordes y con medidas coherentes (595.6371ms)
+✔ Reloj extremo: el instante máximo seguro no produce NaN ni cambia el tamaño del campo (12.9139ms)
+✔ Determinismo en todo el dominio: la misma entrada reproduce el mismo campo byte a byte (23.8823ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 851.0308

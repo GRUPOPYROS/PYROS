@@ -11,7 +11,16 @@ export const gravity = {earth: 9.81, space: 0, moon: 1.62, mars: 3.7} as const;
  * medidas para propagación sobre PMMA (17 % en microgravedad, 18 % en 1 g; Sci. Rep. 2017,
  * doi:10.1038/s41598-017-18398-4). PENDIENTE: fuente específica para mecha/vela. */
 export const OXYGEN_LIMIT = 16;
-export const OXYGEN_RANGE = [0, 40] as const;
+/** Contrato de entrada del motor: rango aceptado, unidad y qué representa cada variable en el MODELO EDUCATIVO.
+ * Es la única fuente de rangos: la validación y los controles de la interfaz la leen de aquí. */
+export const ENGINE_LIMITS = {
+  pressure: {min: 60, max: 125, unit: 'kPa', meaning: 'Presión de la cámara. Solo escala la difusividad (D ∝ 1/P); no cambia la química.'},
+  oxygen: {min: 0, max: 40, unit: '%', meaning: 'Fracción de O₂. Desplaza la capa luminosa (concentración objetivo ∝ O₂) y apaga la fuente por debajo de OXYGEN_LIMIT.'},
+  temperature: {min: 260, max: 325, unit: 'K', meaning: 'Temperatura ambiente inicial. Solo escala la difusividad (D ∝ T^1,5); no es temperatura de llama.'},
+  wind: {min: 0, max: 0.35, unit: 'm/s', meaning: 'Flujo lateral. Desplaza las parcelas en x proporcionalmente a su edad (unidades reducidas).'},
+  gravity: {min: 0, max: 12, unit: 'm/s²', meaning: 'Aceleración efectiva. La flotación está PRESCRITA como √(g/9,81); el ascenso y el parpadeo dependen de ella por construcción.'},
+} as const;
+export const OXYGEN_RANGE = [ENGINE_LIMITS.oxygen.min, ENGINE_LIMITS.oxygen.max] as const;
 export type Environment = keyof typeof gravity;
 export interface Conditions {
   pressure: number;
@@ -33,11 +42,13 @@ export interface FramePair {tick: number; left: Field; right: Field}
 export interface SampleRequest {conditions: Conditions; left: number; right: number; tick: number}
 const inside = (n: number, low: number, high: number) => Number.isFinite(n) && n >= low && n <= high;
 export function validConditions(c: Conditions): boolean {
-  return !!c && inside(c.pressure, 60, 125) && inside(c.oxygen, ...OXYGEN_RANGE) &&
-    inside(c.temperature, 260, 325) && inside(c.wind, 0, 0.35) && (c.fuel === 'gas' || c.fuel === 'wax');
+  const L = ENGINE_LIMITS;
+  return !!c && inside(c.pressure, L.pressure.min, L.pressure.max) && inside(c.oxygen, L.oxygen.min, L.oxygen.max) &&
+    inside(c.temperature, L.temperature.min, L.temperature.max) && inside(c.wind, L.wind.min, L.wind.max) &&
+    (c.fuel === 'gas' || c.fuel === 'wax');
 }
 export function sampleField(c: Conditions, g: number, tick: number): Field {
-  if (!validConditions(c) || !inside(g, 0, 12) || !Number.isSafeInteger(tick) || tick < 0) {
+  if (!validConditions(c) || !inside(g, ENGINE_LIMITS.gravity.min, ENGINE_LIMITS.gravity.max) || !Number.isSafeInteger(tick) || tick < 0) {
     throw new RangeError('Condiciones de cámara fuera de rango');
   }
   const emission = new Uint8Array(NX * NY);

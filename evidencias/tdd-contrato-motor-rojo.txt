@@ -1,0 +1,25 @@
+file:///C:/Users/USER/Desktop/PYROS-oficial/test/sim-engine/contract.test.ts:3
+import { DEFAULT_CONDITIONS, ENGINE_LIMITS, NX, NY, OXYGEN_LIMIT, gravity, sampleField, validConditions,                 } from '../../src/sim-engine/model.ts';
+                             ^^^^^^^^^^^^^
+SyntaxError: The requested module '../../src/sim-engine/model.ts' does not provide an export named 'ENGINE_LIMITS'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:463:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:561:5)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5)
+
+Node.js v26.13.1
+✖ test\sim-engine\contract.test.ts (197.0482ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 208.1961
+
+✖ failing tests:
+
+test at test\sim-engine\contract.test.ts:1:1
+✖ test\sim-engine\contract.test.ts (197.0482ms)
+  'test failed'
