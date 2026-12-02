@@ -16,6 +16,12 @@ const pares = [
   ['«Sin llama» (.sim-out) sobre cámara', '#ffb4a3', '#101519'],
   ['Botón primario: texto sobre #ff9557', '#1c160f', '#ff9557'],
   ['Enlace de evidencia sobre tarjeta', '#a5e0f4', '#181e24'],
+  ['Etiqueta DATO PUBLICADO sobre panel', '#9bd8b5', '#191c20'],
+  ['Etiqueta RESULTADO DEL MODELO sobre panel', '#ffb48f', '#191c20'],
+  ['Etiqueta RANKING sobre panel', '#80cced', '#191c20'],
+  ['Etiqueta INTERPRETACIÓN DE IA sobre panel', '#d7b8ff', '#191c20'],
+  ['Etiqueta SUPUESTO sobre panel', '#f0d27a', '#191c20'],
+  ['Barra de ranking (marca, ≥ 3:1) sobre fondo de pista', '#ff9464', '#2a2e34'],
 ];
 let fallos = 0;
 for (const [nombre, fg, bg] of pares) {

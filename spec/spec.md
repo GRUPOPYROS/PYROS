@@ -39,8 +39,10 @@ Archivos: `model` = `test/sim-engine/model.test.ts`, `catalog` = `test/frontend/
 | RF-06 | Consultar registro | mcp: «MCP por stdio descubre herramientas…» |
 | RF-07 | Extinguir por falta de oxígeno · Ordenar altura por gravedad | model: «Con 0 % de O₂ no hay llama…», «El umbral educativo de O₂…», «El rango de O₂ admite 0–40 %…», «La altura de llama crece con la gravedad…», «Sin flujo lateral ni flotación…»; e2e: «sin oxígeno ambas cámaras muestran «Sin llama»…» |
 | RF-08 · RNF-05 | Validar el catálogo versionado | schema (`test/frontend/schema.test.ts`): «el catálogo v2 cumple el esquema…», «la migración no pierde ni altera…», «cada dato científico resuelve su fuente…», «cada valor normalizado se reproduce…», «el esquema rechaza referencias rotas…» |
-| RF-10 | Definir un escenario | schema: «un parámetro de escenario sin fuente debe declararse SUPUESTO…»; E2E PENDIENTE (Fase 2) |
-| RF-09 · RF-11 · RF-12 · RF-13 | Comparar varias corridas · Distinguir el origen · Ordenar por similitud · Guardar una sesión | PENDIENTE (Fase 2): las pruebas se escriben antes de implementar |
+| RF-10 | Definir un escenario | schema: «un parámetro de escenario sin fuente…»; ranking: «los escenarios versionados resuelven sus fuentes…»; vm: «editar un valor con fuente lo convierte en SUPUESTO…»; e2e: «RF-10/RF-12 · el ranking explica cada variable…» |
+| RF-11 | Distinguir el origen de la información | e2e: «RF-11 · cada módulo muestra su etiqueta de origen»; `EvidenceTag` y `EVIDENCE_KINDS` |
+| RF-12 | Ordenar por similitud | ranking: 7 pruebas (determinismo, faltantes, unidades, pesos, gravedad parcial, límites); e2e: «RF-10/RF-12…» |
+| RF-09 · RF-13 | Comparar varias corridas · Guardar una sesión | PENDIENTE (siguiente bloque de la Fase 2) |
 | RNF-01 | Presentar en tablet · Usar el laboratorio con teclado y lector de pantalla | e2e (proyectos escritorio y tablet): «accesibilidad del laboratorio…», «el jurado predice… sin WebGL»; `scripts/auditar-contraste.mjs` |
 | RNF-02 | Desconectar red externa | e2e: todas las pruebas bloquean dominios externos en `beforeEach` |
 | RNF-03 | Rechazar defecto | `scripts/verificar-hook.mjs` (pre-commit, en CI); hooks: 5 pruebas de los hooks del agente; CI: `npm audit --audit-level=high` |

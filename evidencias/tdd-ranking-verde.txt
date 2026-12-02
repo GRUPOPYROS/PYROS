@@ -1,0 +1,15 @@
+✔ RF-10 · los escenarios versionados resuelven sus fuentes y declaran cada supuesto (1.4263ms)
+✔ RF-12 · misma entrada, mismo orden y mismo desglose (2.8883ms)
+✔ RF-12 · una variable ausente no se imputa: reduce la cobertura y queda marcada (0.3615ms)
+✔ RF-12 · el desglose usa los valores normalizados publicados y sus unidades (0.304ms)
+✔ RF-12 · un peso cero elimina la variable del cálculo; pesos inválidos se rechazan (0.732ms)
+✔ RF-12 · sin datos de gravedad parcial, Luna y Marte no se extrapolan desde microgravedad (0.6256ms)
+✔ RF-12 · la similitud está acotada en [0, 1], nunca es NaN y el resultado se rotula como RANKING (0.6901ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 354.0828

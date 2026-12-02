@@ -86,3 +86,28 @@ test('consulta evidencia local y explica una medición ausente',async({page})=>{
   await page.getByRole('button',{name:'Consultar',exact:true}).click();
   await expect(page.locator('.response')).toContainText(/no hay evidencia suficiente/i);
 });
+test('RF-10/RF-12 · el ranking explica cada variable, excluye faltantes y no extrapola a la Luna',async({page})=>{
+  await page.goto('/');await page.getByRole('button',{name:'Escenarios',exact:true}).click();
+  const rows=page.locator('.rank-row');
+  await expect(rows).toHaveCount(6);
+  await expect(page.locator('.ranking-panel [data-evidence="RANKING"]')).toBeVisible();
+  await expect(page.getByText(/no es una evaluación de riesgo/i).first()).toBeVisible();
+  await expect(page.getByRole('button',{name:/^FLEX-005/})).toContainText('faltan datos');
+  await page.getByRole('button',{name:/^FLEX-005/}).click();
+  const flexFlow=page.locator('.breakdown tr',{hasText:'Flujo'});
+  await expect(flexFlow).toContainText('no reportado');await expect(flexFlow).toContainText('excluida');
+  await page.getByLabel('Plantilla').selectOption('LUNA-AIRE');
+  const gravity=page.getByLabel('Gravedad (m/s²)');
+  await expect(gravity.locator('xpath=ancestor::div[contains(@class,"param")]').locator('[data-evidence]')).toHaveText('DATO PUBLICADO');
+  await expect(page.locator('.breakdown tr',{hasText:'Gravedad'})).toContainText('gravedad parcial');
+  await gravity.fill('2');
+  await expect(gravity.locator('xpath=ancestor::div[contains(@class,"param")]').locator('[data-evidence]')).toHaveText('SUPUESTO');
+  for (const v of ['Oxígeno','Presión','Flujo','Gravedad']) await page.locator('.weight',{hasText:v}).locator('input').fill('0');
+  await expect(page.getByRole('alert')).toContainText('Al menos un peso');
+});
+test('RF-11 · cada módulo muestra su etiqueta de origen',async({page})=>{
+  await page.goto('/');
+  await expect(page.locator('[data-evidence="DATO PUBLICADO"]').first()).toBeVisible();
+  await page.getByRole('button',{name:'Simulación',exact:true}).click();
+  await expect(page.locator('[data-evidence="RESULTADO DEL MODELO"]')).toBeVisible();
+});

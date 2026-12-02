@@ -46,3 +46,21 @@ test('ViewModel de simulación: la sesión guardada se valida antes de restaurar
   assert.throws(() => parseSnapshot(JSON.stringify({left: 'moon', right: 'mars', conditions: {...DEFAULT_CONDITIONS, oxygen: 99}, tick: 1})), /no se pudo leer/);
   assert.throws(() => parseSnapshot(JSON.stringify({left: 'moon', right: 'mars', conditions: DEFAULT_CONDITIONS, tick: -3})), /no se pudo leer/);
 });
+
+import { editScenarioParam, scenarioParamKind } from '../../src/frontend/viewmodels/ranking.logic.ts';
+test('ViewModel de escenarios: editar un valor con fuente lo convierte en SUPUESTO DE ESCENARIO', () => {
+  const base = {id: 'X', name: 'X', version: 1, description: 'd',
+    gravity: {value: 1.6, unit: 'm/s²', sourceId: 'FS', assumption: false},
+    pressure: {value: 101.3, unit: 'kPa', sourceId: null, assumption: true},
+    oxygen: {value: 21, unit: '%', sourceId: null, assumption: true},
+    flow: {value: 0.1, unit: 'm/s', sourceId: null, assumption: true}};
+  const same = editScenarioParam(base, 'gravity', 1.6);
+  assert.equal(same, base, 'sin cambio real no se pierde la fuente');
+  const edited = editScenarioParam(base, 'gravity', 2);
+  assert.deepEqual(edited.gravity, {value: 2, unit: 'm/s²', sourceId: null, assumption: true});
+  assert.equal(base.gravity.sourceId, 'FS', 'no muta el original');
+  assert.equal(scenarioParamKind(base.gravity), 'DATO PUBLICADO');
+  assert.equal(scenarioParamKind(edited.gravity), 'SUPUESTO');
+  assert.throws(() => editScenarioParam(base, 'oxygen', Number.NaN), RangeError);
+  assert.throws(() => editScenarioParam(base, 'oxygen', -1), RangeError);
+});
