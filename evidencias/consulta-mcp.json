@@ -14,72 +14,130 @@
   ],
   "record": {
     "id": "FLEX-005",
+    "investigationId": "FLEX",
+    "campaign": "FLEX",
     "title": "Gota de metanol · FLEX-005",
-    "program": "FLEX",
     "fuel": "Metanol",
-    "platform": "ISS · laboratorio Destiny",
+    "geometry": null,
     "type": "Gota",
     "summary": "La llama visible se extinguió tras 6.34 s. El diámetro de la gota al extinguirse fue 0.81 mm.",
     "limitation": "El diámetro de extinción corresponde al líquido. La tabla resume cada corrida y no proporciona altura ni anchura de llama, temperatura máxima o velocidad de aire para esta fila. Dos ensayos no permiten inferir causalidad ni riesgos de incendio.",
-    "conditions": [
+    "sensors": null,
+    "method": null,
+    "measurements": [
       {
         "key": "oxygen",
         "label": "Oxígeno",
+        "role": "condition",
+        "design": null,
         "value": "21",
         "unit": "% mol",
-        "sourceId": "FLEX-005-IX"
+        "uncertainty": null,
+        "sourceId": "FLEX-005-IX",
+        "kind": "DATO PUBLICADO",
+        "normalized": {
+          "value": 21,
+          "unit": "%",
+          "conversion": "%mol->%"
+        }
       },
       {
         "key": "pressure",
         "label": "Presión",
+        "role": "condition",
+        "design": null,
         "value": "760",
         "unit": "mmHg",
-        "sourceId": "FLEX-005-IX"
+        "uncertainty": null,
+        "sourceId": "FLEX-005-IX",
+        "kind": "DATO PUBLICADO",
+        "normalized": {
+          "value": 101.325,
+          "unit": "kPa",
+          "conversion": "mmHg->kPa"
+        }
       },
       {
         "key": "initialDiameter",
         "label": "Diámetro inicial de gota",
+        "role": "condition",
+        "design": null,
         "value": "1.92",
         "unit": "mm",
-        "sourceId": "FLEX-005-IX"
+        "uncertainty": null,
+        "sourceId": "FLEX-005-IX",
+        "kind": "DATO PUBLICADO",
+        "normalized": null
       },
       {
         "key": "flow",
         "label": "Velocidad de aire",
+        "role": "condition",
+        "design": null,
         "value": null,
         "unit": "cm/s",
-        "sourceId": "FLEX-005-IX"
-      }
-    ],
-    "observations": [
+        "uncertainty": null,
+        "sourceId": "FLEX-005-IX",
+        "kind": "DATO PUBLICADO",
+        "normalized": null
+      },
       {
         "key": "burnTime",
         "label": "Tiempo de combustión",
+        "role": "observation",
+        "design": null,
         "value": "6.34",
         "unit": "s",
-        "sourceId": "FLEX-005-IX"
+        "uncertainty": null,
+        "sourceId": "FLEX-005-IX",
+        "kind": "DATO PUBLICADO",
+        "normalized": null
       },
       {
         "key": "extinctionDiameter",
         "label": "Diámetro de gota al extinguirse",
+        "role": "observation",
+        "design": null,
         "value": "0.81",
         "unit": "mm",
-        "sourceId": "FLEX-005-IX"
+        "uncertainty": null,
+        "sourceId": "FLEX-005-IX",
+        "kind": "DATO PUBLICADO",
+        "normalized": null
       },
       {
         "key": "burnRate",
         "label": "Constante de combustión (D²)",
+        "role": "observation",
+        "design": null,
         "value": "0.48",
         "unit": "mm²/s",
-        "sourceId": "FLEX-005-IX"
+        "uncertainty": null,
+        "sourceId": "FLEX-005-IX",
+        "kind": "DATO PUBLICADO",
+        "normalized": null
       }
     ],
+    "investigation": {
+      "id": "FLEX",
+      "name": "Flame Extinguishment Experiment (FLEX)",
+      "program": "FLEX",
+      "objective": "Estudiar la extinción de llamas en microgravedad; el reto oficial lo cita como estudio de supresión por dilución con CO₂ y helio.",
+      "platform": "ISS · laboratorio Destiny",
+      "fireSafetyAxes": [
+        "supresion"
+      ]
+    },
     "sources": [
       {
         "id": "FLEX-005-IX",
         "title": "Resultados de FLEX · NASA/TP-2015-216046",
+        "organization": "NASA",
+        "year": 2015,
+        "documentId": "NASA/TP-2015-216046",
         "locator": "Apéndice A, tabla IX · fila FLEX-005 (30CAL03) · p. 20 impresa, p. 26 del PDF",
         "url": "https://ntrs.nasa.gov/api/citations/20150023456/downloads/20150023456.pdf#page=26",
+        "accessed": null,
         "localUrl": "/evidence/flex.html",
         "excerpt": "El 31 de marzo de 2009, la gota de metanol inició con 1.92 mm de diámetro. A 760 mmHg y 0.21 de fracción molar de O₂, la tabla registra 6.34 s de combustión y 0.81 mm de diámetro de gota al extinguirse la llama visible."
       }

@@ -1,10 +1,10 @@
-// Migración única del catálogo v1 (src/data/catalog.json) al esquema v2 (src/data/catalog.v2.json).
+// Migración única del catálogo v1 (test/fixtures/catalog-v1.json, copia histórica) al esquema v2 (src/data/catalog.v2.json).
 // No inventa datos: copia valores, unidades y fuentes; añade solo metadatos verificados (organización, año,
 // documento, eje de seguridad citado en la página oficial del reto) y deja null lo que la fuente no reporta.
 // Uso: node scripts/migrar-catalogo-v2.mjs  (reescribe catalog.v2.json; revisar el diff antes de hacer commit)
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const v1 = JSON.parse(readFileSync(new URL('../src/data/catalog.json', import.meta.url), 'utf8')).records;
+const v1 = JSON.parse(readFileSync(new URL('../test/fixtures/catalog-v1.json', import.meta.url), 'utf8')).records;
 const CHALLENGE = {
   id: 'SPACEAPPS-2026-FLAME',
   title: 'Flame in Freefall: SI-Powered Fire Safety Insights from Microgravity Combustion Data',
@@ -41,7 +41,7 @@ const runs = v1.map(record => {
     };
   };
   return {
-    id: record.id, investigationId: inv, title: record.title, fuel: record.fuel, geometry: null, type: record.type,
+    id: record.id, investigationId: inv, campaign: record.program, title: record.title, fuel: record.fuel, geometry: null, type: record.type,
     summary: record.summary, limitation: record.limitation, sensors: null, method: null,
     measurements: [...record.conditions.map(measurement('condition')), ...record.observations.map(measurement('observation'))],
   };

@@ -24,7 +24,7 @@ La propuesta y el análisis preservan el diseño inicial. Para cambios en la ver
 
 | Área | Contrato |
 | --- | --- |
-| Catálogo y fuentes | `src/data/catalog.json` es la entrada común del navegador y de MCP. Cada medición lleva valor, unidad y `sourceId` del registro. `public/evidence/` conserva las fichas locales y el extracto original de FLEX. |
+| Catálogo y fuentes | `src/data/catalog.v2.json` (esquema `src/data/schema.ts`, ver `docs/modelo-datos.md`) es la entrada común del navegador y de MCP; el comparador lo lee mediante `src/data/adapter.ts`. Cada medición lleva valor, unidad y `sourceId` del registro. `public/evidence/` conserva las fichas locales y el extracto original de FLEX. |
 | Interfaz y persistencia | React, TypeScript estricto y Vite. `src/frontend/research.ts` compara registros y recupera citas. `notebook.ts` guarda pares ordenados en transacciones de IndexedDB y valida la lectura. |
 | Motor | `src/sim-engine/model.ts` calcula una sección de advección y difusión con flotación prescrita y pérdidas. Es determinista y usa pasos de 1/12 s. `engine.worker.ts` calcula los dos campos. `FlameViewport.tsx` representa los campos mediante WebGL o Canvas 2D. |
 | Asistente | La recuperación descriptiva opera en el cliente. `src/data/ollama.ts` llama por acción del usuario al modelo opcional en loopback, limita los candidatos y valida los ID recibidos. |

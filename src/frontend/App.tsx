@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import catalogue from '../data/catalog.json';
 import { SimulationLab } from '../sim-engine/SimulationLab';
 import { buildRows, comparisonScope, formatReading } from './research';
 import type { Citation, Experiment, Reading, Reference, Section } from './research';
@@ -12,13 +11,14 @@ import scenarioData from '../data/scenarios.json';
 import type { Catalog, ScenarioSet } from '../data/schema';
 import { EvidenceTag } from './EvidenceTag';
 import { RankingView } from './RankingView';
+import { runsAsExperiments } from '../data/adapter';
 import './console.css';
 
-const records: Experiment[] = catalogue.records;
 type Page = 'research' | 'ranking' | 'scientist' | 'simulation';
 // Validados por test/frontend/schema.test.ts y ranking.test.ts; en el navegador se tipan sin volver a cargar Zod.
 const catalog = catalogV2 as Catalog;
 const scenarios = scenarioData as ScenarioSet;
+const records: Experiment[] = runsAsExperiments(catalog);
 type Overlay = 'catalog' | 'notebook' | Reference | null;
 const heroSource = 'https://www.nasa.gov/image-article/studying-flames-microgravity/';
 const names = {research:'Comparador', ranking:'Escenarios', simulation:'Simulación', scientist:'AI Scientist'};

@@ -9,7 +9,7 @@ npm run mcp:demo
 | Operación | Entrada | Resultado |
 |---|---|---|
 | `listar_experimentos` | Objeto vacío | Identificadores, títulos y programas del catálogo |
-| `consultar_experimento` | Por ejemplo `{"id":"FLEX-005"}` | Condiciones, observaciones, unidades, procedencia y límites |
+| `consultar_experimento` | Por ejemplo `{"id":"FLEX-005"}` | Corrida del catálogo v2: mediciones con unidad original y normalizada, investigación, fuentes con localizador y límites |
 
 El experimento FLEX-005 registra metanol, 760 mmHg, 21 % molar de oxígeno y 6,34 s de combustión en la tabla IX del apéndice A. La traza local completa está en [consulta-mcp.json](../evidencias/consulta-mcp.json). Las pruebas abren una sesión nueva por el protocolo.
 

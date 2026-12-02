@@ -7,7 +7,10 @@ test('MCP por stdio descubre herramientas, devuelve evidencia de FLEX y rechaza 
   assert.deepEqual(trace.tools.sort(), ['consultar_experimento','listar_experimentos']);
   assert.ok(trace.records.includes('FLEX-006'));
   assert.equal(trace.record.id, 'FLEX-005');
-  assert.equal(trace.record.observations.find(field => field.key === 'burnTime').value, '6.34');
-  assert.ok(trace.record.sources[0].url.startsWith('https://ntrs.nasa.gov/'));
+  const burn = trace.record.measurements.find(m => m.key === 'burnTime');
+  assert.deepEqual([burn.value, burn.unit, burn.kind], ['6.34', 's', 'DATO PUBLICADO']);
+  assert.equal(trace.record.investigation.id, 'FLEX');
+  assert.ok(trace.record.sources.every(s => s.url.startsWith('https://')));
+  assert.ok(trace.record.sources.some(s => s.id === burn.sourceId && s.locator.includes('tabla IX')));
   assert.equal(trace.unknownRejected, true);
 });

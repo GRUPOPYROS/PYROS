@@ -13,7 +13,7 @@ test('RF-08 · el catálogo v2 cumple el esquema versionado', async () => {
 });
 
 test('RF-08 · la migración no pierde ni altera ninguna medición del catálogo v1', async () => {
-  const v1 = (await read('catalog.json')).records as {id: string; conditions: {key: string; value: string | null; unit: string; sourceId: string}[]; observations: typeof v1[number]['conditions']}[];
+  const v1 = (JSON.parse(await readFile(new URL('../fixtures/catalog-v1.json', import.meta.url), 'utf8'))).records as {id: string; conditions: {key: string; value: string | null; unit: string; sourceId: string}[]; observations: typeof v1[number]['conditions']}[];
   const v2 = parseCatalog(await read('catalog.v2.json'));
   for (const record of v1) {
     const run = v2.runs.find(r => r.id === record.id);
@@ -59,7 +59,7 @@ const minimal = () => ({
   schemaVersion: SCHEMA_VERSION,
   investigations: [{id: 'X', name: 'X', program: 'X', objective: null, platform: 'ISS', hardware: null, fireSafetyAxes: ['supresion'], sourceIds: ['S1']}],
   sources: [{id: 'S1', title: 't', organization: 'NASA', year: 2015, documentId: 'D', locator: 'p. 1', url: 'https://ntrs.nasa.gov/x.pdf#page=1', accessed: null, localUrl: null, excerpt: 'e'}],
-  runs: [{id: 'X-1', investigationId: 'X', title: 't', fuel: 'f', geometry: null, type: 'Gota', summary: 's', limitation: 'l', sensors: null, method: null,
+  runs: [{id: 'X-1', investigationId: 'X', campaign: 'X', title: 't', fuel: 'f', geometry: null, type: 'Gota', summary: 's', limitation: 'l', sensors: null, method: null,
     measurements: [{key: 'pressure', label: 'Presión', role: 'condition', design: null, value: '760', unit: 'mmHg', uncertainty: null, sourceId: 'S1', kind: 'DATO PUBLICADO', normalized: null}]}],
 });
 
