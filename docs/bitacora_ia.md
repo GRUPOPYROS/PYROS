@@ -257,6 +257,23 @@ El agente siguió sobre la cadena de ramas existente.
 - Probar con un lector de pantalla, un iPad, una GPU física y Ollama real.
 - Decidir si `LICENSE` debe nombrar a ambos integrantes (hoy solo dice «Sebastian Rosero»).
 
+### v2 · pendiente 1: pruebas de la API, contrato del almacén y recuperación de FLEX-005 (2026-12-02, rama `feat/producto-v2`)
+
+**Instrucción recibida.** Continuar PYROS v2 desde `docs/continuidad-v2.html` (sesión lanzada por otra sesión de Claude Code): pruebas HTTP de `createApp` con `MemoryStore`, contrato de `Store` sobre memoria y PGlite y corrección de «¿Cuánto duró FLEX-005?», con TDD y evidencias.
+
+**Herramientas.** Claude Code (Opus 5.5), `node --test`, jose (`generateKeyPair`, `createLocalJWKSet`, `SignJWT`) para un «Google» local sin red, PGlite 0.6.1 (ya en devDependencies; no se añadieron dependencias).
+
+**Qué hizo el agente.**
+- `test/backend/servidor-api.test.ts` (16 pruebas): salud y configuración, CSRF, 415/400/413, límite de tasa, sesión con JWKS local y su cierre, tokens rechazados, consentimiento, CRUD y límite de 500, exportar y borrar, admin frente a usuario, cuota 429 con `resetAt`, recomendación y la pregunta de FLEX-005 en UTF-8 y Latin-1.
+- `test/backend/almacen-contrato.test.ts` (10 pruebas): la misma batería sobre `MemoryStore` y `PostgresStore` con PGlite.
+- Tres defectos reales encontrados por las pruebas (casos 24–26) y corregidos.
+
+**Comprobaciones (ejecución automatizada).** `npm test` 133/133; `npm run lint` y `tsc --noEmit` limpios. Rojo y verde en `evidencias/tdd-api-rojo.txt`, `tdd-almacen-rojo.txt`, `tdd-api-almacen-verde.txt`, `tdd-recuperacion-flex005-rojo.txt` y `-verde.txt`; suite completa en `evidencias/pruebas-v2-pendiente1.txt`.
+
+**Caracterización, no TDD.** De las 16 pruebas de API, 13 pasaron en cuanto el reloj se inyectó: describen comportamiento ya escrito en la sesión anterior. Solo cuentan como rojo→verde las de sesión (reloj), id inexistente/`data` ausente y FLEX-005.
+
+**Límite.** No se probó contra un PostgreSQL real ni con el cliente OAuth real de Google. La causa exacta del fallo de FLEX-005 en la prueba de humo anterior no se pudo reproducir con la pregunta literal (ver caso 23).
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso
@@ -279,3 +296,13 @@ El agente siguió sobre la cadena de ramas existente.
 | 14 | Fase 5 · MCP | Al escribir la prueba del ranking por MCP, el agente dejó una aserción terminada en `|| true` que siempre pasaba. Era una prueba tautológica, justo lo que AGENTS.md prohíbe. | Revisión de la prueba antes de implementar. | Se eliminó la línea antes de escribir el código. Las demás aserciones comprueban valores concretos. |
 | 15 | Fase 6 · seguridad | La primera prueba de *path traversal* usaba `fetch` con `%2e%2e`. `fetch` normaliza la ruta antes de enviarla, así que la prueba no atacaba nada. Después el agente esperaba un 403 donde el servidor responde un 404 seguro, porque `new URL()` normaliza `/../` dentro de la raíz. | Por el resultado real de la prueba (`actual: 404`). | Rutas enviadas sin normalizar con `http.request`. Se comprueba la propiedad que importa: nunca un 200 fuera de `dist/`. Una barra codificada sí da 403. |
 | 16 | Fase 6 · README y umbral | El agente escribió en el README «el equipo no participó en el certamen», una afirmación sin verificar. Además, intentó demostrar el umbral de cobertura con un caso que no podía fallar (líneas al 100 % en `ollama.ts`). | Relectura del texto frente a la regla del prompt; el código de salida 0 en una prueba que debía fallar. | Se eliminó la frase. El umbral se comprobó con ramas (94,44 % < 100 % → código 1). |
+| 17 | v2 · datos PSI | Supuso que PSI exigía registro y lo planteó como hecho en una pregunta al usuario. | Al navegar PSI se vio que es acceso abierto (CC0). | Se corrigió en el chat y en `docs/continuidad-v2.html`. |
+| 18 | v2 · datos PSI | Dijo «20 investigaciones»; son 19. | El conteo del script. | Corregido. |
+| 19 | v2 · ingesta | La herramienta de edición convirtió el escape `﻿` en un BOM literal dentro de `ingest.ts`. | El hook pre-commit (ESLint `no-irregular-whitespace`) bloqueó el commit. | Se usó `charCodeAt(0) === 0xfeff`. |
+| 20 | v2 · IA | La recuperación tomaba «FLEX-006» también como el programa FLEX (PSI-69), porque el guion contaba como separador. | 2 pruebas en rojo (actual: `['FLEX-006','PSI-69']`). | Se ajustó el límite de palabra. |
+| 21 | v2 · servidor | Usó *parameter properties* de TypeScript, que `--experimental-strip-types` no admite. Las pruebas pasaban porque ninguna importaba `app.ts`. | El servidor falló al arrancar en la prueba de humo. | Campos explícitos en `app.ts`, `provider.ts` y `postgres.ts`. Lección: faltaban pruebas de la API (ya existen). |
+| 22 | v2 · datos PSI | Intentó descargar con `curl` desde la API interna de PSI (`/geode-py/ws/`). | Bloqueado por el clasificador de permisos de Claude Code. | No se eludió; el equipo descarga los CSV a mano. |
+| 23 | v2 · pendiente 1 | El documento de continuidad atribuía el fallo de «¿Cuánto duró FLEX-005?» al alias y al orden de evidencias. Con la pregunta literal, `retrieve` ya devolvía `burnTime`. Además, el agente lanzó un `cat > archivo` sin heredoc que se quedó esperando la entrada estándar hasta el tiempo límite. | Reproducción directa de `retrieve` y el tiempo límite del comando. | Se probaron paráfrasis («¿Cuánto tiempo duró la combustión…?» → `RES:`) y el envío en Latin-1, como hace `Invoke-RestMethod` de PowerShell 5.1 sin charset. Ambas fallaban; se corrigieron con sinónimos y `decodeBody`. Que la prueba de humo usara Latin-1 es una **hipótesis**: no queda registro de la herramienta usada. |
+| 24 | v2 · servidor | `verifyGoogleIdToken` comprobaba la caducidad con el reloj real e ignoraba el reloj `now` inyectado en `createApp`, con el que se fija la caducidad de la sesión. | 7 pruebas de API en rojo (401 en lugar de 200) con un token válido para el reloj del servicio. | Se pasa `now()` como `currentDate` a `jwtVerify`. |
+| 25 | v2 · almacén | `MemoryStore.saveItem` creaba un elemento nuevo si recibía un `id` inexistente; `PostgresStore` lanzaba «No encontrado». Como el tope de 500 solo se comprobaba sin `id`, en memoria se podía superar. | Prueba de API (201 en lugar de 404) y prueba de contrato (falla solo `MemoryStore`). | `MemoryStore` rechaza un `id` ajeno o inexistente, igual que PostgreSQL. |
+| 26 | v2 · servidor | `itemSchema` aceptaba elementos sin `data` (`z.unknown()`); en PostgreSQL eso enviaba `NULL` a una columna `NOT NULL` y daba 500. | Revisión de `postgres.ts` al diseñar el contrato. Se comprobó con PGlite: `null value in column "data" … violates not-null constraint`. En la salida en rojo de la API falló antes la aserción del id inexistente, en la misma prueba. | `data: z.json()`; un elemento sin `data` recibe 400. |
