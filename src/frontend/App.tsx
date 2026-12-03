@@ -17,6 +17,8 @@ import { useServer } from './viewmodels/useServer';
 import { ScientistChat } from './ScientistChat';
 import { AccountView } from './AccountView';
 const PsiDataView = lazy(() => import('./PsiDataView'));
+// Three.js solo se descarga al abrir el laboratorio 3D (ADR 0008).
+const Lab3D = lazy(() => import('../sim-engine/Scene3D'));
 import './console.css';
 
 type Page = 'research' | 'explorer' | 'ranking' | 'scientist' | 'simulation' | 'datos' | 'cuenta';
@@ -110,6 +112,7 @@ export default function App() {
   const initialJury=location.hash==='#jurado'||new URLSearchParams(location.search).has('jurado');
   const [page,setPage]=useState<Page>(initialJury?'simulation':'research'),[jury,setJury]=useState(initialJury);
   const [overlay,setOverlay]=useState<Overlay>(null);
+  const [simView,setSimView]=useState<'2d'|'3d'>('2d');
   const {pair,a,b,history,loading,saving,notice,choose,restore,save}=useComparison(records);
   const server=useServer();
   function navigate(dest:Page,isJury=false){setJury(isJury);setPage(dest);setOverlay(null);window.scrollTo({top:0});}
@@ -129,7 +132,11 @@ export default function App() {
     {page==='scientist'&&(server.online?<ScientistChat server={server}/>:<Scientist a={a} b={b} openRef={setOverlay} checking={server.checking}/>)}
     {page==='datos'&&<Suspense fallback={<main id="main" className="wrap"><p role="status">Cargando el inventario PSI…</p></main>}><PsiDataView/></Suspense>}
     {page==='cuenta'&&<AccountView server={server}/>}
-    {page==='simulation'&&<main id="main" className="sim-host wrap"><SimulationLab key={jury?'jury':'lab'} jury={jury} onExit={()=>navigate('research')}/></main>}
+    {page==='simulation'&&<main id="main" className="sim-host wrap">
+      {!jury&&<div className="segment sim-switch" role="group" aria-label="Vista de simulación"><button aria-pressed={simView==='2d'} onClick={()=>setSimView('2d')}>Cámaras 2D</button><button aria-pressed={simView==='3d'} onClick={()=>setSimView('3d')}>Laboratorio 3D</button></div>}
+      {jury||simView==='2d'?<SimulationLab key={jury?'jury':'lab'} jury={jury} onExit={()=>navigate('research')}/>
+        :<Suspense fallback={<p role="status">Cargando el laboratorio 3D…</p>}><Lab3D catalog={catalog} scenarios={scenarios}/></Suspense>}
+    </main>}
     {overlay==='catalog'&&<Modal title="Catálogo de experimentos" onClose={()=>setOverlay(null)}><Catalog choose={(id,slot)=>{choose(id,slot);setOverlay(null)}}/></Modal>}
     {overlay==='notebook'&&<Modal title="Cuaderno de comparaciones" onClose={()=>setOverlay(null)}><div className="padded"><p className="body-note">Comparaciones guardadas en este navegador.</p>{loading?<p>Abriendo cuaderno…</p>:history.length?history.map(item=><div key={item.key} className="catalog-line"><div><strong>{item.a} / {item.b}</strong><p>{new Date(item.savedAt).toLocaleString('es-EC')}</p></div><button className="btn quiet" onClick={()=>{restore(item);navigate('research')}}>Recuperar</button></div>):<p>Aún no hay comparaciones guardadas. Elige dos registros y pulsa «Guardar comparación».</p>}</div></Modal>}
     {sourceRecord&&citation&&<Modal title="Fuente experimental" onClose={()=>setOverlay(null)}><SourceView record={sourceRecord} source={citation}/></Modal>}
