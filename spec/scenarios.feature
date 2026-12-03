@@ -105,3 +105,93 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Dado el mismo motor y configuración
     Cuando se mide su ejecución directa y en worker
     Entonces ambas mediciones identifican muestras, unidades y límites
+
+  # --- Versión 2 · plataforma científica (RF-17 a RF-29, RNF-08 a RNF-10) ---
+
+  Escenario: Consultar la cobertura de datos
+    Dado el inventario de los 12 programas del reto con sus investigaciones PSI
+    Cuando abro la vista de datos PSI
+    Entonces cada programa muestra sus investigaciones, DOI, licencia, tamaño declarado y estado de cada archivo
+    Y un programa con archivos pendientes no aparece como «integrado» sino con su fracción de cobertura
+
+  Escenario: Ingerir una tabla PSI
+    Dado un archivo CSV de tabla experimental en la carpeta local de datos crudos
+    Cuando ejecuto la ingesta
+    Entonces el manifiesto registra SHA-256, tamaño, formato, licencia y versión del procesador
+    Y cada columna conserva su nombre y su unidad original
+    Y una celda vacía queda como dato ausente, nunca como cero
+
+  Escenario: Calcular una tendencia reproducible
+    Dados los ensayos ingeridos con una variable de entrada y una de salida en la misma unidad
+    Cuando pido la tendencia
+    Entonces obtengo pendiente, intercepto, R² y n con las filas usadas
+    Y con menos de 3 puntos o unidades mezcladas el motor se niega y explica por qué
+
+  Escenario: Conversar con memoria y citas
+    Dada una conversación abierta en AI Scientist
+    Cuando pregunto por un experimento y después pregunto «¿y su presión?»
+    Entonces la segunda respuesta usa el experimento de la pregunta anterior
+    Y cada afirmación muestra sus fuentes y su etiqueta de origen
+
+  Escenario: Verificar una respuesta
+    Dada una respuesta generada que cita un valor que no coincide con la fuente
+    Cuando la verificación automática la revisa
+    Entonces la respuesta se retiene y se muestra «no hay evidencia suficiente», el motivo y el dato que falta
+    Y la opinión del verificador separado aparece solo como señal adicional
+
+  Escenario: Separar similitud y riesgo
+    Dado un escenario de misión y el ranking de ensayos por similitud
+    Cuando consulto el riesgo
+    Entonces veo «Estimación de riesgo no disponible» y la lista de datos que faltan
+    Y la similitud se rotula como similitud de condiciones
+
+  Escenario: Habilitar o retener una recomendación
+    Dados umbrales configurados de cobertura, similitud, verificación y número de ensayos
+    Cuando la evidencia los supera
+    Entonces aparece una RECOMENDACIÓN con fuentes, supuestos, aplicabilidad e incertidumbre
+    Y cuando no los supera PYROS se abstiene y dice qué dato falta
+
+  Escenario: Descargar un informe
+    Dada una conversación con respuestas verificadas
+    Cuando descargo el informe
+    Entonces obtengo un archivo Markdown o HTML con preguntas, respuestas, citas, cálculos, verificación, versiones y límites
+
+  Escenario: Explorar la escena 3D
+    Dado el laboratorio 3D
+    Cuando cambio de Tierra a órbita, Luna y Marte y edito el oxígeno
+    Entonces la escena actualiza el vector de gravedad, los sensores y la escala con unidades
+    Y la vista indica si es visualización de datos, escenario exploratorio o simulación validada no disponible
+
+  Escenario: Guardar entre dispositivos y borrar mis datos
+    Dado que uso PYROS sin cuenta
+    Cuando exploro, comparo y consulto la IA
+    Entonces todo funciona sin iniciar sesión
+    Y cuando inicio sesión con Google y acepto el aviso puedo guardar, exportar en JSON y borrar mi cuenta con todos sus datos
+
+  Escenario: Agotar la cuota de IA
+    Dada una cuota diaria configurada por el administrador
+    Cuando la supero
+    Entonces veo un estado de cuota agotada con la hora de reinicio
+    Y un usuario sin rol de administrador no puede cambiar la cuota
+
+  Escenario: Cambiar el tema
+    Dado un sistema operativo en modo claro
+    Cuando abro PYROS
+    Entonces se muestra el tema claro y puedo cambiar al oscuro con un control accesible
+    Y ambos temas cumplen contraste AA
+
+  Escenario: Recibir ayuda de Pyro
+    Dada la mascota Pyro en la esquina inferior derecha
+    Cuando visito una sección por primera vez
+    Entonces Pyro ofrece un consejo contextual que puedo descartar y que no se repite
+    Y puedo activar la voz, silenciarla, reducir el movimiento u ocultar a Pyro
+
+  Escenario: Rechazar entradas inválidas
+    Dado el servicio de PYROS
+    Cuando envío un cuerpo demasiado grande, JSON inválido o una solicitud sin encabezado CSRF
+    Entonces recibo un error genérico sin trazas y no se guarda nada
+
+  Escenario: Consultar la salud del servicio
+    Dado el servicio en marcha
+    Cuando consulto /api/health
+    Entonces veo el estado de la base de datos y del proveedor de IA sin datos personales
