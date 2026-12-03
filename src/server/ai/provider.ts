@@ -25,7 +25,10 @@ function parseContent(content: unknown): unknown {
 /** Ollama en el servidor de PYROS (`OLLAMA_URL`, por ejemplo http://ollama:11434). */
 export class OllamaProvider implements LLMProvider {
   readonly name = 'ollama';
-  constructor(readonly baseUrl: string, readonly model: string, private readonly http: Fetch = fetch) {}
+  readonly baseUrl: string;
+  readonly model: string;
+  private readonly http: Fetch;
+  constructor(baseUrl: string, model: string, http: Fetch = fetch) { this.baseUrl = baseUrl; this.model = model; this.http = http; }
   async chatJson(messages: ChatMessage[], options: {temperature?: number; maxTokens?: number; signal?: AbortSignal} = {}) {
     const res = await this.http(`${this.baseUrl}/api/chat`, {
       method: 'POST', redirect: 'error', signal: signalWith(options.signal), headers: {'Content-Type': 'application/json'},
@@ -49,7 +52,11 @@ export class OllamaProvider implements LLMProvider {
 /** Servidor propio compatible con `/v1/chat/completions` (llama.cpp `llama-server`, vLLM). */
 export class OpenAICompatibleProvider implements LLMProvider {
   readonly name = 'openai-compatible';
-  constructor(readonly baseUrl: string, readonly model: string, private readonly apiKey: string | null = null, private readonly http: Fetch = fetch) {}
+  readonly baseUrl: string;
+  readonly model: string;
+  private readonly apiKey: string | null;
+  private readonly http: Fetch;
+  constructor(baseUrl: string, model: string, apiKey: string | null = null, http: Fetch = fetch) { this.baseUrl = baseUrl; this.model = model; this.apiKey = apiKey; this.http = http; }
   async chatJson(messages: ChatMessage[], options: {temperature?: number; maxTokens?: number; signal?: AbortSignal} = {}) {
     const res = await this.http(`${this.baseUrl}/v1/chat/completions`, {
       method: 'POST', redirect: 'error', signal: signalWith(options.signal),
