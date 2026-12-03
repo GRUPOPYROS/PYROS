@@ -1,17 +1,30 @@
-# PYROS v1.0 · Notas de la candidata
+# PYROS v1.0 · Notas de la versión
 
-**Candidata para revisión.** La rama de integración es `ci/entrega-hackaton`. La publicación de la versión v1.0 queda a cargo de Paula Gallardo y Sebastián Rosero tras revisar los cambios, el resultado de CI y el artefacto. [Inicio rápido](../README.md) · [Vídeo del recorrido](../evidencias/demo-jurado.webm) · [Defensa en tres minutos](defensa.md)
+**Versión publicada desde `main`** (2026-12-02), tras unir los PR #1–#16 con la CI en verde. [Inicio rápido](../README.md) · [Vídeo del recorrido](../evidencias/demo-jurado.webm) · [Defensa](defensa.md) · [Auditoría Fase 0](auditoria-fase0.md)
 
-## Qué se puede presentar
+PYROS es un laboratorio educativo inspirado en el reto *Flame in Freefall* de NASA Space Apps Challenge 2026. No certifica materiales, no predice incendios reales y el ranking mide similitud de condiciones, no riesgo.
 
-- **Investigar dos corridas.** El comparador abre con FLEX-005 y FLEX-006, dos gotas de metanol estudiadas a bordo de la ISS. Incluye cuatro ensayos Saffire en Cygnus, filtros por condiciones, fichas de evidencia y un cuaderno que recupera pares A/B tras recargar el navegador. Para comparar materiales o métodos distintos, conviene abrir «Límites de esta comparación». [Procedencia y páginas originales](fuentes-nasa.md)
-- **Hacer y comprobar una predicción.** «Modo jurado» pide elegir una forma para la llama en microgravedad. Al revelar se ven dos cámaras con el mismo reloj, escala, fuente y atmósfera. La relación alto/ancho se mide sobre la malla simulada. La fotografía de dos velas de NASA Glenn permite juzgar la tendencia cualitativa. El modo libre añade cuatro gravedades, controles de atmósfera y sesiones recuperables. [Captura del modo jurado en tablet](../evidencias/tablet-jurado.png) · [Método del motor](investigacion.md)
-- **Preguntar por el par activo.** AI Scientist devuelve valores con fragmentos navegables de los estudios o explica qué dato falta. La recuperación funciona en local. Si el usuario activa Ollama con `llama3.2:3b` disponible, el proveedor puede ordenar los identificadores de las citas. La aplicación valida el orden recibido y conserva los hechos de los informes. [Contratos](api.md) · [Controles de seguridad](seguridad.md)
-- **Consultar el mismo catálogo desde otro programa.** El servidor MCP de solo lectura permite descubrir las corridas y consultar condiciones, observaciones y fuentes por identificador. [Ejemplo ejecutado con FLEX-005](../evidencias/consulta-mcp.json) · [Conexión por stdio](mcp.md)
+## Qué incluye
 
-## Artefacto para el aula
+| Módulo | Contenido | Pruebas |
+| --- | --- | --- |
+| Comparador | Dos corridas con condiciones, observaciones, unidades originales, límites y cita por valor. Cuaderno A/B en IndexedDB. | catálogo, adaptador v2, E2E de persistencia |
+| Explorador | Filtros por texto, investigación, combustible, tipo, eje de seguridad y rangos normalizados; comparación de 2 a 6 corridas con avisos de comparabilidad; sesiones con nota y citas, y exportación JSON. | `explore`, `sessions`, E2E |
+| Escenarios | Cinco plantillas (ISS, Luna con aire, Luna de exploración, Marte, Tierra), con gravedad de la NASA Planetary Fact Sheet y el resto como SUPUESTO; ranking determinista con pesos, desglose y cobertura. | `ranking`, E2E |
+| Simulación | Modelo educativo en un Web Worker, contrato `ENGINE_LIMITS`, extinción por O₂ (umbral educativo de 16 %), WebGL 2 con Canvas 2D de respaldo y modo jurado. | `model`, `contract` (768 combinaciones), E2E sin WebGL |
+| AI Scientist | Recuperación local con citas o abstención; Ollama opcional solo reordena citas. | `research`, `evaluation` (18/18), `ollama` |
+| MCP | Cuatro herramientas de solo lectura: listar y consultar corridas, listar escenarios y calcular el ranking. | `catalog-mcp`, `mcp-ranking` |
 
-La compilación se prepara desde un clon de la rama revisada, con Node.js 22.17 o posterior.
+## Verificación en el commit de la versión
+
+- 72 pruebas unitarias y de integración. Cobertura: 99,78 % de líneas, 93,07 % de ramas y 98,89 % de funciones, con umbrales mínimos de 90/80/85 que hacen fallar la CI.
+- 20 E2E de Playwright (escritorio 1440 × 900 y tablet emulada 1180 × 820) con la CSP del servidor activa.
+- `npm audit`: 0 vulnerabilidades. Contraste AA en 17 pares.
+- Evidencias en `evidencias/`; decisiones en `docs/adr/0001`–`0006`.
+
+## Artefacto
+
+`pyros-v1.0.zip`, adjunto al release, contiene `dist/`, el servidor local con cabeceras de seguridad (`scripts/servir.mjs`), `ABRIR-PYROS.cmd`, instrucciones, créditos científicos y la licencia. Requiere Node.js 22.17 o posterior. Para reproducirlo desde un clon:
 
 ```sh
 npm ci
@@ -19,15 +32,15 @@ npm run build
 npm run demo:pack
 ```
 
-La carpeta `build/pyros-v1.0/` contiene `dist/`, el servidor local, el lanzador de Windows, instrucciones, créditos científicos y la licencia. El ZIP que acompaña la entrega se distribuye fuera del repositorio. Para comprobar esa copia, extrae su contenido en otra carpeta y ejecuta `ABRIR-PYROS.cmd` en Windows o `node scripts/servir.mjs` en una terminal abierta en esa carpeta. Conserva la terminal abierta durante la presentación. [Inicio de la aplicación local](http://127.0.0.1:4173/) · [Entrada directa al reto](http://127.0.0.1:4173/#jurado)
+Extrae el ZIP completo y ejecuta `ABRIR-PYROS.cmd` en Windows, o `node scripts/servir.mjs` desde la carpeta extraída. Después abre http://127.0.0.1:4173/ (modo jurado: `/#jurado`).
 
-## Comprobación de la candidata
+## Límites conocidos (no resueltos en v1.0)
 
-| Qué revisar | Resultado observable |
-| --- | --- |
-| **Comparación persistente** | Guarda el par FLEX inicial. Guarda un segundo par con SAFFIRE-V-2, recarga y recupera el primero desde el cuaderno. Abre la cita de FLEX-005 y coteja la fila 30CAL03 de la tabla IX. [Prueba de navegador](../test/e2e/laboratorio.spec.ts) |
-| **Demo sin conexión externa** | Con el servidor local funcionando, bloquea el acceso externo y abre `/#jurado`. Haz una predicción, revela, pausa y reinicia. La fotografía y las páginas locales de evidencia siguen disponibles. Cuando WebGL falla, ambas cámaras admiten la vista de sección 2D. [Grabación](../evidencias/demo-jurado.webm) |
-| **Consulta sin respaldo** | Con el par FLEX, pregunta por la temperatura máxima o por el efecto de subir la presión. El asistente señala la insuficiencia de evidencia. [Pruebas de recuperación y comparación](../test/frontend/research.test.ts) |
-| **Ingeniería reproducible** | Pasaron las 17 pruebas de Node y los seis casos de Playwright en escritorio y tablet horizontal emulada. El informe de Node registró 96,64 % de cobertura de líneas en los cuatro módulos ejercitados. [Lint](../evidencias/lint.txt) · [Pruebas y cobertura](../evidencias/calidad-unidad.txt) · [Navegador](../evidencias/navegador.txt) · [Compilación](../evidencias/compilacion.txt) · [Defecto rechazado por el hook](../evidencias/prueba-hook.txt) |
-
-La carpeta del artefacto está pensada para un equipo con Node ya instalado. El cuaderno se mantiene en el navegador y origen que guardó la comparación. La lectura en otras computadoras requiere trasladar el paquete y empezar un cuaderno local. Las simulaciones describen tendencias educativas bajo una atmósfera de ensayo. Para obtener tiempos de combustión experimentales, se debe consultar la tabla del material y corrida correspondientes. [Arquitectura y persistencia](arquitectura.md) · [FLEX y Saffire](fuentes-nasa.md)
+- **Datos:** ningún integrante ha verificado todavía a mano los 42 valores del catálogo contra los PDF citados. Faltan hardware, sensores, método e incertidumbre (`null`, PENDIENTE). Las cifras de atmósfera lunar de exploración son SUPUESTO hasta poder abrir NTRS.
+- **Modelo:**
+  - la flotación está prescrita en función de g;
+  - el flujo lateral casi no deforma la llama;
+  - la extinción es un corte brusco;
+  - ninguna persona experta lo ha revisado ([auditoría del motor](auditoria-motor.md)).
+- **Plataforma:** no se ha probado con un lector de pantalla real, en un iPad físico, con una GPU física ni con un modelo Ollama real. Una sesión de escenario se guarda y se exporta, pero aún no se restaura en la vista Escenarios.
+- **Proceso:** los PR se unieron sin aprobación registrada y la rama `main` no tiene protección activa. Queda pendiente la revisión cruzada y activar el *ruleset* ([flujo de trabajo](flujo_trabajo.md)).
