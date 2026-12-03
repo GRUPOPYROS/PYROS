@@ -56,6 +56,13 @@ const itemSchema = z.object({id: z.uuid().optional(), kind: z.enum(ITEM_KINDS), 
 const recommendSchema = z.object({scenarioId: z.string().max(40).optional(), scenario: z.unknown().optional(), weights: z.record(z.enum(RANKING_VARIABLES), z.number().min(0).max(10)).optional()});
 const trendSchema = z.object({psiId: z.string().regex(/^PSI-\d+$/), x: z.string().min(1).max(200), y: z.string().min(1).max(200)});
 
+const UTF8 = new TextDecoder('utf-8', {fatal: true});
+/** El cuerpo se lee como UTF-8. Si los bytes no son UTF-8 válido (p. ej., Invoke-RestMethod de PowerShell 5.1 envía
+ * Latin-1 sin declarar charset), se decodifica como Latin-1 para no perder las tildes de la pregunta. */
+export function decodeBody(bytes: Buffer): string {
+  try { return UTF8.decode(bytes); } catch { return bytes.toString('latin1'); }
+}
+
 export function createApp(deps: Deps) {
   const now = deps.now ?? (() => new Date());
   const metrics = {started: now().toISOString(), requests: 0, errors5xx: 0, byRoute: {} as Record<string, number>, ai: {respuesta: 0, abstencion: 0, generativo: 0, evidencia: 0, cuota: 0}, latencyMsTotal: 0};
@@ -82,7 +89,7 @@ export function createApp(deps: Deps) {
       if (size > limit) throw new HttpError(413, 'Cuerpo demasiado grande.');
       chunks.push(chunk as Buffer);
     }
-    try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw new HttpError(400, 'JSON inválido.'); }
+    try { return JSON.parse(decodeBody(Buffer.concat(chunks))); } catch { throw new HttpError(400, 'JSON inválido.'); }
   }
   function parse<T>(schema: z.ZodType<T>, value: unknown): T {
     const r = schema.safeParse(value);

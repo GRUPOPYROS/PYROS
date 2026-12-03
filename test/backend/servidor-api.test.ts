@@ -133,6 +133,19 @@ test('RNF-08 · cuerpo: 415 si no es JSON, 400 si el JSON es inválido o no cump
   assert.equal(big.json.error, 'Cuerpo demasiado grande.');
 });
 
+test('RF-20 · /api/ia/preguntar entiende «¿Cuánto duró FLEX-005?» enviado en UTF-8 o en Latin-1 (PowerShell 5.1)', async t => {
+  const h = await start(); t.after(h.close);
+  const json = JSON.stringify({question: '¿Cuánto duró FLEX-005?'});
+  for (const bytes of [Buffer.from(json, 'utf8'), Buffer.from(json, 'latin1')]) {
+    const res = await fetch(h.base + '/api/ia/preguntar', {method: 'POST', body: bytes,
+      headers: {'content-type': 'application/json', 'x-pyros-csrf': '1', origin: ORIGIN}});
+    const r = await res.json() as {respuesta: {status: string; claims: {evidenceIds: string[]}[]}};
+    assert.equal(res.status, 200);
+    assert.equal(r.respuesta.status, 'respuesta');
+    assert.deepEqual(r.respuesta.claims[0].evidenceIds, ['MED:FLEX-005:burnTime'], `${bytes.length} bytes`);
+  }
+});
+
 test('RNF-08 · límite de tasa: la solicitud 121 en el mismo minuto recibe 429', async t => {
   const h = await start(); t.after(h.close);
   for (let i = 0; i < 120; i++) assert.equal((await call(h, '/api/health')).status, 200, `solicitud ${i + 1}`);

@@ -69,6 +69,21 @@ test('RF-20 · la recuperación encuentra la corrida y la variable y declara lo 
   assert.ok(missing.missing.some(m => /FLEX-006/.test(m)), missing.missing.join('|'));
 });
 
+test('RF-20 · «¿Cuánto duró FLEX-005?» y sus paráfrasis priorizan MED:FLEX-005:burnTime frente al resumen RES:', async () => {
+  const preguntas = ['¿Cuánto duró FLEX-005?', 'cuanto duro flex 005', '¿Cuánto tiempo duró la combustión de FLEX-005?',
+    '¿Cuánto tardó en apagarse la gota de FLEX-005?', '¿Qué duración tuvo FLEX-005?', 'How long did FLEX-005 burn?'];
+  for (const q of preguntas) {
+    const r = retrieve(k, q, []);
+    assert.equal(r.evidence[0]?.id, 'MED:FLEX-005:burnTime', `${q} → ${r.evidence.map(e => e.id).join(', ')}`);
+    assert.ok(!r.evidence.some(e => e.id === 'RES:FLEX-005'), `${q} no debe traer el resumen`);
+  }
+  const a = await answerQuestion({knowledge: k, generator: null, verifier: null}, '¿Cuánto tiempo duró la combustión de FLEX-005?', []);
+  assert.deepEqual(a.claims[0].evidenceIds, ['MED:FLEX-005:burnTime']);
+  assert.match(a.text, /6\.34/);
+  // «duró» no debe activar otras variables ni otras corridas.
+  assert.deepEqual(retrieve(k, '¿Cuánto duró FLEX-005?', []).variables, ['burnTime']);
+});
+
 test('RF-20 · la memoria de la sesión resuelve «¿y su presión?» con la corrida anterior', async () => {
   const first = await answerQuestion({knowledge: k, generator: null, verifier: null}, '¿Cuánto duró FLEX-005?', []);
   assert.equal(first.status, 'respuesta');

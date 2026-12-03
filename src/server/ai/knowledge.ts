@@ -33,7 +33,7 @@ export const VARIABLES: Record<string, string[]> = {
   pressure: ['presion', 'pressure', 'kpa', 'mmhg'],
   initialDiameter: ['diametro inicial', 'tamano de gota', 'initial diameter'],
   flow: ['flujo', 'velocidad de aire', 'flow', 'velocity'],
-  burnTime: ['tiempo de combustion', 'duracion', 'cuanto duro', 'burn time'],
+  burnTime: ['tiempo de combustion', 'duracion', 'cuanto duro', 'duro', 'cuanto tiempo', 'tardo', 'tiempo de quemado', 'burn time', 'how long'],
   extinctionDiameter: ['diametro de extincion', 'al extinguirse', 'extinction diameter'],
   burnRate: ['constante de combustion', 'tasa de combustion', 'burning rate', 'burn rate'],
   sampleWidth: ['ancho de muestra', 'ancho'],
