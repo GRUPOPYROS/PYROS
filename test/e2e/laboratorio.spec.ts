@@ -164,3 +164,36 @@ test('v2 · sin servidor: AI Scientist usa la recuperación local, Datos PSI mue
   await expect(page.getByText(/Estimación de riesgo no disponible/)).toBeVisible();
   expect(errors).toEqual([]);
 });
+test('RF-25 · el laboratorio 3D declara su modo, cambia a la Luna como escenario exploratorio y cita la gravedad',async({page})=>{
+  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('/');await page.getByRole('button',{name:'Simulación',exact:true}).click();
+  await page.getByRole('button',{name:'Laboratorio 3D'}).click();
+  const lab=page.locator('.lab3d');
+  await expect(lab.locator('.modes')).toContainText('Visualización de datos experimentales');
+  await expect(lab.locator('.modes')).toContainText('Simulación física validada: no disponible');
+  await expect(lab.locator('.scene3d-canvas canvas')).toHaveCount(1);
+  await expect(lab.getByRole('img',{name:/Órbita baja \(ISS\).*gota ampliada ×5,21/})).toBeVisible();
+  await lab.getByLabel('Entorno').selectOption('luna');
+  await expect(lab.locator('.modes')).toContainText('Escenario exploratorio');
+  await expect(lab.locator('.legend3d')).toContainText('Gravedad: 1,6 m/s²');
+  await expect(lab.getByRole('row',{name:/Gravedad/})).toContainText('NASA Planetary Fact Sheet - Metric');
+  await expect(lab.getByRole('img',{name:/Luna, hábitat esquemático/})).toBeVisible();
+  await expect(lab.getByRole('row',{name:/Flujo de aire/})).toContainText('no reportado');
+  await lab.getByRole('button',{name:'Restaurar FLEX-005'}).click();
+  await expect(lab.locator('.modes')).toContainText('Visualización de datos experimentales');
+  expect(errors).toEqual([]);
+});
+test('RF-25 · sin WebGL el laboratorio 3D muestra la tabla de parámetros y el aviso de respaldo',async({page})=>{
+  await page.addInitScript(()=>{
+    const original=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(kind:string,...args:unknown[]){
+      if(kind.includes('webgl')) return null;
+      return Reflect.apply(original,this,[kind,...args]);
+    } as typeof original;
+  });
+  await page.goto('/');await page.getByRole('button',{name:'Simulación',exact:true}).click();
+  await page.getByRole('button',{name:'Laboratorio 3D'}).click();
+  await expect(page.getByRole('status').filter({hasText:'no ofrece WebGL'})).toBeVisible();
+  await expect(page.locator('.lab3d canvas')).toHaveCount(0);
+  await expect(page.getByRole('row',{name:/Oxígeno/})).toContainText('DATO PUBLICADO');
+});
