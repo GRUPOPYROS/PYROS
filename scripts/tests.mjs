@@ -14,7 +14,9 @@ if (!files.length) throw new Error('No se encontraron pruebas unitarias ni de in
 const coverage=[];
 if (process.argv.includes('--coverage')) {
   mkdirSync('coverage', {recursive:true});
+  // Umbrales mínimos (RNF-03): la CI falla si la cobertura de líneas, ramas o funciones cae por debajo.
   coverage.push('--experimental-test-coverage','--test-coverage-include=src/**',
+    '--test-coverage-lines=90','--test-coverage-branches=80','--test-coverage-functions=85',
     '--test-reporter=tap','--test-reporter-destination=stdout',
     '--test-reporter=lcov','--test-reporter-destination=coverage/lcov.info');
 }
