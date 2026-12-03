@@ -132,6 +132,7 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Cuando pregunto por un experimento y después pregunto «¿y su presión?»
     Entonces la segunda respuesta usa el experimento de la pregunta anterior
     Y cada afirmación muestra sus fuentes y su etiqueta de origen
+    Y «¿Cuánto duró FLEX-005?» o una paráfrasis cita primero el tiempo de combustión medido, no el resumen, aunque llegue codificada en Latin-1
 
   Escenario: Verificar una respuesta
     Dada una respuesta generada que cita un valor que no coincide con la fuente
