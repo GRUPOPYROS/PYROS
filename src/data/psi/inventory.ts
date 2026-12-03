@@ -24,6 +24,8 @@ export const investigationSchema = z.object({
   tamanoDeclarado: z.string().regex(/^[\d.]+ (B|KB|MB|GB|TB)$/),
   filasTablaExperimental: z.number().int().min(0).nullable(),
   ejesSeguridadPyros: z.array(z.enum(['prevencion', 'deteccion', 'supresion'])),
+  /** Fragmento del apartado Objectives de PSI, en inglés y a veces abreviado (ver consulta.notas). */
+  objetivoExtracto: z.string().min(1).optional(),
   archivoTabla: z.string().min(1).optional(),
   bytesTabla: z.number().int().positive().optional(),
 });
