@@ -196,3 +196,9 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Dado el servicio en marcha
     Cuando consulto /api/health
     Entonces veo el estado de la base de datos y del proveedor de IA sin datos personales
+
+  Escenario: Usar PYROS sin servidor
+    Dado el build estático servido sin la API de PYROS
+    Cuando abro AI Scientist, Datos PSI y Cuenta
+    Entonces el comparador, el laboratorio y la recuperación local de v1 siguen funcionando
+    Y las funciones que requieren el servidor dicen que no están disponibles en lugar de fallar

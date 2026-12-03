@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { SimulationLab } from '../sim-engine/SimulationLab';
 import { buildRows, comparisonScope, formatReading } from './research';
@@ -13,17 +13,21 @@ import { EvidenceTag } from './EvidenceTag';
 import { RankingView } from './RankingView';
 import { ExplorerView } from './ExplorerView';
 import { runsAsExperiments } from '../data/adapter';
+import { useServer } from './viewmodels/useServer';
+import { ScientistChat } from './ScientistChat';
+import { AccountView } from './AccountView';
+const PsiDataView = lazy(() => import('./PsiDataView'));
 import './console.css';
 
-type Page = 'research' | 'explorer' | 'ranking' | 'scientist' | 'simulation';
+type Page = 'research' | 'explorer' | 'ranking' | 'scientist' | 'simulation' | 'datos' | 'cuenta';
 // Validados por test/frontend/schema.test.ts y ranking.test.ts; en el navegador se tipan sin volver a cargar Zod.
 const catalog = catalogV2 as Catalog;
 const scenarios = scenarioData as ScenarioSet;
 const records: Experiment[] = runsAsExperiments(catalog);
 type Overlay = 'catalog' | 'notebook' | Reference | null;
 const heroSource = 'https://www.nasa.gov/image-article/studying-flames-microgravity/';
-const names = {research:'Comparador', explorer:'Explorador', ranking:'Escenarios', simulation:'Simulación', scientist:'AI Scientist'};
-type IconName = 'chart'|'orbit'|'spark'|'book'|'arrow'|'play'|'layers'|'filter'|'save'|'close'|'out'|'chevron'|'check'|'menu'|'source';
+const names = {research:'Comparador', explorer:'Explorador', ranking:'Escenarios', simulation:'Simulación', scientist:'AI Scientist', datos:'Datos PSI', cuenta:'Cuenta'};
+type IconName = 'chart'|'orbit'|'spark'|'book'|'arrow'|'play'|'layers'|'filter'|'save'|'close'|'out'|'chevron'|'check'|'menu'|'source'|'data'|'user';
 const paths:Record<IconName,string> = {
   chart:'M3 4v16h18M7 15l4-5 4 2 5-7', orbit:'M20 12a8 8 0 1 1-8-8M18 3v6m-3-3h6M3 18l17-9',
   spark:'m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z',
@@ -31,7 +35,9 @@ const paths:Record<IconName,string> = {
   arrow:'M4 12h15m-6-6 6 6-6 6', play:'m7 4 13 8-13 8Z', layers:'m12 3 9 5-9 5-9-5Zm-9 9 9 5 9-5m-18 5 9 5 9-5',
   filter:'M4 7h16M7 12h10m-7 5h4',save:'M6 3h12v18l-6-4-6 4Z',close:'m5 5 14 14M19 5 5 19',
   out:'M14 3h7v7m0-7L10 14m-1-9H4v15h15v-5',chevron:'m6 9 6 6 6-6',check:'m3 12 6 6L21 5',menu:'M3 6h18M3 12h18M3 18h18',
-  source:'M6 3h8l4 4v14H6Zm7 0v5h5M9 12h6m-6 4h6'
+  source:'M6 3h8l4 4v14H6Zm7 0v5h5M9 12h6m-6 4h6',
+  data:'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Zm0 0v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+  user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0'
 };
 function Icon({name,size=17}:{name:IconName;size?:number}) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>;
@@ -92,9 +98,9 @@ function Catalog({choose}:{choose:(id:string,slot:'A'|'B')=>void}) {
     <p className="counter" aria-live="polite">{matches.length} de {records.length} registros</p>{matches.map(r=><div key={r.id} className="catalog-line"><div><strong>{r.id}</strong><p>{r.fuel} · {r.platform}</p></div><div className="row-actions">{(['A','B'] as const).map(slot=><button key={slot} className={'chip slot-'+slot.toLowerCase()} onClick={()=>choose(r.id,slot)} aria-label={'Usar '+r.id+' en registro '+slot}>Usar {slot}</button>)}</div></div>)}
     {!matches.length&&<p>Sin registros para estos filtros. <button className="text-link" onClick={clear}>Limpiar filtros</button></p>}</div>
 }
-function Scientist({a,b,openRef}:{a:Experiment;b:Experiment;openRef:(r:Reference)=>void}) {
+function Scientist({a,b,openRef,checking=false}:{a:Experiment;b:Experiment;openRef:(r:Reference)=>void;checking?:boolean}) {
   const {question,setQuestion,answer,asked,rankStatus,ranking,submit,reorder}=useScientist(a,b);
-  return <main id="main" className="scientist wrap"><div className="page-title"><div><span className="eyebrow"><Icon name="spark"/> Interpretación IA · recuperación local</span><h1>AI Scientist</h1><p>Consulta los fragmentos publicados de {a.id} y {b.id}. El motor de búsqueda funciona sin conexión.</p></div></div>
+  return <main id="main" className="scientist wrap"><div className="page-title"><div><span className="eyebrow"><Icon name="spark"/> Interpretación IA · recuperación local</span><h1>AI Scientist</h1><p>Consulta los fragmentos publicados de {a.id} y {b.id}. El motor de búsqueda funciona sin conexión.</p><p className="body-note" role="status">{checking?'Comprobando el servidor de PYROS…':'Modo sin servidor: recuperación local de v1 sobre el par del comparador. La conversación con memoria y verificación requiere el servidor de PYROS.'}</p></div></div>
     <section className="panel scientist-box"><span className="eyebrow">Preguntas sobre esta comparación</span><div className="suggestions">{['¿Qué condiciones cambiaron?','¿Qué observaron?','¿Qué presión se registró?','¿Qué limita la comparación?'].map(q=><button className="btn quiet" key={q} onClick={()=>submit(q)}>{q}</button>)}</div>
     <form onSubmit={e=>{e.preventDefault();submit(question)}}><label className="label">Tu pregunta<input maxLength={500} value={question} placeholder="Pregunta por una variable o un resultado…" onChange={e=>setQuestion(e.target.value)}/></label><button className="btn primary" disabled={!question.trim()}>Consultar <Icon name="arrow"/></button></form>
     {answer&&<article className="response" aria-live="polite"><span className="eyebrow">Respuesta sobre los registros</span><h3>{asked}</h3><p>{answer.text}</p><div className="row-actions">{answer.citations.map(c=><button key={c.recordId+c.sourceId} className="btn quiet" onClick={()=>openRef(c)}><Icon name="source"/> {c.recordId} · Fragmento</button>)}</div>
@@ -105,11 +111,12 @@ export default function App() {
   const [page,setPage]=useState<Page>(initialJury?'simulation':'research'),[jury,setJury]=useState(initialJury);
   const [overlay,setOverlay]=useState<Overlay>(null);
   const {pair,a,b,history,loading,saving,notice,choose,restore,save}=useComparison(records);
+  const server=useServer();
   function navigate(dest:Page,isJury=false){setJury(isJury);setPage(dest);setOverlay(null);window.scrollTo({top:0});}
   function open(rec:Experiment,sourceId=rec.sources[0]?.id){if(sourceId)setOverlay({recordId:rec.id,sourceId})}
   const sourceRecord=typeof overlay==='object' && overlay ? records.find(r=>r.id===overlay.recordId) : undefined;
   const citation=sourceRecord && typeof overlay==='object' && overlay ? sourceRecord.sources.find(s=>s.id===overlay.sourceId) : undefined;
-  return <div className="pyros"><a className="skip" href="#main">Saltar al contenido</a><header className="app-bar"><div className="bar-inner wrap"><button className="logo-btn" aria-label="PYROS, inicio" onClick={()=>navigate('research')}><Logo/></button><nav aria-label="Módulos">{(['research','explorer','ranking','simulation','scientist'] as const).map((dest,i)=><button key={dest} aria-current={page===dest?'page':undefined} onClick={()=>navigate(dest)}><Icon name={(['chart','layers','filter','orbit','spark'] as const)[i]}/>{names[dest]}</button>)}</nav><button className="notebook-btn" onClick={()=>setOverlay('notebook')}><Icon name="book"/><span>Cuaderno</span>{history.length>0&&<small>{history.length}</small>}</button></div></header>
+  return <div className="pyros"><a className="skip" href="#main">Saltar al contenido</a><header className="app-bar"><div className="bar-inner wrap"><button className="logo-btn" aria-label="PYROS, inicio" onClick={()=>navigate('research')}><Logo/></button><nav aria-label="Módulos">{(['research','explorer','ranking','simulation','scientist','datos','cuenta'] as const).map((dest,i)=><button key={dest} aria-current={page===dest?'page':undefined} onClick={()=>navigate(dest)}><Icon name={(['chart','layers','filter','orbit','spark','data','user'] as const)[i]}/>{names[dest]}</button>)}</nav><button className="notebook-btn" onClick={()=>setOverlay('notebook')}><Icon name="book"/><span>Cuaderno</span>{history.length>0&&<small>{history.length}</small>}</button></div></header>
     {page==='research'&&<main id="main" className="wrap research"><section className="research-hero"><div className="hero-copy"><span className="eyebrow"><span className="pulse"/> Laboratorio de combustión</span><h1>Fuego en <em>microgravedad.</em></h1><p>Compara experimentos de la NASA y descubre qué sucede con una llama cuando cambia la gravedad.</p><button className="btn primary jury" onClick={()=>navigate('simulation',true)}><Icon name="play" size={13}/> Modo jurado <span aria-hidden="true">/</span><small>Predice y comprueba</small></button></div><div className="hero-visual"><img src="./media/flame-design.png" alt="Llama esférica con puntos brillantes de hollín en el experimento Flame Design de la ISS."/><i className="reticle r1"/><i className="reticle r2"/><a href={heroSource} target="_blank" rel="noreferrer">Flame Design · ISS, 2020 · NASA <Icon name="out" size={11}/></a></div></section>
       <div className="section-heading"><div><span className="eyebrow"><span className="micro-rule"/> NASA Research Center</span><h2>Comparador de corridas</h2></div><div className="row-actions"><button className="btn quiet" onClick={()=>setOverlay('catalog')}><Icon name="filter"/> Catálogo <span className="n-count">{records.length}</span></button><button className="btn outline" disabled={loading||saving} onClick={save}><Icon name="save"/>{saving?'Guardando…':'Guardar comparación'}</button></div></div>
       {(notice||loading)&&<p className="notice" role="status">{notice||(loading?'Abriendo cuaderno…':'')}</p>}
@@ -118,8 +125,10 @@ export default function App() {
       <details className="limits" key={pair.join('/')}><summary>Límites de esta comparación</summary><p>{comparisonScope(a,b)}</p>{[a,b].map(r=><p key={r.id}><strong>{r.id}.</strong> {r.limitation}</p>)}</details><div className="footer-nav"><span><span className="pulse"/> Catálogo local · {records.length} registros</span><button className="text-link" onClick={()=>navigate('scientist')}>Consultar con AI Scientist <Icon name="arrow" size={14}/></button></div>
     </main>}
     {page==='explorer'&&<ExplorerView catalog={catalog}/>}
-    {page==='ranking'&&<RankingView catalog={catalog} set={scenarios}/>}
-    {page==='scientist'&&<Scientist a={a} b={b} openRef={setOverlay}/>}
+    {page==='ranking'&&<RankingView catalog={catalog} set={scenarios} server={server}/>}
+    {page==='scientist'&&(server.online?<ScientistChat server={server}/>:<Scientist a={a} b={b} openRef={setOverlay} checking={server.checking}/>)}
+    {page==='datos'&&<Suspense fallback={<main id="main" className="wrap"><p role="status">Cargando el inventario PSI…</p></main>}><PsiDataView/></Suspense>}
+    {page==='cuenta'&&<AccountView server={server}/>}
     {page==='simulation'&&<main id="main" className="sim-host wrap"><SimulationLab key={jury?'jury':'lab'} jury={jury} onExit={()=>navigate('research')}/></main>}
     {overlay==='catalog'&&<Modal title="Catálogo de experimentos" onClose={()=>setOverlay(null)}><Catalog choose={(id,slot)=>{choose(id,slot);setOverlay(null)}}/></Modal>}
     {overlay==='notebook'&&<Modal title="Cuaderno de comparaciones" onClose={()=>setOverlay(null)}><div className="padded"><p className="body-note">Comparaciones guardadas en este navegador.</p>{loading?<p>Abriendo cuaderno…</p>:history.length?history.map(item=><div key={item.key} className="catalog-line"><div><strong>{item.a} / {item.b}</strong><p>{new Date(item.savedAt).toLocaleString('es-EC')}</p></div><button className="btn quiet" onClick={()=>{restore(item);navigate('research')}}>Recuperar</button></div>):<p>Aún no hay comparaciones guardadas. Elige dos registros y pulsa «Guardar comparación».</p>}</div></Modal>}

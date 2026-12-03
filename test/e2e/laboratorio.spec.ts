@@ -146,3 +146,21 @@ test('RF-13 · un escenario editado se guarda en el cuaderno y aparece en el exp
   await page.getByRole('button',{name:'Explorador',exact:true}).click();
   await expect(page.locator('.session-list li',{hasText:'Cabina tipo ISS'})).toContainText('escenario');
 });
+test('v2 · sin servidor: AI Scientist usa la recuperación local, Datos PSI muestra la cobertura y Cuenta avisa sin fallar',async({page})=>{
+  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('/');
+  await page.getByRole('navigation',{name:'Módulos'}).getByRole('button',{name:'AI Scientist'}).click();
+  await expect(page.getByText(/Modo sin servidor: recuperación local de v1/)).toBeVisible();
+  await page.getByRole('button',{name:'¿Qué presión se registró?'}).click();
+  await expect(page.locator('.response')).toContainText('760');
+  await page.getByRole('navigation',{name:'Módulos'}).getByRole('button',{name:'Datos PSI'}).click();
+  await expect(page.getByRole('heading',{name:'Datos PSI',level:1})).toBeVisible();
+  await expect(page.getByText(/12 programas y 19 investigaciones/)).toBeVisible();
+  await expect(page.getByRole('heading',{name:/^FLEX /})).toBeVisible();
+  await page.getByRole('navigation',{name:'Módulos'}).getByRole('button',{name:'Cuenta'}).click();
+  await expect(page.getByText(/funciona sin servidor: las cuentas no están disponibles/)).toBeVisible();
+  await page.getByRole('navigation',{name:'Módulos'}).getByRole('button',{name:'Escenarios'}).click();
+  await expect(page.getByText(/Esta copia funciona sin servidor/)).toBeVisible();
+  await expect(page.getByText(/Estimación de riesgo no disponible/)).toBeVisible();
+  expect(errors).toEqual([]);
+});
