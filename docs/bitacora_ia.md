@@ -274,6 +274,54 @@ El agente siguió sobre la cadena de ramas existente.
 
 **Límite.** No se probó contra un PostgreSQL real ni con el cliente OAuth real de Google. La causa exacta del fallo de FLEX-005 en la prueba de humo anterior no se pudo reproducir con la pregunta literal (ver caso 23).
 
+### v2 · pendientes 2 a 4: abstención y evaluación de la IA, interfaz v2 y laboratorio 3D (2026-12-03, rama `feat/producto-v2`)
+
+**Instrucción recibida.** Seguir con los pendientes 2 a 8 de `docs/continuidad-v2.html` §6, en orden, con TDD y evidencias. El usuario añadió en el chat: «continua desde donde te quedaste».
+
+**Herramientas.** Claude Code (Opus 5.5), `node --test`, Playwright (escritorio y tablet), el navegador integrado de la app de escritorio contra el servidor v2 en `127.0.0.1:8787`, y Ollama local con `llama3.2:3b` en un i5-1035G4 con 8 GB. No se añadieron dependencias: `three` 0.187.0 ya estaba verificada en el ADR 0007.
+
+**Qué hizo el agente.**
+- **Pendiente 2 · IA** (c25b33f, b21703f):
+  - Abstención ante preguntas causales («¿por qué…?») y ante magnitudes que ninguna fuente integrada mide (temperatura, hollín, radiación, gases, diámetro de la llama, propagación). La respuesta dice qué dato falta.
+  - `src/server/ai/evaluate.ts` y 20 preguntas etiquetadas **antes** de ejecutar (`test/fixtures/preguntas-evaluacion-v2.json`).
+  - En modo evidencia acierta 20/20.
+- **Medición real con Ollama** (`evidencias/evaluacion-ia-llama3.2-3b.json`):
+
+  | Configuración | Correctas | Latencia p50 | Latencia p95 |
+  | --- | --- | --- | --- |
+  | Evidencia, sin modelo | 20/20 | 2 ms | — |
+  | Generador | 19/20 | 10,0 s | 25,1 s |
+  | Generador y verificador | 20/20 | 15,9 s | 30,8 s |
+
+  El verificador es el mismo modelo, así que **no es independiente** y se declara así. Es una medición en un equipo, no una prueba de aprobado o suspenso.
+- **Pendiente 3 · interfaz** (73ca8ce):
+  - Cliente `src/frontend/api.ts` con CSRF, cookies del mismo origen, cuota 429 y detección sin servidor.
+  - Vistas: AI Scientist conversacional con informe descargable, Datos PSI (diferido), Cuenta con Google Identity Services y consentimiento, administración y panel de recomendación.
+  - Sin servidor, la app vuelve a la recuperación local de v1.
+  - La navegación de 7 módulos se corrigió para que no desborde a 1024 px.
+- **Pendiente 4 · laboratorio 3D** (bf0f89a, 3083e6d):
+  - `scene3d.logic.ts` (7 pruebas, rojo y verde) y `Scene3D.tsx` con Three.js diferido.
+  - Los tres modos se declaran, la gravedad se cita, el flujo sin dato aparece como «no reportado», los sensores se marcan SUPUESTO y la escala se calcula con la medida publicada.
+  - Respaldo en tabla sin WebGL. Dos E2E por proyecto.
+
+**Comprobaciones.**
+- **Ejecución automatizada:**
+  - `npm test` 148/148;
+  - `tsc --noEmit` y `npm run lint` sin errores;
+  - Playwright 26/26.
+  - Build: fragmento principal de 431,71 kB (132,73 kB gzip). El fragmento 3D diferido mide 568,90 kB (142,67 kB gzip). Detalle en `evidencias/laboratorio3d-v2.txt`.
+- **Inspección del agente en el navegador:**
+  - laboratorio 3D en órbita y en la Luna;
+  - AI Scientist con y sin servidor;
+  - medida de la barra de navegación a 1024 px.
+  - Se encontraron dos defectos del 3D (casos 33 y 34).
+- **Revisión humana:** pendiente.
+
+**Límite.**
+- El inicio de sesión real con Google no se probó en el navegador: no hay un `GOOGLE_CLIENT_ID` real. Lo cubren las pruebas de API con un JWKS local.
+- No hay prueba en una tablet física.
+- Quedan PENDIENTES la comparación de dos escenas 3D lado a lado y las gráficas de series PSI, porque aún no hay tablas ingeridas.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso
@@ -306,3 +354,12 @@ El agente siguió sobre la cadena de ramas existente.
 | 24 | v2 · servidor | `verifyGoogleIdToken` comprobaba la caducidad con el reloj real e ignoraba el reloj `now` inyectado en `createApp`, con el que se fija la caducidad de la sesión. | 7 pruebas de API en rojo (401 en lugar de 200) con un token válido para el reloj del servicio. | Se pasa `now()` como `currentDate` a `jwtVerify`. |
 | 25 | v2 · almacén | `MemoryStore.saveItem` creaba un elemento nuevo si recibía un `id` inexistente; `PostgresStore` lanzaba «No encontrado». Como el tope de 500 solo se comprobaba sin `id`, en memoria se podía superar. | Prueba de API (201 en lugar de 404) y prueba de contrato (falla solo `MemoryStore`). | `MemoryStore` rechaza un `id` ajeno o inexistente, igual que PostgreSQL. |
 | 26 | v2 · servidor | `itemSchema` aceptaba elementos sin `data` (`z.unknown()`); en PostgreSQL eso enviaba `NULL` a una columna `NOT NULL` y daba 500. | Revisión de `postgres.ts` al diseñar el contrato. Se comprobó con PGlite: `null value in column "data" … violates not-null constraint`. En la salida en rojo de la API falló antes la aserción del id inexistente, en la misma prueba. | `data: z.json()`; un elemento sin `data` recibe 400. |
+| 27 | v2 · herramientas | El agente escribió archivos con barras invertidas mediante heredocs de Bash y Python: `\b` se convirtió en un carácter de retroceso dentro de `retrieve.ts`, la expresión `[/\\]` de `vite.config.ts` perdió una barra y un `sed` posterior las quitó todas. | Las pruebas de recuperación fallaron, y `git diff` mostró las expresiones regulares alteradas. | Se restauraron con la herramienta de edición. Regla adoptada: los archivos con barras invertidas solo se escriben con Edit o Write. |
+| 28 | v2 · bitácora | El mismo problema metió un BOM literal en la fila 19 de esta bitácora, y llegó a publicarse. | Revisión del diff publicado. | Se corrigió en a6f567c con un script de Node que escribe el texto `﻿`. |
+| 29 | v2 · evaluación IA | La primera ejecución con Ollama se cortó con `timeout 590`. Un `| grep` posterior ocultó el código de salida, así que pareció terminada. | El JSON estaba incompleto: faltaban configuraciones. | El script escribe el JSON después de cada configuración con la marca `completo`, y se volvió a ejecutar mostrando el código de salida. |
+| 30 | v2 · interfaz | Con 7 módulos, la barra de navegación desbordaba a 1024 px: el `scrollWidth` de la página era 1111. | Medición en el navegador integrado. | Se ajustó el CSS con consultas a 1280 y 1100 px. Ahora la página mide 1009 px y la barra 680 = 680. |
+| 31 | v2 · recomendación | El panel de riesgo repetía la frase del motivo dos veces. | Inspección en el navegador. | Se muestra solo `risk.reason`. |
+| 32 | v2 · laboratorio 3D | `BODIES` citaba 1,62, 3,71 y 9,81 m/s² a la NASA Planetary Fact Sheet, que publica un decimal (1,6; 3,7; 9,8). Además, la prueba usaba un flujo de 3 m/s, fuera del rango que ella misma exigía. | Al comparar con `scenarios.json`, que cita la misma fuente, y por la salida en rojo. | Se alinearon los valores con la precisión de la fuente y la prueba pasó a 1,5 m/s. |
+| 33 | v2 · laboratorio 3D | La primera escala decía «×25» y «a escala aproximada» sin calcularlo. Después, la llama no se veía: el vidrio transparente de la cámara escribía profundidad y se dibujaba antes que el plano de la llama. | Revisión del texto frente a las medidas del catálogo, y captura del navegador sin llama aunque la etiqueta accesible indicaba una relación alto/ancho de 1,42. | `sampleNote` calcula el factor con el diámetro o el tamaño publicados (×5,21 para FLEX-005). Se puso `depthWrite:false` en el vidrio y `renderOrder` 1 en la llama. |
+| 34 | v2 · laboratorio 3D | Al pasar FLEX-005 a la Luna, la descripción seguía diciendo «ISS · laboratorio Destiny». | Lectura de la etiqueta accesible en el navegador. | La plataforma publicada solo se muestra en órbita; en otro cuerpo dice «hábitat esquemático». El E2E lo comprueba. |
+| 35 | v2 · hooks | El hook PreToolUse `bloquear-env.mjs` agotó su tiempo y bloqueó un comando que añadía CSS. | Mensaje del hook. | Se comprobó que el CSS no se había añadido antes de repetir el comando, para no duplicarlo. |
