@@ -24,11 +24,24 @@ export function scopeCheck(q: string): Retrieval['outOfScope'] {
   if (/\b(luna|lunar|marte|marciano|gravedad parcial)\b/.test(q))
     return {reason: 'Los ensayos integrados son orbitales (microgravedad) o terrestres; no hay datos de combustión en gravedad parcial y PYROS no extrapola a la Luna ni a Marte.',
       missing: ['ensayos de combustión en gravedad lunar (1,6 m/s²) o marciana (3,7 m/s²) con la misma atmósfera y material']};
+  if (/\bpor que\b|\bcausa(s|ron|do)?\b|provoc|hizo que|debido a/.test(q))
+    return {reason: 'La pregunta pide una causa. Las fuentes integradas describen condiciones y observaciones de los ensayos; no establecen por qué ocurrió un resultado.',
+      missing: ['un análisis publicado que atribuya la causa con ese ensayo', 'mediciones del mecanismo (por ejemplo, temperatura o composición de la llama)']};
   if (/que pasaria|si (subo|bajo|aumento|reduzco|cambio)|hubiera|habria|predic/.test(q))
     return {reason: 'La pregunta pide un resultado hipotético. Los datos solo describen ensayos realizados; para predecir haría falta un modelo validado que PYROS no tiene.',
       missing: ['un ensayo realizado con la condición planteada', 'un modelo físico validado para ese rango']};
   return null;
 }
+
+/** Magnitudes que preguntan los usuarios y que ninguna fuente integrada registra. */
+const UNAVAILABLE: [RegExp, string][] = [
+  [/temperatura|grados|temperature/, 'temperatura'],
+  [/hollin|soot/, 'hollín'],
+  [/radiacion|radiativ|radiation/, 'radiación'],
+  [/monoxido|\bco2\b|toxic|humo/, 'composición de gases o toxicidad'],
+  [/diametro de (la )?llama|flame diameter|standoff/, 'diámetro de la llama'],
+  [/propagacion|spread rate/, 'velocidad de propagación'],
+];
 
 export function retrieve(k: Knowledge, question: string, memory: string[]): Retrieval {
   const q = normalize(question.trim()).replace(/[¿?¡!.,;:]/g, ' ');
@@ -36,6 +49,10 @@ export function retrieve(k: Knowledge, question: string, memory: string[]): Retr
   const variables = Object.entries(VARIABLES).filter(([, terms]) => terms.some(t => hasTerm(q, t))).map(([v]) => v);
   // Las columnas de tablas PSI ingeridas también son variables (por su nombre normalizado).
   const columnVars = [...new Set([...k.evidence.values()].filter(e => e.id.startsWith('CALC:') && hasTerm(q, e.variable)).map(e => e.variable))];
+  // Una magnitud sin fuente integrada no se responde con el resumen: se declara que falta (salvo columna PSI ingerida).
+  const unavailable = UNAVAILABLE.filter(([re]) => re.test(q)).map(([, label]) => label).filter(l => !columnVars.includes(normalize(l)));
+  const unavailableScope = !outOfScope && unavailable.length && !variables.length && !columnVars.length
+    ? {reason: `Las fuentes integradas no registran ${unavailable.join(' ni ')} para estos ensayos.`, missing: unavailable.map(l => `una medición publicada de ${l} en el ensayo consultado`)} : null;
   let entities = k.entities.filter(e => e.terms.some(t => hasTerm(q, t)));
   // Una corrida mencionada es más específica que su programa: se descarta el programa si ya hay corridas suyas.
   if (entities.some(e => e.type === 'corrida')) entities = entities.filter(e => e.type !== 'programa' || !entities.some(r => r.type === 'corrida' && r.related.includes(e.id)));
@@ -67,6 +84,7 @@ export function retrieve(k: Knowledge, question: string, memory: string[]): Retr
     }
   }
   const unique = [...new Map(evidence.map(e => [e.id, e])).values()];
+  for (const l of unavailable) missing.push(`Las fuentes integradas no registran ${l}.`);
   if (!entities.length) missing.push('La pregunta no menciona una corrida, investigación PSI o programa reconocible (por ejemplo FLEX-005, PSI-69 o BASS).');
-  return {entities: [...scope.values()].filter(e => entities.includes(e) || e.type !== 'programa'), variables: vars, evidence: unique.slice(0, MAX_EVIDENCE), missing, usedMemory, outOfScope};
+  return {entities: [...scope.values()].filter(e => entities.includes(e) || e.type !== 'programa'), variables: vars, evidence: unique.slice(0, MAX_EVIDENCE), missing, usedMemory, outOfScope: outOfScope ?? unavailableScope};
 }
