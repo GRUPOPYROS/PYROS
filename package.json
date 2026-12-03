@@ -18,7 +18,8 @@
     "quality": "node scripts/quality.mjs",
     "hook:install": "git config --local core.hooksPath .githooks",
     "mcp": "node --experimental-strip-types src/mcp-server/server.mjs",
-    "mcp:demo": "node scripts/consultar-mcp.mjs"
+    "mcp:demo": "node scripts/consultar-mcp.mjs",
+    "psi:ingest": "node --experimental-strip-types scripts/psi/ingestar.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.26.0",
