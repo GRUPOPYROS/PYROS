@@ -39,7 +39,8 @@ export class MemoryStore implements Store {
   }
   async saveItem(userId: string, input: {id?: string; kind: ItemKind; title: string; data: unknown}, now: string) {
     const prev = input.id ? this.items.get(input.id) : undefined;
-    if (prev && prev.userId !== userId) throw new Error('No encontrado');
+    // Mismo contrato que PostgreSQL: un id ajeno o inexistente no crea un elemento nuevo.
+    if (input.id && (!prev || prev.userId !== userId)) throw new Error('No encontrado');
     const item = {id: prev?.id ?? randomUUID(), userId, kind: input.kind, title: input.title, data: structuredClone(input.data), createdAt: prev?.createdAt ?? now, updatedAt: now};
     this.items.set(item.id, item);
     const {userId: _, ...out} = item;

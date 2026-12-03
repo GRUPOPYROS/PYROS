@@ -7,9 +7,10 @@ export const googleJwks = (): JWTVerifyGetKey => createRemoteJWKSet(new URL('htt
 
 export interface GoogleIdentity { sub: string; email: string; name: string }
 
-/** Verifica firma, emisor, audiencia, caducidad y correo verificado del ID token de Google. */
-export async function verifyGoogleIdToken(token: string, clientId: string, jwks: JWTVerifyGetKey): Promise<GoogleIdentity> {
-  const {payload} = await jwtVerify(token, jwks, {issuer: GOOGLE_ISSUERS, audience: clientId, clockTolerance: 30});
+/** Verifica firma, emisor, audiencia, caducidad y correo verificado del ID token de Google.
+ * `now` es el reloj del servicio: la caducidad se comprueba con el mismo reloj que fija la de la sesión. */
+export async function verifyGoogleIdToken(token: string, clientId: string, jwks: JWTVerifyGetKey, now: Date = new Date()): Promise<GoogleIdentity> {
+  const {payload} = await jwtVerify(token, jwks, {issuer: GOOGLE_ISSUERS, audience: clientId, clockTolerance: 30, currentDate: now});
   if (typeof payload.sub !== 'string' || typeof payload.email !== 'string') throw new Error('Token sin identidad');
   if (payload.email_verified !== true) throw new Error('Correo no verificado');
   const name = typeof payload.name === 'string' && payload.name.trim() ? payload.name.trim().slice(0, 120) : payload.email.split('@')[0];

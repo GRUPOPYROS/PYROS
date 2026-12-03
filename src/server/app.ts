@@ -52,7 +52,7 @@ class HttpError extends Error {
 
 const turnSchema = z.object({role: z.enum(['user', 'assistant']), content: z.string().max(4000), entities: z.array(z.string().max(40)).max(20).optional()});
 const askSchema = z.object({question: z.string().trim().min(1).max(500), history: z.array(turnSchema).max(12).default([])});
-const itemSchema = z.object({id: z.uuid().optional(), kind: z.enum(ITEM_KINDS), title: z.string().trim().min(1).max(160), data: z.unknown()});
+const itemSchema = z.object({id: z.uuid().optional(), kind: z.enum(ITEM_KINDS), title: z.string().trim().min(1).max(160), data: z.json()});
 const recommendSchema = z.object({scenarioId: z.string().max(40).optional(), scenario: z.unknown().optional(), weights: z.record(z.enum(RANKING_VARIABLES), z.number().min(0).max(10)).optional()});
 const trendSchema = z.object({psiId: z.string().regex(/^PSI-\d+$/), x: z.string().min(1).max(200), y: z.string().min(1).max(200)});
 
@@ -176,7 +176,7 @@ export function createApp(deps: Deps) {
       if (!deps.config.googleClientId || !deps.jwks) throw new HttpError(503, 'El inicio de sesión con Google no está configurado en este servidor.');
       const b = parse(z.object({credential: z.string().min(20).max(4096)}), await body(req, 8192));
       let id;
-      try { id = await verifyGoogleIdToken(b.credential, deps.config.googleClientId, deps.jwks); } catch { throw new HttpError(401, 'No se pudo verificar la identidad con Google.'); }
+      try { id = await verifyGoogleIdToken(b.credential, deps.config.googleClientId, deps.jwks, now()); } catch { throw new HttpError(401, 'No se pudo verificar la identidad con Google.'); }
       const user = await deps.store.upsertUser({googleSub: id.sub, email: id.email, name: id.name, role: deps.config.adminEmails.includes(id.email) ? 'admin' : 'user'});
       const token = newSessionToken();
       await deps.store.createSession(user.id, hashToken(token), new Date(now().getTime() + SESSION_DAYS * 86400_000).toISOString());
