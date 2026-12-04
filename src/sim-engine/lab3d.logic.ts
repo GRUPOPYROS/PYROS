@@ -3,7 +3,7 @@
  * catálogo no reporta se declara SUPUESTO. La forma de la llama sale del motor educativo (`model.ts`). */
 import type { EvidenceKind, Run } from '../data/schema.ts';
 import { NX, NY, SOURCE_Y, type Field } from './model.ts';
-import { fmt, measurementNumber, sensorLayout, type SceneState } from './scene3d.logic.ts';
+import { fabricPlane, fmt, measurementNumber, sensorLayout, type SceneState } from './scene3d.logic.ts';
 
 /** Ley d² de la gota con datos publicados: d² = d0² − K·t hasta el diámetro de extinción publicado. */
 export function dropletBurn(run: Run | undefined, t: number) {
@@ -80,4 +80,63 @@ export function labEquipment(state: SceneState): Equipment[] {
     : [item('camara-combustion', 'Cámara de combustión con ventanas'), state.sample === 'gota' ? item('soporte-gota', 'Agujas y fibra de soporte de la gota') : item('soporte-mecha', 'Vela con mecha')];
   return [item('modulo', 'Módulo presurizado con racks'), item('rack', 'Rack de experimentos'), ...sample, item('encendedor', 'Encendedor de hilo caliente'),
     ...sensorLayout(state).map(s => ({id: s.id, label: s.label, kind: s.kind, note: s.note}))];
+}
+
+/* ---------- RF-31 · Colocación de la cámara de vídeo y puntos de vista ---------- */
+export type V3 = [number, number, number];
+/** Recipiente cilíndrico de gota y mecha (eje x): radio, largo y semiángulo de la ventana frontal alrededor de +z. */
+export const VESSEL = {radius: 1.6, length: 4, window: 0.75} as const;
+
+/** Túnel de flujo de Saffire a escala del tejido dibujado. Esquemático (SUPUESTO). */
+export function flowDuct(run: Run | undefined) {
+  const plane = fabricPlane(run);
+  return {length: plane.length + 4, width: plane.width + 1.2, height: 3, y0: -1.5};
+}
+
+/** Posición x de la llama: centro en gota y mecha; frente de llama aguas abajo del borde de ignición en el tejido (SUPUESTO). */
+export function flameAnchorX(state: SceneState, run: Run | undefined): number {
+  if (state.sample !== 'tejido') return 0;
+  const {length} = fabricPlane(run);
+  return -length / 2 + Math.min(1.5, length * 0.3);
+}
+
+/** Cuerpo de la cámara de vídeo y punto al que apunta. En gota y mecha queda frente a la ventana, abajo a la izquierda para
+ * no tapar la vista del recipiente; en el tejido, al costado del túnel y algo aguas abajo, mirando la llama en oblicuo. */
+export function videoCamera(state: SceneState, run: Run | undefined): {body: V3; target: V3} {
+  if (state.sample === 'tejido') {
+    const d = flowDuct(run), x = flameAnchorX(state, run);
+    return {body: [x + 0.9, 0.9, d.width / 2 + 0.9], target: [x, 0.35, 0]};
+  }
+  return {body: [-0.9, -0.35, 2.6], target: state.sample === 'gota' ? [0, 0, 0] : [0, 0.1, 0]};
+}
+
+export type ViewId = 'muestra' | 'recipiente' | 'video' | 'laboratorio';
+export interface ViewPose { label: string; position: V3; target: V3; fov: number; exposure: number }
+/** Exposición de la cámara de vídeo: como una cámara real, cierra el diafragma ante la llama brillante con hollín y lo
+ * abre ante la llama tenue de metanol. Valores esquemáticos para que la imagen no se sature (SUPUESTO). */
+export function videoExposure(state: SceneState, run: Run | undefined): number {
+  if (flamePalette(run).palette === 'azul') return 1.05;
+  return state.sample === 'tejido' ? 0.3 : 0.6;
+}
+/** Puntos de vista del laboratorio. «Cámara de vídeo» se sitúa medio decímetro delante del objetivo y usa su encuadre. */
+export function labViews(state: SceneState, run: Run | undefined): Record<ViewId, ViewPose> {
+  const fabric = state.sample === 'tejido';
+  const {body, target} = videoCamera(state, run);
+  const dir = [0, 1, 2].map(i => target[i] - body[i]), n = Math.hypot(...dir);
+  const lens = [0, 1, 2].map(i => body[i] + dir[i] / n * 0.5) as V3;
+  const x = flameAnchorX(state, run), d = flowDuct(run);
+  const lab: ViewPose = {label: 'Laboratorio', position: [6, fabric ? 3.2 : 3, 10.5], target: [0, -0.5, -1.5], fov: 45, exposure: 1.05};
+  if (fabric) return {
+    muestra: {label: 'Muestra', position: [x + 1.6, 2.2, 3.4], target: [x + 0.4, 0.1, 0], fov: 45, exposure: 1.05},
+    recipiente: {label: 'Túnel de flujo', position: [d.length * 0.35, 4.2, d.width + 4.5], target: [0, -0.2, 0], fov: 45, exposure: 1.05},
+    video: {label: 'Cámara de vídeo', position: lens, target, fov: 40, exposure: videoExposure(state, run)},
+    laboratorio: lab,
+  };
+  const gota = state.sample === 'gota';
+  return {
+    muestra: gota ? {label: 'Muestra', position: [0.12, 0.05, 0.22], target: [0, 0, 0], fov: 45, exposure: 1.05} : {label: 'Muestra', position: [0.45, 0.25, 0.75], target: [0, 0.1, 0], fov: 45, exposure: 1.05},
+    recipiente: {label: 'Cámara de combustión', position: [1.3, 0.9, 4.3], target: [0, -0.15, 0], fov: 45, exposure: 1.05},
+    video: {label: 'Cámara de vídeo', position: lens, target, fov: gota ? 10 : 14, exposure: videoExposure(state, run)},
+    laboratorio: lab,
+  };
 }

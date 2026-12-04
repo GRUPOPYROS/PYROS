@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { parseCatalog, parseScenarioSet } from '../../src/data/schema.ts';
 import { NX, NY, SOURCE_Y } from '../../src/sim-engine/model.ts';
 import { sceneFromRun, sceneFromScenario } from '../../src/sim-engine/scene3d.logic.ts';
-import { burnClock, dropletBurn, emissionColor, flameExtent, flamePalette, labEquipment, volumeBox } from '../../src/sim-engine/lab3d.logic.ts';
+import { VESSEL, burnClock, dropletBurn, emissionColor, flameAnchorX, flameExtent, flamePalette, flowDuct, labEquipment, labViews, videoCamera, volumeBox } from '../../src/sim-engine/lab3d.logic.ts';
 
 const read = async (p: string) => JSON.parse(await readFile(new URL(p, import.meta.url), 'utf8'));
 const catalog = parseCatalog(await read('../../src/data/catalog.v2.json'));
@@ -89,4 +89,59 @@ test('RF-30 · el laboratorio incluye cámara, soporte, encendedor, cámaras y s
   const all = labEquipment(sceneFromRun(run('FLEX-005')));
   assert.ok(all.some(x => x.id === 'encendedor') && all.some(x => /cámara de vídeo/i.test(x.label)) && all.some(x => /O₂/.test(x.label)));
   assert.ok(all.every(x => x.kind === 'SUPUESTO' && /esquem/i.test(x.note)));
+});
+
+type P = [number, number, number];
+const sub = (a: P, b: P): P => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const len = (a: P) => Math.hypot(...a);
+/** Distancia de un punto al segmento a→b. */
+const segDist = (p: P, a: P, b: P) => {
+  const ab = sub(b, a), ap = sub(p, a);
+  const t = Math.max(0, Math.min(1, (ab[0] * ap[0] + ab[1] * ap[1] + ab[2] * ap[2]) / (len(ab) ** 2)));
+  return len(sub(ap, [ab[0] * t, ab[1] * t, ab[2] * t]));
+};
+
+test('RF-31 · la cámara de vídeo está fuera del recipiente, frente a la ventana, y apunta a la muestra', () => {
+  for (const s of [sceneFromRun(run('FLEX-005')), sceneFromScenario(set.scenarios[0], set.sources)]) {
+    const r = s.sample === 'gota' ? run('FLEX-005') : undefined;
+    const {body, target} = videoCamera(s, r);
+    const radial = Math.hypot(body[1], body[2]);
+    assert.ok(radial > VESSEL.radius + 0.3, `fuera del recipiente (${radial})`);
+    assert.ok(Math.abs(Math.atan2(body[1], body[2])) < VESSEL.window * 0.6, 'mira por la ventana frontal');
+    assert.ok(Math.abs(body[0]) < VESSEL.length / 2, 'dentro del largo de la ventana');
+    assert.ok(len(target) < 0.15, 'apunta a la muestra');
+  }
+  const saffire = sceneFromRun(run('SAFFIRE-V-2'));
+  const duct = flowDuct(run('SAFFIRE-V-2'));
+  const x = flameAnchorX(saffire, run('SAFFIRE-V-2'));
+  close(x, -5 / 2 + 1.5, 1e-12);
+  assert.equal(flameAnchorX(sceneFromRun(run('FLEX-005')), run('FLEX-005')), 0);
+  const cam = videoCamera(saffire, run('SAFFIRE-V-2'));
+  assert.ok(cam.body[1] > duct.y0 + duct.height || Math.abs(cam.body[2]) > duct.width / 2, 'fuera del túnel');
+  assert.ok(Math.abs(cam.target[0] - x) < 0.3 && cam.target[1] >= 0, 'apunta a la llama sobre el tejido');
+});
+
+test('RF-31 · «Cámara de vídeo» sale del objetivo de la cámara dibujada y se distingue de la vista del recipiente', () => {
+  for (const id of ['FLEX-005', 'SAFFIRE-V-2']) {
+    const s = sceneFromRun(run(id));
+    const views = labViews(s, run(id));
+    assert.deepEqual(Object.keys(views), ['muestra', 'recipiente', 'video', 'laboratorio']);
+    assert.equal(views.video.label, 'Cámara de vídeo');
+    assert.equal(views.recipiente.label, s.sample === 'tejido' ? 'Túnel de flujo' : 'Cámara de combustión');
+    const {body, target} = videoCamera(s, run(id));
+    const dir = sub(target, body), u = dir.map(v => v / len(dir)) as P;
+    // El punto de vista queda justo delante del objetivo, mirando lo mismo que la cámara.
+    close(len(sub(views.video.position, [body[0] + u[0] * 0.5, body[1] + u[1] * 0.5, body[2] + u[2] * 0.5])), 0, 1e-9);
+    assert.deepEqual(views.video.target, target);
+    assert.ok(views.video.fov < views.recipiente.fov, 'teleobjetivo: encuadre más cerrado');
+    assert.ok(len(sub(views.video.position, views.recipiente.position)) > 1, 'no es la misma vista');
+    // La cámara de vídeo no tapa la vista del recipiente.
+    assert.ok(segDist(body, views.recipiente.position, views.recipiente.target) > 0.5, `${id}: la cámara no tapa la vista del recipiente`);
+  }
+  const gota = labViews(sceneFromRun(run('FLEX-005')), run('FLEX-005'));
+  assert.ok(gota.video.fov <= 12, 'la gota de 2 mm necesita un encuadre estrecho');
+  // Exposición: la llama tenue de metanol no se oscurece; la de hollín del tejido se filma con menos exposición.
+  assert.equal(gota.video.exposure, gota.recipiente.exposure);
+  const tejido = labViews(sceneFromRun(run('SAFFIRE-V-2')), run('SAFFIRE-V-2'));
+  assert.ok(tejido.video.exposure < tejido.recipiente.exposure);
 });

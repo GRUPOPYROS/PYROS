@@ -6,13 +6,14 @@ import * as THREE from 'three';
 import type { Run } from '../data/schema';
 import { NX, NY, STEPS_PER_SECOND, sampleField, type Field } from './model';
 import { fabricPlane, flowArrow, gravityArrow, toEngineConditions, type BodyId, type SceneState } from './scene3d.logic';
-import { burnClock, dropletBurn, emissionColor, flameExtent, flamePalette, volumeBox, type Palette } from './lab3d.logic';
+import { VESSEL, burnClock, dropletBurn, emissionColor, flameAnchorX, flameExtent, flamePalette, flowDuct, labViews, videoCamera, volumeBox, type Palette, type V3, type ViewId, type ViewPose } from './lab3d.logic';
 
-type V3 = [number, number, number];
-export type ViewId = 'muestra' | 'camara' | 'laboratorio';
+export type { ViewId } from './lab3d.logic';
 export interface LabScene {
   scene: THREE.Scene;
-  views: Record<ViewId, {position: V3; target: V3}>;
+  views: Record<ViewId, ViewPose>;
+  /** Cambia oxígeno, presión, flujo o gravedad sin reconstruir el laboratorio: solo la llama y los vectores. */
+  setState(next: SceneState): void;
   /** Avanza el reloj; devuelve si cambió algo visible y el texto del indicador. */
   update(elapsed: number): {changed: boolean; hud: string};
   /** Antes de cada render: si la cámara está dentro del volumen de la llama, se trazan sus caras traseras. */
@@ -206,8 +207,18 @@ export function buildLab(state: SceneState, run: Run | undefined, environment: T
 
   // Rack de experimentos con banco extraíble.
   const plane = fabricPlane(run);
-  const ductLen = plane.length + 4, ductWid = plane.width + 1.2, ductH = 3;
-  const benchY = isFabric ? -1.75 : -2.1, benchW = isFabric ? ductLen + 1 : 6, benchFront = isFabric ? ductWid / 2 + 0.6 : 2.2;
+  const duct = flowDuct(run), ductLen = duct.length, ductWid = duct.width, ductH = duct.height;
+  const benchY = isFabric ? -1.75 : -2.1, benchW = isFabric ? ductLen + 1 : 6, benchFront = isFabric ? ductWid / 2 + 1.3 : 3.1;
+  const video = videoCamera(state, run);
+  /** Cámara de vídeo: cuerpo y objetivo orientados hacia la muestra según `videoCamera`. */
+  const videoRig = () => {
+    const cam = new THREE.Group();
+    cam.add(box(0.5, 0.36, 0.36, paint(0x1f2328, 0.4), [0, 0, 0]));
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.28, 24), metal(0x2a2e33, 0.25)); lens.rotation.x = Math.PI / 2; lens.position.z = 0.3; cam.add(lens);
+    const glassLens = new THREE.Mesh(new THREE.CircleGeometry(0.1, 24), new THREE.MeshPhysicalMaterial({color: 0x1b2a3a, metalness: 0.2, roughness: 0.05, clearcoat: 1})); glassLens.position.z = 0.441; cam.add(glassLens);
+    const rec = new THREE.Mesh(new THREE.SphereGeometry(0.025, 12, 8), new THREE.MeshStandardMaterial({color: 0xff3b30, emissive: 0xff3b30, emissiveIntensity: 2})); rec.position.set(0.17, 0.12, 0.19); cam.add(rec);
+    cam.position.set(...video.body); cam.lookAt(...video.target); world.add(cam);
+  };
   const rackZ = ZC - R + 0.45;
   world.add(box(4, SIDE * 0.96, 0.9, paint(0xd5d0c4, 0.65), [0, 0, rackZ]));
   world.add(box(3.3, SIDE * 0.5, 0.1, paint(0x2b3036, 0.4), [0, 0.6, rackZ + 0.46]));
@@ -223,10 +234,10 @@ export function buildLab(state: SceneState, run: Run | undefined, environment: T
   let droplet: THREE.Mesh | null = null;
   const igniters: THREE.MeshStandardMaterial[] = [];
   let fan: THREE.Group | null = null;
-  let flameX = 0;
+  const flameX = flameAnchorX(state, run);
   if (!isFabric) {
     // Cámara de combustión: recipiente metálico con una ventana frontal, anillos, tapas con pernos y cunas.
-    const cr = 1.6, cl = 4, win = 0.75; // la ventana abarca ±0,75 rad alrededor de +z
+    const cr = VESSEL.radius, cl = VESSEL.length, win = VESSEL.window; // la ventana abarca ±win rad alrededor de +z
     const shell = new THREE.Mesh(new THREE.CylinderGeometry(cr, cr, cl, 72, 1, true, win, Math.PI * 2 - 2 * win), metal(0x8f969e, 0.42));
     shell.rotation.z = Math.PI / 2; world.add(shell);
     // Interior negro mate, como en las cámaras que filman llamas tenues.
@@ -274,11 +285,6 @@ export function buildLab(state: SceneState, run: Run | undefined, environment: T
       world.add(rod(new THREE.Vector3(0.08, 0.03, 0), new THREE.Vector3(0.9, -cr + 0.05, 0), 0.006, metal(0x8a9199), 8));
     }
     // Cámara de vídeo, sensor de O₂ y transductor de presión, con sus cables al rack.
-    const cam = new THREE.Group();
-    cam.add(box(0.5, 0.36, 0.36, paint(0x1f2328, 0.4), [0, 0, 0]));
-    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.28, 24), metal(0x2a2e33, 0.25)); lens.rotation.x = Math.PI / 2; lens.position.z = 0.3; cam.add(lens);
-    cam.position.set(-2.4, 0.5, 1.4); cam.lookAt(0, 0, 0); world.add(cam);
-    world.add(cable([[-2.4, 0.3, 1.2], ...toRack([-2.2, 0, 0.8]).slice(1)], cableMat));
     const o2 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.3, 16), paint(0xc9a227, 0.4)); o2.position.set(1.3, -0.9, -0.6); world.add(o2);
     const gauge = new THREE.Group();
     gauge.add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.35, 16), metal()));
@@ -306,7 +312,6 @@ export function buildLab(state: SceneState, run: Run | undefined, environment: T
     const weave = weaveTexture(); weave.repeat.set(plane.length * 12, plane.width * 12);
     const fabric = new THREE.Mesh(new THREE.PlaneGeometry(plane.length, plane.width), new THREE.MeshStandardMaterial({color: 0xf0e6cf, map: weave, roughness: 0.95, side: THREE.DoubleSide}));
     fabric.rotation.x = -Math.PI / 2; world.add(fabric);
-    flameX = -plane.length / 2 + Math.min(1.5, plane.length * 0.3);
     const charLen = flameX - (-plane.length / 2) - 0.1;
     const charred = new THREE.Mesh(new THREE.PlaneGeometry(charLen, plane.width * 0.98), new THREE.MeshStandardMaterial({color: 0x1f1a16, roughness: 1, side: THREE.DoubleSide}));
     charred.rotation.x = -Math.PI / 2; charred.position.set(-plane.length / 2 + charLen / 2, 0.002, 0); world.add(charred);
@@ -318,21 +323,29 @@ export function buildLab(state: SceneState, run: Run | undefined, environment: T
     igniters.push(m);
     world.add(rod(new THREE.Vector3(-plane.length / 2 + 0.05, 0.02, -plane.width / 2), new THREE.Vector3(-plane.length / 2 + 0.05, 0.02, plane.width / 2), 0.012, m, 8));
     // Cámara sobre el túnel, sensor de O₂, transductor de presión y anemómetro.
-    const cam = new THREE.Group();
-    cam.add(box(0.5, 0.36, 0.36, paint(0x1f2328, 0.4), [0, 0, 0]));
-    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.28, 24), metal(0x2a2e33, 0.25)); lens.rotation.x = Math.PI / 2; lens.position.z = 0.3; cam.add(lens);
-    cam.position.set(flameX + 0.5, y1 + 1.2, ductWid / 2 + 0.6); cam.lookAt(flameX + 0.5, 0, 0); world.add(cam);
-    world.add(cable([[flameX + 0.5, y1 + 1.2, ductWid / 2 + 0.4], [flameX + 0.5, y1 + 1.9, ductWid / 4], [flameX * 0.4, y1 + 1.9, rackZ + 1.2], [0, y1 + 0.8, rackZ + 0.5]], cableMat));
     world.add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.3, 16), paint(0xc9a227, 0.4)).translateX(-ductLen / 2 + 0.8).translateY(y0 + 0.2).translateZ(-ductWid / 2 + 0.4));
     world.add(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.4, 16), metal()).translateX(ductLen / 2 - 0.6).translateY(y1 + 0.2));
     world.add(rod(new THREE.Vector3(-ductLen / 2 + 1.4, y1, 0), new THREE.Vector3(-ductLen / 2 + 1.4, 0.9, 0), 0.012, metal(0xd5dade, 0.2), 8));
   }
 
+  // Cámara de vídeo sobre un poste anclado al banco, con su cable al rack por debajo del banco.
+  videoRig();
+  const [vx, vy, vz] = video.body;
+  world.add(rod(new THREE.Vector3(vx, vy - 0.18, vz), new THREE.Vector3(vx, benchY, vz), 0.035, metal(0x6b727a, 0.4)));
+  world.add(box(0.5, 0.05, 0.5, metal(0x5f666e, 0.5), [vx, benchY + 0.08, vz]));
+  world.add(cable([[vx - 0.2, vy - 0.1, vz - 0.15], [vx - 0.3, benchY + 0.15, vz - 0.4], ...toRack([vx - 0.5, benchY, vz - 1.2]).slice(1)], cableMat));
+
   // Vectores de gravedad y flujo, y barra de escala de 10 cm.
-  const g = gravityArrow(state.gravity.value ?? 0), f = flowArrow(state.flow.value);
+  // Se rehacen en setState: no forman parte del laboratorio estático.
+  const arrows = new THREE.Group(); scene.add(arrows);
   const side = isFabric ? ductLen / 2 + 0.8 : 2.9;
-  if (g.length > 0) world.add(new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(side, 1.2, 0.8), g.length, 0xffd166, 0.14, 0.09));
-  if (f.length > 0) world.add(new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(isFabric ? -ductLen / 2 + 0.7 : -1.2, isFabric ? 1.1 : -1.2, isFabric ? 0 : 1.3), f.length, 0x80cced, 0.12, 0.08));
+  const drawArrows = (s: SceneState) => {
+    for (const o of [...arrows.children]) { (o as THREE.ArrowHelper).dispose(); arrows.remove(o); }
+    const g = gravityArrow(s.gravity.value ?? 0), f = flowArrow(s.flow.value);
+    if (g.length > 0) arrows.add(new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(side, 1.2, 0.8), g.length, 0xffd166, 0.14, 0.09));
+    if (f.length > 0) arrows.add(new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(isFabric ? -ductLen / 2 + 0.7 : -1.2, isFabric ? 1.1 : -1.2, isFabric ? 0 : 1.3), f.length, 0x80cced, 0.12, 0.08));
+  };
+  drawArrows(state);
   const barY = benchY + 0.08;
   world.add(rod(new THREE.Vector3(-0.5, barY, benchFront - 0.15), new THREE.Vector3(0.5, barY, benchFront - 0.15), 0.012, new THREE.MeshBasicMaterial({color: 0xf5f4ee}), 6));
 
@@ -353,9 +366,13 @@ export function buildLab(state: SceneState, run: Run | undefined, environment: T
   const lightColor = new THREE.Color(...emissionColor(0.9, palette.palette));
   const flameLight = new THREE.PointLight(lightColor, 0, isFabric ? 8 : 3, 2); world.add(flameLight);
 
-  const conditions = toEngineConditions(state);
-  const gravity = state.gravity.value ?? 0;
+  let conditions = toEngineConditions(state);
+  let gravity = state.gravity.value ?? 0;
   let lastTick = -1;
+  const setState = (next: SceneState) => {
+    conditions = toEngineConditions(next); gravity = next.gravity.value ?? 0;
+    drawArrows(next); lastTick = -1;
+  };
   const burn0 = d0;
   const update = (elapsed: number) => {
     const tick = 60 + Math.floor(elapsed * STEPS_PER_SECOND);
@@ -390,11 +407,7 @@ export function buildLab(state: SceneState, run: Run | undefined, environment: T
     return {changed: true, hud};
   };
 
-  const views: LabScene['views'] = isFabric
-    ? {muestra: {position: [flameX + 1.6, 2.2, 3.4], target: [flameX + 0.4, 0.1, 0]}, camara: {position: [ductLen * 0.35, 4.2, ductWid + 4.5], target: [0, -0.2, 0]}, laboratorio: {position: [6, 3.2, 10.5], target: [0, -0.5, -1.5]}}
-    : state.sample === 'gota'
-      ? {muestra: {position: [0.12, 0.05, 0.22], target: [0, 0, 0]}, camara: {position: [1.3, 0.9, 4.3], target: [0, -0.15, 0]}, laboratorio: {position: [6, 3, 10.5], target: [0, -0.5, -1.5]}}
-      : {muestra: {position: [0.45, 0.25, 0.75], target: [0, 0.1, 0]}, camara: {position: [1.3, 0.9, 4.3], target: [0, -0.15, 0]}, laboratorio: {position: [6, 3, 10.5], target: [0, -0.5, -1.5]}};
+  const views = labViews(state, run);
 
   const dispose = () => {
     scene.traverse(o => {
@@ -413,5 +426,5 @@ export function buildLab(state: SceneState, run: Run | undefined, environment: T
     const side = inside ? THREE.BackSide : THREE.FrontSide;
     if (flameMat.side !== side) { flameMat.side = side; flameMat.needsUpdate = true; }
   };
-  return {scene, views, update, frame, dispose};
+  return {scene, views, setState, update, frame, dispose};
 }
