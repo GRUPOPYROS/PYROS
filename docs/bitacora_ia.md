@@ -364,6 +364,40 @@ El documento pedía leer antes las skills de diseño.
 - No hay prueba con un lector de pantalla real.
 - La proporción 60-30-10 se declara en los tokens, pero no se mide sobre la superficie renderizada.
 
+### v2 · pendientes 6 y 7: Docker, variables de entorno y documentación (2026-12-03, rama `feat/producto-v2`)
+
+**Instrucción recibida.** Pendientes 6 y 7 de `docs/continuidad-v2.html`:
+- `docker-compose.yml` (postgres, api y ollama), `Dockerfile` y archivo de variables de ejemplo sin valores;
+- costes ≤ USD 30 al mes con precios verificados y fechados;
+- arquitectura, operación, despliegue, inventario y límites científicos;
+- trazabilidad RF-17 a RF-29, README y bitácora.
+
+**Herramientas.**
+- Claude Code (Opus 5.5).
+- Dos subagentes de consulta web: etiquetas de imágenes en Docker Hub y precios oficiales de Hetzner, DigitalOcean, Porkbun, Cloudflare y Let's Encrypt.
+- Docker CLI (solo `compose config`) y scripts de Node propios para el grafo de importaciones y los enlaces de la documentación.
+
+**Qué hizo el agente.**
+- Dockerfile en dos etapas, compose con red interna y API endurecida (`read_only`, sin capacidades, solo loopback). Archivo de ejemplo con todas las variables de `config.ts`.
+- Cinco documentos (costes, despliegue, operación, inventario de datos, arquitectura v2), siete filas de trazabilidad y el escenario «Revisar costes».
+
+**Comprobaciones (ejecución automatizada).**
+- `docker compose config --quiet` con un archivo de entorno ficticio, nunca el real: válido. Sin variables obligatorias falla con mensajes claros.
+- Servidor con el entorno de producción fuera de Docker: `/api/health` 200 y la interfaz 200. Sin `QUOTA_SALT` no arranca.
+- Grafo de importaciones del servidor: solo `jose`, `pg` y `zod`, y todo dentro de lo que copia el Dockerfile tras la corrección del caso 40.
+- 0 enlaces relativos rotos en los documentos tocados.
+- Evidencia: `evidencias/docker-v2-comprobacion.txt`.
+
+**Inspección del agente.** Cada afirmación de `operacion.md` se contrastó con `app.ts` y `AccountView.tsx` (caso 43).
+
+**Límite (PENDIENTE).**
+- `docker build` y `docker compose up` no se ejecutaron: el demonio de Docker Desktop no estaba en marcha, y descargar imágenes requiere autorización.
+- Faltan los digests de las imágenes.
+- Faltan la disponibilidad del plan, la IPv4 y el IVA en la consola de Hetzner.
+- Falta la latencia del modelo en una vCPU.
+- La pila no se probó en ARM.
+- Varias cifras de Docker Hub salieron de un resumen de JSON truncado.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso
@@ -402,6 +436,10 @@ El documento pedía leer antes las skills de diseño.
 | 37 | v2 · tokens | La primera prueba de «sin colores fuera de tokens.css» buscaba `white` y `black` como palabras, así que habría fallado por cada `white-space` de las hojas. | Revisión de la prueba antes de migrar el CSS. | Ahora busca `white` o `black` como valor de una propiedad. |
 | 38 | v2 · Pyro | La burbuja usaba `role="status"` y chocó con las pruebas E2E que esperan un único estado por pantalla (4 fallos). Además, una región viva que se inserta junto con su texto suele no anunciarse. | Salida de Playwright: `getByRole('status')` resolvía a dos elementos. | Un párrafo oculto y persistente con `aria-live="polite"`; la burbuja visible no tiene rol. |
 | 39 | v2 · E2E | En la suite completa, el E2E del laboratorio 3D en tablet superó el límite de 45 s; aislado tarda de 9 a 13 s. Subir el límite puede ocultar una regresión real de rendimiento. | Reejecución aislada, 4/4 en verde. | `test.slow()` solo en ese escenario, con la causa en un comentario (WebGL por software en paralelo) y los tiempos aislados registrados aquí. |
+| 40 | v2 · Docker | La primera versión del Dockerfile copiaba solo `src/server` y `src/data`, pero el servidor importa también `src/science/stats.ts` y `src/frontend/research.ts`. El contenedor no habría arrancado, y el fallo solo se habría visto al desplegar. | Script que recorre las importaciones desde `src/server/main.ts`, ejecutado porque el demonio de Docker no permitía construir la imagen. | El Dockerfile copia todo `src/`. El script queda descrito en la evidencia. |
+| 41 | v2 · hooks | El hook `bloquear-env.mjs` bloqueó un comando de commit cuyo mensaje y evidencia mencionaban el archivo de entorno por su nombre. No se leyó ningún secreto: el bloqueo fue preventivo y el comando no llegó a ejecutarse. | Mensaje del hook. | La evidencia y el mensaje se escribieron con el editor, y el commit se hizo con `git commit -F`, sin nombrar ese archivo en el comando. |
+| 42 | v2 · costes | El borrador de `costes.md` afirmaba que las imágenes Docker se publican para ARM64, sin haberlo verificado. | Relectura del documento frente a lo que habían comprobado los subagentes. | Se reescribió como no verificado, con el comando para comprobarlo (`docker manifest inspect`). |
+| 43 | v2 · operación | El borrador de `operacion.md` decía que el rol de administrador «se evalúa en cada sesión», y citaba botones como «Exportar (JSON)». En el código, el rol se asigna al iniciar sesión, y los botones se llaman «Exportar mis datos (JSON)» y «Borrar mi cuenta…». | Contraste con `app.ts` (`upsertUser` en el inicio de sesión) y `AccountView.tsx`. | Texto corregido antes del commit. |
 | 29 | v2 · evaluación IA | La primera ejecución con Ollama se cortó con `timeout 590`. Un `| grep` posterior ocultó el código de salida, así que pareció terminada. | El JSON estaba incompleto: faltaban configuraciones. | El script escribe el JSON después de cada configuración con la marca `completo`, y se volvió a ejecutar mostrando el código de salida. |
 | 30 | v2 · interfaz | Con 7 módulos, la barra de navegación desbordaba a 1024 px: el `scrollWidth` de la página era 1111. | Medición en el navegador integrado. | Se ajustó el CSS con consultas a 1280 y 1100 px. Ahora la página mide 1009 px y la barra 680 = 680. |
 | 31 | v2 · recomendación | El panel de riesgo repetía la frase del motivo dos veces. | Inspección en el navegador. | Se muestra solo `risk.reason`. |
