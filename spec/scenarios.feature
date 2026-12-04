@@ -170,6 +170,12 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Y la gota se consume según la ley d² con la tasa publicada hasta el diámetro de extinción publicado
     Y la vista declara qué es dato publicado, qué es SUPUESTO y que la simulación validada no está disponible
 
+  Escenario: Manejar el laboratorio desde el HUD
+    Dado el laboratorio 3D con FLEX-005
+    Cuando cambio el oxígeno, el entorno y la corrida desde los paneles superpuestos a la escena
+    Entonces la llama cambia sin salir del laboratorio y la telemetría muestra gravedad, flujo, tiempo y diámetro
+    Y al pulsar «Cámara de vídeo» veo la gota desde el objetivo de la cámara, a través de la ventana
+
   Escenario: Guardar entre dispositivos y borrar mis datos
     Dado que uso PYROS sin cuenta
     Cuando exploro, comparo y consulto la IA
