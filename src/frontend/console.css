@@ -161,6 +161,9 @@ button,select{cursor:pointer}button{color:inherit}a{color:inherit}button:disable
 @media(max-width:900px){.lab3d-grid{grid-template-columns:1fr}}
 .scene3d-canvas{width:100%;min-height:320px;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:var(--screen-3d);color-scheme:dark}
 .scene3d-canvas canvas{display:block;width:100%;height:auto}
+.scene3d-stage{position:relative}
+.scene3d-hud{position:absolute;left:10px;bottom:10px;padding:4px 8px;border-radius:4px;background:color-mix(in srgb,var(--screen) 78%,transparent);color:var(--screen-ink);font:500 12px/1.4 var(--mono,ui-monospace,monospace);pointer-events:none;color-scheme:dark}
+.scene3d-hud:empty{display:none}
 .lab3d-controls{display:grid;gap:10px;align-content:start}
 .legend3d{list-style:none;padding:0;margin:10px 0;display:grid;gap:4px;font-size:14px;color:var(--sub)}
 .legend3d .sw{display:inline-block;width:12px;height:3px;margin-right:6px;vertical-align:middle}

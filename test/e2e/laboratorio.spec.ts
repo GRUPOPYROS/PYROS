@@ -170,10 +170,11 @@ test('RF-25 · el laboratorio 3D declara su modo, cambia a la Luna como escenari
   await page.goto('/');await page.getByRole('button',{name:'Simulación',exact:true}).click();
   await page.getByRole('button',{name:'Laboratorio 3D'}).click();
   const lab=page.locator('.lab3d');
-  await expect(lab.locator('.modes')).toContainText('Visualización de datos experimentales');
+  // Con WebGL por software, montar la escena (compilar sombreadores) ocupa el hilo principal varios segundos.
+  await expect(lab.locator('.modes')).toContainText('Visualización de datos experimentales',{timeout:20_000});
   await expect(lab.locator('.modes')).toContainText('Simulación física validada: no disponible');
   await expect(lab.locator('.scene3d-canvas canvas')).toHaveCount(1);
-  await expect(lab.getByRole('img',{name:/Órbita baja \(ISS\).*gota ampliada ×5,21/})).toBeVisible();
+  await expect(lab.getByRole('img',{name:/Órbita baja \(ISS\).*gota a escala real de 1,92 mm/})).toBeVisible();
   await lab.getByLabel('Entorno').selectOption('luna');
   await expect(lab.locator('.modes')).toContainText('Escenario exploratorio');
   await expect(lab.locator('.legend3d')).toContainText('Gravedad: 1,6 m/s²');
@@ -182,6 +183,31 @@ test('RF-25 · el laboratorio 3D declara su modo, cambia a la Luna como escenari
   await expect(lab.getByRole('row',{name:/Flujo de aire/})).toContainText('no reportado');
   await lab.getByRole('button',{name:'Restaurar FLEX-005'}).click();
   await expect(lab.locator('.modes')).toContainText('Visualización de datos experimentales');
+  expect(errors).toEqual([]);
+});
+test('RF-30 · el laboratorio 3D dibuja un laboratorio completo con la llama en volumen, la ley d² publicada y equipo rotulado',async({page})=>{
+  test.slow(); // WebGL por software (SwiftShader)
+  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('/');await page.getByRole('button',{name:'Simulación',exact:true}).click();
+  await page.getByRole('button',{name:'Laboratorio 3D'}).click();
+  const lab=page.locator('.lab3d');
+  await expect(lab.getByRole('img',{name:/laboratorio completo.*cámara de combustión.*Llama en volumen del motor educativo/})).toBeVisible({timeout:20_000});
+  await expect(lab.locator('.scene3d-hud')).toHaveText(/t = \d+,\d s · d = \d,\d\d mm/);
+  await expect(lab.locator('.legend3d')).toContainText('ley d² con la tasa publicada de 0,48 mm²/s');
+  await expect(lab.locator('.legend3d')).toContainText('el catálogo publica 6,34 s');
+  await expect(lab.locator('.legend3d')).toContainText('el catálogo no reporta el tamaño de la llama');
+  await lab.getByText(/Equipo y sensores \(\d+\)/).click();
+  await expect(lab.getByText(/Cámara de combustión con ventanas\./)).toBeVisible();
+  await lab.getByRole('button',{name:'Pausar'}).click();
+  await expect(lab.getByRole('button',{name:'Reanudar'})).toHaveAttribute('aria-pressed','true');
+  const frozen=await lab.locator('.scene3d-hud').textContent();
+  await page.waitForTimeout(400);
+  await expect(lab.locator('.scene3d-hud')).toHaveText(frozen ?? '');
+  await lab.getByRole('button',{name:'Muestra'}).click();
+  await lab.getByLabel('Partir de').selectOption('run:SAFFIRE-V-2');
+  await expect(lab.getByRole('img',{name:/túnel de flujo con muestra a escala real de 41 × 50 cm/})).toBeVisible();
+  await expect(lab.locator('.legend3d')).toContainText('longitud de llama estable publicada: 10 cm');
+  await expect(lab.locator('.legend3d')).toContainText('no reporta la velocidad de propagación');
   expect(errors).toEqual([]);
 });
 test('RF-25 · sin WebGL el laboratorio 3D muestra la tabla de parámetros y el aviso de respaldo',async({page})=>{

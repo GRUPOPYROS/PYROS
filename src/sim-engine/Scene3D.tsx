@@ -1,86 +1,25 @@
-/** Laboratorio 3D (RF-25, ADR 0008). Se carga con import() diferido: Three.js no entra en el fragmento principal.
- * Geometría procedural; la llama es el campo del motor educativo (model.ts) en t = 5 s, proyectado como textura.
- * La escena solo representa el estado de scene3d.logic.ts: cada vista declara su modo y la simulación validada
- * figura como «no disponible». */
+/** Laboratorio 3D (RF-25, RF-30, ADR 0008). Se carga con import() diferido: Three.js no entra en el fragmento principal.
+ * Laboratorio completo a escala real (1 unidad = 10 cm) con la llama en volumen calculada por el motor educativo
+ * (`lab3d.scene.ts`). La escena solo representa el estado de scene3d.logic.ts y lab3d.logic.ts: cada vista declara su
+ * modo y la simulación validada figura como «no disponible». */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { Catalog, Run, ScenarioSet } from '../data/schema';
 import { EvidenceTag } from '../frontend/EvidenceTag';
 import { prefersReducedMotion } from '../frontend/viewmodels/useSimulation';
-import { NX, NY, STEPS_PER_SECOND, sampleField } from './model';
-import { BODIES, MODE_LABELS, RANGES, editScene, fabricPlane, flowArrow, fmt, measurementNumber, gravityArrow, sceneFromRun, sceneFromScenario, sensorLayout, toEngineConditions, type BodyId, type EditableKey, type SceneState } from './scene3d.logic';
+import { STEPS_PER_SECOND, sampleField } from './model';
+import { BODIES, MODE_LABELS, RANGES, editScene, flowArrow, fmt, measurementNumber, gravityArrow, sceneFromRun, sceneFromScenario, toEngineConditions, type BodyId, type EditableKey, type SceneState } from './scene3d.logic';
+import { dropletBurn, flameExtent, flamePalette, labEquipment } from './lab3d.logic';
+import { buildLab, type LabScene, type ViewId } from './lab3d.scene';
 
 const SNAPSHOT_TICK = 5 * STEPS_PER_SECOND;
-/** 1 unidad de escena = 10 cm. La gota se dibuja con 1 cm de diámetro y el tejido con 10 cm de largo y la proporción
- * publicada (`fabricPlane`): se declara el factor respecto al tamaño publicado de la corrida. */
+/** Tamaño de la muestra respecto al publicado: todo se dibuja a escala real (1 unidad = 10 cm). */
 export function sampleNote(sample: SceneState['sample'], run: Run | undefined): string {
-  if (sample === 'gota') { const d = measurementNumber(run, 'initialDiameter'); return d ? `gota ampliada ×${fmt(10 / d)} (diámetro inicial publicado ${fmt(d)} mm)` : 'gota ampliada (diámetro no reportado)'; }
-  if (sample === 'tejido') { const w = measurementNumber(run, 'sampleWidth'), l = measurementNumber(run, 'sampleLength'); return w && l ? `muestra reducida ×${fmt(10 / l)} (publicada ${fmt(w)} × ${fmt(l)} cm)` : 'muestra de tejido genérica de 4 × 10 cm (tamaño no reportado)'; }
-  return 'fuente esquemática sin tamaño publicado';
-}
-
-/** Colorea el campo de emisión (0–255) como una textura RGBA con transparencia. */
-function flameTexture(state: SceneState): {texture: THREE.DataTexture; extinguished: boolean; aspect: number} {
-  const field = sampleField(toEngineConditions(state), state.gravity.value ?? 0, SNAPSHOT_TICK);
-  const rgba = new Uint8Array(NX * NY * 4);
-  for (let i = 0; i < NX * NY; i++) {
-    const e = field.emission[i] / 255;
-    rgba.set([255, Math.round(90 + 150 * e), Math.round(40 + 140 * e * e), Math.round(255 * Math.min(1, e * 1.4))], i * 4);
-  }
-  const texture = new THREE.DataTexture(rgba, NX, NY, THREE.RGBAFormat);
-  texture.flipY = true; texture.colorSpace = THREE.SRGBColorSpace; texture.needsUpdate = true;
-  return {texture, extinguished: field.extinguished, aspect: field.aspect};
-}
-
-function buildScene(state: SceneState, run: Run | undefined) {
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0b0d10);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(4, 6, 5); scene.add(sun);
-  const body = BODIES[state.body];
-  // Entorno: planeta visto desde órbita o suelo del cuerpo.
-  if (state.body === 'orbita') {
-    const earth = new THREE.Mesh(new THREE.SphereGeometry(30, 48, 32), new THREE.MeshStandardMaterial({color: 0x24508a, roughness: 0.9}));
-    earth.position.set(0, -38, -18); scene.add(earth);
-  } else {
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(14, 48), new THREE.MeshStandardMaterial({color: body.color, roughness: 1}));
-    ground.rotation.x = -Math.PI / 2; ground.position.y = -1.6; scene.add(ground);
-  }
-  // Hábitat o vehículo (esquema) y cámara experimental transparente.
-  const habitat = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 5, 32, 1, true), new THREE.MeshStandardMaterial({color: 0x8a96a3, wireframe: true, transparent: true, opacity: 0.25}));
-  habitat.rotation.z = Math.PI / 2; scene.add(habitat);
-  const chamber = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshPhysicalMaterial({color: 0x9cc7e6, transparent: true, opacity: 0.12, roughness: 0.1, depthWrite: false}));
-  scene.add(chamber, new THREE.LineSegments(new THREE.EdgesGeometry(chamber.geometry), new THREE.LineBasicMaterial({color: 0x80cced})));
-  // Muestra.
-  const fabric = fabricPlane(run);
-  const sample = state.sample === 'gota'
-    ? new THREE.Mesh(new THREE.SphereGeometry(0.05, 24, 16), new THREE.MeshStandardMaterial({color: 0xd9e6f2}))
-    : state.sample === 'tejido'
-      ? new THREE.Mesh(new THREE.PlaneGeometry(fabric.width, fabric.length), new THREE.MeshStandardMaterial({color: 0xe8dcc2, side: THREE.DoubleSide}))
-      : new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.4, 16), new THREE.MeshStandardMaterial({color: 0xefe6d0}));
-  if (state.sample === 'mecha') sample.position.y = -0.35;
-  scene.add(sample);
-  // Llama del motor educativo (billboard con el campo calculado).
-  const flame = flameTexture(state);
-  if (!flame.extinguished) {
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9 * NY / NX), new THREE.MeshBasicMaterial({map: flame.texture, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending}));
-    // Se dibuja después del vidrio de la cámara (que no escribe profundidad) para que no la oculte.
-    plane.position.y = state.sample === 'mecha' ? 0.35 : 0.1; plane.name = 'llama'; plane.renderOrder = 1; scene.add(plane);
-  }
-  // Vector g (hacia abajo) y flujo (en +x), con longitudes de scene3d.logic.
-  const g = gravityArrow(state.gravity.value ?? 0);
-  if (g.length > 0) scene.add(new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(1.35, 0.9, 0), g.length, 0xffd166, 0.12, 0.08));
-  const f = flowArrow(state.flow.value);
-  if (f.length > 0) scene.add(new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-0.95, -0.75, 0.6), f.length, 0x80cced, 0.1, 0.07));
-  // Escala: 1 unidad de escena = 10 cm en la cámara.
-  const bar = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-1, -1.05, 1.05), new THREE.Vector3(0, -1.05, 1.05)]), new THREE.LineBasicMaterial({color: 0xf5f4ee}));
-  scene.add(bar);
-  for (const s of sensorLayout(state)) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.09), new THREE.MeshStandardMaterial({color: 0x9bd8b5}));
-    m.position.set(...s.position); m.name = s.id; scene.add(m);
-  }
-  return {scene, flame};
+  if (sample === 'gota') { const d = measurementNumber(run, 'initialDiameter'); return d ? `gota a escala real de ${fmt(d)} mm (diámetro inicial publicado)` : 'gota esquemática de 2 mm (diámetro no reportado)'; }
+  if (sample === 'tejido') { const w = measurementNumber(run, 'sampleWidth'), l = measurementNumber(run, 'sampleLength'); return w && l ? `muestra a escala real de ${fmt(w)} × ${fmt(l)} cm (publicada)` : 'muestra de tejido genérica de 40 × 50 cm (tamaño no reportado)'; }
+  return 'vela esquemática de 2 cm de diámetro';
 }
 
 /** Campo numérico con borrador local: se puede vaciar y reescribir, y solo un número finito llega a la escena. */
@@ -92,52 +31,102 @@ function NumberField({label, field, value, step, placeholder, onCommit}: {label:
     onChange={e => { setDraft(e.target.value); const n = e.target.valueAsNumber; if (Number.isFinite(n)) onCommit(field, n); }}/></label>;
 }
 
-function Viewport({state, platform, note, run, onFallback}: {state: SceneState; platform: string; note: string; run: Run | undefined; onFallback: () => void}) {
+/** Renderizador por software (SwiftShader, llvmpipe…): se usa el modo de bajo coste. */
+function isSoftwareRenderer(renderer: THREE.WebGLRenderer): boolean {
+  const gl = renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+  return /swiftshader|llvmpipe|software/i.test(name);
+}
+
+const VIEW_LABELS: Record<ViewId, string> = {muestra: 'Muestra', camara: 'Cámara', laboratorio: 'Laboratorio'};
+
+function Viewport({state, run, label, onFallback}: {state: SceneState; run: Run | undefined; label: string; onFallback: () => void}) {
   const host = useRef<HTMLDivElement>(null);
-  const view = useRef<{renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; controls: OrbitControls} | null>(null);
-  const [aspect, setAspect] = useState<number | null>(null);
+  const hud = useRef<HTMLDivElement>(null);
+  const view = useRef<{renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; controls: OrbitControls; environment: THREE.Texture | null; lowPower: boolean; dirty: boolean} | null>(null);
+  const lab = useRef<LabScene | null>(null);
+  const reduced = useMemo(() => prefersReducedMotion(), []);
+  const [paused, setPaused] = useState(reduced);
+  const clock = useRef({elapsed: reduced ? 2 : 0, paused: reduced});
+  clock.current.paused = paused;
   useEffect(() => {
     const el = host.current;
     if (!el) return;
     let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({antialias: true}); } catch { onFallback(); return; }
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
-    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
-    camera.position.set(2.6, 1.6, 3.4);
+    try { renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance'}); } catch { onFallback(); return; }
+    const lowPower = isSoftwareRenderer(renderer);
+    renderer.setPixelRatio(lowPower ? 1 : Math.min(2, window.devicePixelRatio));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = !lowPower; renderer.shadowMap.type = THREE.PCFShadowMap;
+    let environment: THREE.Texture | null = null;
+    if (!lowPower) { const pmrem = new THREE.PMREMGenerator(renderer); environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; pmrem.dispose(); }
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.005, 3000);
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = !prefersReducedMotion();
-    controls.minDistance = 1.5; controls.maxDistance = 12;
+    controls.enableDamping = !reduced;
+    controls.minDistance = 0.08; controls.maxDistance = 13;
+    // La cámara se queda dentro del módulo, delante del rack.
+    controls.minAzimuthAngle = -Math.PI * 0.45; controls.maxAzimuthAngle = Math.PI * 0.45;
+    controls.maxPolarAngle = Math.PI * 0.62;
     el.append(renderer.domElement);
     renderer.domElement.setAttribute('aria-hidden', 'true');
-    view.current = {renderer, camera, controls};
-    const resize = () => { const w = el.clientWidth, h = Math.max(320, Math.round(w * 0.6)); renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+    const v = {renderer, camera, controls, environment, lowPower, dirty: true};
+    view.current = v;
+    const onChange = () => { v.dirty = true; };
+    controls.addEventListener('change', onChange);
+    const resize = () => { const w = el.clientWidth, h = Math.max(340, Math.round(w * 0.62)); renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); v.dirty = true; };
     resize();
     const ro = new ResizeObserver(resize); ro.observe(el);
     const lost = (e: Event) => { e.preventDefault(); onFallback(); };
     renderer.domElement.addEventListener('webglcontextlost', lost);
-    return () => { ro.disconnect(); renderer.domElement.removeEventListener('webglcontextlost', lost); controls.dispose(); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove(); view.current = null; };
-  }, [onFallback]);
+    // Render bajo demanda: solo cuando la cámara se mueve o el motor avanza un paso (1/12 s).
+    let frame = 0, last = performance.now();
+    const loop = (now: number) => {
+      const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      if (!clock.current.paused) clock.current.elapsed += dt;
+      controls.update();
+      const l = lab.current;
+      if (l) {
+        const step = l.update(clock.current.elapsed);
+        if (step.changed && hud.current) hud.current.textContent = step.hud;
+        if (step.changed || v.dirty) { l.frame(camera); renderer.render(l.scene, camera); v.dirty = false; }
+      }
+      frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(frame); ro.disconnect();
+      controls.removeEventListener('change', onChange);
+      renderer.domElement.removeEventListener('webglcontextlost', lost);
+      controls.dispose(); environment?.dispose(); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove(); view.current = null;
+    };
+  }, [onFallback, reduced]);
+  // Cambiar de muestra o de corrida recoloca la cámara; editar un parámetro conserva el punto de vista.
+  const framing = `${state.sample}:${state.runId ?? state.scenarioId}`;
+  const lastFraming = useRef('');
+  const go = useCallback((id: ViewId) => {
+    const v = view.current, l = lab.current;
+    if (!v || !l) return;
+    v.camera.position.set(...l.views[id].position); v.controls.target.set(...l.views[id].target); v.controls.update(); v.dirty = true;
+  }, []);
   useEffect(() => {
     const v = view.current;
     if (!v) return;
-    const {scene, flame} = buildScene(state, run);
-    setAspect(flame.extinguished ? null : flame.aspect);
-    let frame = 0;
-    const loop = () => { v.controls.update(); v.renderer.render(scene, v.camera); frame = requestAnimationFrame(loop); };
-    loop();
-    return () => {
-      cancelAnimationFrame(frame);
-      scene.traverse(o => { const m = o as THREE.Mesh; m.geometry?.dispose(); const mat = m.material as THREE.Material | THREE.Material[] | undefined; (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach(x => x.dispose()); });
-      flame.texture.dispose();
-    };
-  }, [state, run]);
-  const preset = (p: [number, number, number]) => { const v = view.current; if (v) { v.camera.position.set(...p); v.controls.target.set(0, 0, 0); v.controls.update(); } };
+    const l = buildLab(state, run, v.environment, v.lowPower);
+    lab.current = l;
+    const first = l.update(clock.current.elapsed);
+    if (hud.current) hud.current.textContent = first.hud;
+    if (lastFraming.current !== framing) { lastFraming.current = framing; go('camara'); }
+    v.dirty = true;
+    return () => { if (lab.current === l) lab.current = null; l.dispose(); };
+  }, [state, run, framing, go]);
   return <div className="scene3d-view">
-    <div ref={host} className="scene3d-canvas" role="img" aria-label={`Escena 3D esquemática: ${BODIES[state.body].label}, ${platform}, cámara experimental con ${note}. ${aspect === null ? 'Sin llama: oxígeno por debajo del umbral educativo.' : `Llama del motor educativo, relación alto/ancho ${aspect.toFixed(2)}.`}`}/>
-    <div className="row-actions" role="group" aria-label="Punto de vista">
-      <button className="btn quiet" onClick={() => preset([0, 0.4, 4.2])}>Frente</button>
-      <button className="btn quiet" onClick={() => preset([4.2, 0.4, 0])}>Lado</button>
-      <button className="btn quiet" onClick={() => preset([0.01, 5, 0.01])}>Arriba</button>
+    <div className="scene3d-stage">
+      <div ref={host} className="scene3d-canvas" role="img" aria-label={label}/>
+      <div ref={hud} className="scene3d-hud" aria-hidden="true"/>
+    </div>
+    <div className="row-actions" role="group" aria-label="Punto de vista y reloj">
+      {(Object.keys(VIEW_LABELS) as ViewId[]).map(id => <button key={id} className="btn quiet" onClick={() => go(id)}>{VIEW_LABELS[id]}</button>)}
+      <button className="btn quiet" aria-pressed={paused} onClick={() => setPaused(p => !p)}>{paused ? 'Reanudar' : 'Pausar'}</button>
       <span className="body-note">Arrastra para girar y usa la rueda para acercar.</span>
     </div>
   </div>;
@@ -166,19 +155,26 @@ export default function Lab3D({catalog, scenarios}: {catalog: Catalog; scenarios
   const platform = run && state.body === 'orbita' ? (catalog.investigations.find(i => i.id === run.investigationId)?.platform ?? 'plataforma no reportada') : 'hábitat esquemático';
   const edit = (key: EditableKey, value: number | BodyId) => { try { setState(s => editScene(s, key, value)); setError(''); } catch (e) { setError((e as Error).message); } };
   const g = gravityArrow(state.gravity.value ?? 0), f = flowArrow(state.flow.value);
-  const sensors = sensorLayout(state);
+  const equipment = labEquipment(state);
+  // Descripción accesible con el campo del motor en t = 5 s: no cambia con cada paso de la animación.
+  const snapshot = useMemo(() => sampleField(toEngineConditions(state), state.gravity.value ?? 0, SNAPSHOT_TICK), [state]);
+  const burn = state.sample === 'gota' ? dropletBurn(run, 0) : null;
+  const size = flameExtent(state, run, null), palette = flamePalette(run);
+  const label = `Escena 3D: laboratorio completo en ${BODIES[state.body].label}, ${platform}, ${state.sample === 'tejido' ? 'túnel de flujo' : 'cámara de combustión'} con ${note}. ${snapshot.extinguished ? 'Sin llama: oxígeno por debajo del umbral educativo.' : `Llama en volumen del motor educativo, relación alto/ancho ${snapshot.aspect.toFixed(2)} en t = 5 s.`}`;
   return <section className="panel lab3d" aria-labelledby="lab3d-title">
     <div className="panel-top"><h2 id="lab3d-title">Laboratorio 3D</h2>
       <p className="modes" aria-live="polite"><span className={'mode mode-' + state.mode}>{MODE_LABELS[state.mode]}</span> <span className="mode mode-off">{MODE_LABELS.validada}</span></p></div>
     <div className="lab3d-grid">
       <div>
         {fallback ? <p className="notice" role="status">Este navegador no ofrece WebGL: se muestran los parámetros de la escena en tabla. Las cámaras 2D siguen disponibles con Canvas 2D.</p>
-          : <Viewport state={state} platform={platform} note={note} run={run} onFallback={onFallback}/>}
+          : <Viewport state={state} run={run} label={label} onFallback={onFallback}/>}
         <ul className="legend3d">
           <li><span className="sw sw-g"/> Gravedad: {g.label}</li>
           <li><span className="sw sw-f"/> Flujo de aire: {f.label}</li>
-          <li><span className="sw sw-s"/> Escala: la barra blanca mide 10 cm de la cámara; {note}.</li>
-          <li>Llama: campo del motor educativo en t = 5 s (no es un modelo validado de propagación).</li>
+          <li><span className="sw sw-s"/> Escala real, 1 unidad = 10 cm: la barra blanca del banco mide 10 cm{state.sample === 'gota' ? ' y la de junto a la gota, 1 cm' : ''}; {note}.</li>
+          <li>Llama en volumen: campo del motor educativo paso a paso (1/12 s), {size.mode === 'revolucion' ? 'girado alrededor del eje vertical' : 'extruido a lo ancho de la muestra'}. Tamaño: {size.note} <EvidenceTag kind={size.kind}/>; {palette.note} <EvidenceTag kind={palette.kind}/>. No es un modelo validado de combustión.</li>
+          {burn && <li>Gota: ley d² con la tasa publicada de {fmt(measurementNumber(run, 'burnRate') ?? 0)} mm²/s hasta el diámetro de extinción publicado de {fmt(measurementNumber(run, 'extinctionDiameter') ?? 0)} mm <EvidenceTag kind="DATO PUBLICADO"/>. Dura {fmt(burn.duration)} s; el catálogo publica {fmt(burn.publishedBurnTime ?? 0)} s.</li>}
+          {state.sample === 'tejido' && <li>Posición de la llama sobre la muestra y zona quemada: esquemáticas, porque el catálogo no reporta la velocidad de propagación <EvidenceTag kind="SUPUESTO"/>.</li>}
         </ul>
       </div>
       <div className="lab3d-controls">
@@ -198,7 +194,7 @@ export default function Lab3D({catalog, scenarios}: {catalog: Catalog; scenarios
     <div className="table-scroll"><table className="breakdown"><caption>Parámetros de la escena: {state.title}</caption>
       <thead><tr><th>Parámetro</th><th>Valor</th><th>Origen</th><th>Fuente</th></tr></thead>
       <tbody><ParamRow label="Gravedad" p={state.gravity}/><ParamRow label="Oxígeno" p={state.oxygen}/><ParamRow label="Presión" p={state.pressure}/><ParamRow label="Flujo de aire" p={state.flow}/></tbody></table></div>
-    <details><summary>Sensores ({sensors.length}) · ubicación esquemática</summary><ul>{sensors.map(s => <li key={s.id}><EvidenceTag kind={s.kind}/> {s.label}. {s.note}</li>)}</ul></details>
+    <details><summary>Equipo y sensores ({equipment.length}) · geometría esquemática</summary><ul>{equipment.map(s => <li key={s.id}><EvidenceTag kind={s.kind}/> {s.label}. {s.note}</li>)}</ul></details>
     <p className="body-note">Gráficas del ensayo: {run ? `ninguna tabla experimental PSI de ${run.investigationId} está ingerida todavía (ver «Datos PSI»); cuando se ingiera, sus columnas se podrán graficar desde allí.` : 'una plantilla no tiene tabla experimental.'}</p>
   </section>;
 }
