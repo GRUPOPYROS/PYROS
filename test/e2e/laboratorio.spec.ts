@@ -177,7 +177,7 @@ test('RF-25 · el laboratorio 3D declara su modo, cambia a la Luna como escenari
   await expect(lab.getByRole('img',{name:/Órbita baja \(ISS\).*gota a escala real de 1,92 mm/})).toBeVisible();
   await lab.getByLabel('Entorno').selectOption('luna');
   await expect(lab.locator('.modes')).toContainText('Escenario exploratorio');
-  await expect(lab.locator('.legend3d')).toContainText('Gravedad: 1,6 m/s²');
+  await expect(lab.getByRole('group',{name:'Telemetría'})).toContainText('Gravedad: 1,6 m/s²');
   await expect(lab.getByRole('row',{name:/Gravedad/})).toContainText('NASA Planetary Fact Sheet - Metric');
   await expect(lab.getByRole('img',{name:/Luna, hábitat esquemático/})).toBeVisible();
   await expect(lab.getByRole('row',{name:/Flujo de aire/})).toContainText('no reportado');
@@ -210,6 +210,38 @@ test('RF-30 · el laboratorio 3D dibuja un laboratorio completo con la llama en 
   await expect(lab.locator('.legend3d')).toContainText('no reporta la velocidad de propagación');
   expect(errors).toEqual([]);
 });
+test('RF-31 · los controles del laboratorio 3D están en un HUD dentro de la escena y «Cámara de vídeo» mira por el objetivo',async({page})=>{
+  test.slow(); // WebGL por software (SwiftShader)
+  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('/');await page.getByRole('button',{name:'Simulación',exact:true}).click();
+  await page.getByRole('button',{name:'Laboratorio 3D'}).click();
+  const lab=page.locator('.lab3d');
+  await expect(lab.getByRole('img',{name:/laboratorio completo/})).toBeVisible({timeout:20_000});
+  // Los cuatro paneles del HUD quedan dentro del rectángulo de la escena.
+  const stage=await lab.locator('.scene3d-stage').boundingBox();
+  for (const name of ['Misión','Parámetros','Telemetría','Vista']) {
+    const box=await lab.getByRole('group',{name}).boundingBox();
+    expect(box && stage && box.x>=stage.x && box.y>=stage.y && box.x+box.width<=stage.x+stage.width+1 && box.y+box.height<=stage.y+stage.height+1,name).toBe(true);
+  }
+  const video=lab.getByRole('button',{name:'Cámara de vídeo'});
+  await video.click();
+  await expect(video).toHaveAttribute('aria-pressed','true');
+  await expect(lab.locator('.hud-visor')).toContainText('REC · CAM 1');
+  await expect(lab.getByRole('button',{name:'Cámara de combustión'})).toHaveAttribute('aria-pressed','false');
+  // Deslizador por teclado y valor exacto: la llama cambia sin salir del laboratorio ni de la vista.
+  const slider=lab.getByRole('slider',{name:'Oxígeno (%)'});
+  await slider.focus();await page.keyboard.press('ArrowRight');
+  await expect(slider).toHaveAttribute('aria-valuetext','21,5 %');
+  await expect(lab.locator('.modes')).toContainText('Escenario exploratorio');
+  await lab.getByLabel('Oxígeno (%), valor exacto').fill('30');
+  await expect(lab.getByRole('group',{name:'Parámetros'}).locator('output').first()).toHaveText('30 %');
+  await expect(video).toHaveAttribute('aria-pressed','true');
+  await expect(lab.getByRole('row',{name:/Oxígeno/})).toContainText('30 %');
+  await lab.getByLabel('Entorno').selectOption('marte');
+  await expect(lab.getByRole('group',{name:'Telemetría'})).toContainText('Gravedad: 3,7');
+  await expect(lab.locator('.scene3d-hud')).toHaveText(/t = \d+,\d s/);
+  expect(errors).toEqual([]);
+});
 test('RF-25 · sin WebGL el laboratorio 3D muestra la tabla de parámetros y el aviso de respaldo',async({page})=>{
   await page.addInitScript(()=>{
     const original=HTMLCanvasElement.prototype.getContext;
@@ -223,6 +255,7 @@ test('RF-25 · sin WebGL el laboratorio 3D muestra la tabla de parámetros y el 
   await expect(page.getByRole('status').filter({hasText:'no ofrece WebGL'})).toBeVisible();
   await expect(page.locator('.lab3d canvas')).toHaveCount(0);
   await expect(page.getByRole('row',{name:/Oxígeno/})).toContainText('DATO PUBLICADO');
+  await expect(page.getByRole('group',{name:'Parámetros'})).toBeVisible();
 });
 test('RF-28 · el tema sigue al sistema, se fija a mano desde Preferencias y se conserva al recargar',async({page})=>{
   await page.emulateMedia({colorScheme:'dark'});

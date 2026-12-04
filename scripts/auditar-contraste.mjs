@@ -69,6 +69,12 @@ const PANTALLA = [
   ['Canal B sobre cámara', 'b', 'screen', 4.5],
   ['Escala (marca) sobre cámara', 'screen-grid', 'screen', 3],
   ['Vector de gravedad (marca) sobre escena 3D', 'gravity', 'screen-3d', 3],
+  ['Vector de flujo (marca) sobre escena 3D', 'flow', 'screen-3d', 3],
+  ['HUD: texto sobre panel', 'screen-ink', 'screen', 4.5],
+  ['HUD: rótulo y unidades sobre panel', 'screen-sub', 'screen-fade', 4.5],
+  ['HUD: acento y foco sobre panel', 'logo', 'screen', 4.5],
+  ['HUD: lectura de flujo sobre panel', 'flow', 'screen', 4.5],
+  ['HUD: lectura de gravedad sobre panel', 'gravity', 'screen', 4.5],
 ];
 
 export function auditar(css) {

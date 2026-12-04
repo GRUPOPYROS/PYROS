@@ -60,6 +60,8 @@
   --screen-grid:#7e8a97;
   --screen-reticle:#61666b;
   --gravity:#ffd166;
+  --flow:#80cced;
+  --screen-panel:#080d12db;
   --logo:#ff7941;
   /* Pyro: traje blanco, casco de vidrio frío y llama con los colores de la marca */
   --pyro-suit:light-dark(#ffffff,#e6e9ec);

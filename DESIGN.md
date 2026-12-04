@@ -35,7 +35,7 @@ Este documento describe lo que el código ya aplica. La fuente única de color y
 
 **Otros tokens.**
 - **Neutros de apoyo:** `--bar`, `--sunken` (campos), `--raised` (botón discreto), `--hover`, `--thead`, `--line-soft`, `--line-strong` (borde de campo, ≥ 3:1), `--ink-2` (prosa), `--muted` e `--ink-warm` (énfasis del titular).
-- **Fijos en ambos temas:** `--screen`, `--screen-3d`, `--screen-ink`, `--screen-sub`, `--screen-grid`, `--gravity` (vector g de la escena 3D), `--logo` y los colores de Pyro.
+- **Fijos en ambos temas:** `--screen`, `--screen-3d`, `--screen-ink`, `--screen-sub`, `--screen-grid`, `--gravity` (vector g de la escena 3D), `--flow` (vector de flujo), `--screen-panel` (paneles del HUD del laboratorio 3D, RF-31), `--logo` y los colores de Pyro.
 - **Movimiento:** `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` para entradas y `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)` para movimiento en pantalla.
 
 **Etiquetas de origen:**
