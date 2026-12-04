@@ -203,6 +203,12 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Entonces cada precio cita su página oficial y la fecha de lectura
     Y el total mensual estimado no supera unos USD 30, con los puntos sin confirmar marcados como PENDIENTE
 
+  Escenario: Desplegar de forma reproducible
+    Dado el Dockerfile y el docker-compose.yml del repositorio
+    Cuando reviso imágenes, instalación, usuario, red y variables
+    Entonces cada imagen tiene versión exacta, la instalación usa el lockfile y el servicio corre sin privilegios
+    Y solo la API publica un puerto, en loopback, y compose se detiene si falta un secreto obligatorio
+
   Escenario: Usar PYROS sin servidor
     Dado el build estático servido sin la API de PYROS
     Cuando abro AI Scientist, Datos PSI y Cuenta
