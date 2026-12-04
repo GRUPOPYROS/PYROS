@@ -322,6 +322,48 @@ El agente siguió sobre la cadena de ramas existente.
 - No hay prueba en una tablet física.
 - Quedan PENDIENTES la comparación de dos escenas 3D lado a lado y las gráficas de series PSI, porque aún no hay tablas ingeridas.
 
+### v2 · pendiente 5: tokens, temas claro y oscuro, contraste y Pyro (2026-12-03, rama `feat/producto-v2`)
+
+**Instrucción recibida.** Pendiente 5 de `docs/continuidad-v2.html` (RF-28 y RF-29):
+- tokens en un solo archivo con proporción 60-30-10;
+- temas claro y oscuro según `prefers-color-scheme`, con selector manual;
+- contraste AA, ampliando `scripts/auditar-contraste.mjs`;
+- Pyro con burbujas que no se repiten, voz apagada por defecto y controles para silenciar, reducir movimiento y ocultar.
+
+El documento pedía leer antes las skills de diseño.
+
+**Herramientas.**
+- Skill Impeccable: contexto del proyecto y piso de calidad. Su lanzador pide una entrevista de dirección visual; no se hizo, porque esta sesión la lanzó otra y las decisiones ya estaban fijadas en el documento de continuidad. Se trató como extensión del sistema existente.
+- Skill emil (`animate`): puerta de frecuencia y propósito, curvas y duraciones.
+- `node --test`, Playwright y el navegador integrado.
+- No se añadieron dependencias.
+
+**Qué hizo el agente.**
+- `src/frontend/tokens.css` con `light-dark()`. El tema oscuro conserva los valores de v1; el claro es «papel de laboratorio».
+- Un script migró unos 90 colores literales de `console.css` y `simulation.css` a tokens. Si encontraba un color sin token, se detenía.
+- Las cámaras, la escena 3D y la foto NASA quedan oscuras en ambos temas.
+- Panel de Preferencias con popover nativo. La auditoría de contraste ahora lee los tokens: 80 pares en claro, oscuro y pantallas.
+- Pyro en SVG propio. Su llama solo se mueve mientras habla, porque una animación continua sobre algo siempre visible no pasa la puerta de emil.
+
+**Comprobaciones.**
+- **Ejecución automatizada:**
+  - `npm test` 155/155;
+  - lint sin errores;
+  - auditoría 80/80;
+  - Playwright 30/30;
+  - el build sigue compilando.
+  - Rojo en `evidencias/tdd-tema-pyro-rojo.txt` (módulo ausente) y `-rojo-2.txt` (rojo de comportamiento: `console.css` aún declaraba colores). Verde en `-verde.txt`.
+- **Inspección del agente en el navegador:**
+  - comparador, simulación y Preferencias en ambos temas;
+  - burbuja contextual de Pyro;
+  - cámaras oscuras sobre papel.
+- **Revisión humana:** pendiente.
+
+**Límite.**
+- La voz no se escuchó: en el E2E, `speechSynthesis` está simulado.
+- No hay prueba con un lector de pantalla real.
+- La proporción 60-30-10 se declara en los tokens, pero no se mide sobre la superficie renderizada.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso
@@ -357,6 +399,9 @@ El agente siguió sobre la cadena de ramas existente.
 | 27 | v2 · herramientas | El agente escribió archivos con barras invertidas mediante heredocs de Bash y Python: `\b` se convirtió en un carácter de retroceso dentro de `retrieve.ts`, la expresión `[/\\]` de `vite.config.ts` perdió una barra y un `sed` posterior las quitó todas. | Las pruebas de recuperación fallaron, y `git diff` mostró las expresiones regulares alteradas. | Se restauraron con la herramienta de edición. Regla adoptada: los archivos con barras invertidas solo se escriben con Edit o Write. |
 | 28 | v2 · bitácora | El mismo problema metió un BOM literal en la fila 19 de esta bitácora, y llegó a publicarse. | Revisión del diff publicado. | Se corrigió en a6f567c con un script de Node que escribe el escape como texto. |
 | 36 | v2 · bitácora | Al redactar el caso 28, la herramienta de edición volvió a convertir el escape de U+FEFF en un BOM literal, y llegó a publicarse en 82bdc2b. | Un `grep` del BOM después del commit. | Se sustituyó por el texto «U+FEFF» con un script que construye el carácter con `String.fromCharCode`. Regla: en la documentación se escribe el código del carácter, nunca su escape. |
+| 37 | v2 · tokens | La primera prueba de «sin colores fuera de tokens.css» buscaba `white` y `black` como palabras, así que habría fallado por cada `white-space` de las hojas. | Revisión de la prueba antes de migrar el CSS. | Ahora busca `white` o `black` como valor de una propiedad. |
+| 38 | v2 · Pyro | La burbuja usaba `role="status"` y chocó con las pruebas E2E que esperan un único estado por pantalla (4 fallos). Además, una región viva que se inserta junto con su texto suele no anunciarse. | Salida de Playwright: `getByRole('status')` resolvía a dos elementos. | Un párrafo oculto y persistente con `aria-live="polite"`; la burbuja visible no tiene rol. |
+| 39 | v2 · E2E | En la suite completa, el E2E del laboratorio 3D en tablet superó el límite de 45 s; aislado tarda de 9 a 13 s. Subir el límite puede ocultar una regresión real de rendimiento. | Reejecución aislada, 4/4 en verde. | `test.slow()` solo en ese escenario, con la causa en un comentario (WebGL por software en paralelo) y los tiempos aislados registrados aquí. |
 | 29 | v2 · evaluación IA | La primera ejecución con Ollama se cortó con `timeout 590`. Un `| grep` posterior ocultó el código de salida, así que pareció terminada. | El JSON estaba incompleto: faltaban configuraciones. | El script escribe el JSON después de cada configuración con la marca `completo`, y se volvió a ejecutar mostrando el código de salida. |
 | 30 | v2 · interfaz | Con 7 módulos, la barra de navegación desbordaba a 1024 px: el `scrollWidth` de la página era 1111. | Medición en el navegador integrado. | Se ajustó el CSS con consultas a 1280 y 1100 px. Ahora la página mide 1009 px y la barra 680 = 680. |
 | 31 | v2 · recomendación | El panel de riesgo repetía la frase del motivo dos veces. | Inspección en el navegador. | Se muestra solo `risk.reason`. |
