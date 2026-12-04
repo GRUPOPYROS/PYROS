@@ -163,6 +163,13 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Entonces la escena actualiza el vector de gravedad, los sensores y la escala con unidades
     Y la vista indica si es visualización de datos, escenario exploratorio o simulación validada no disponible
 
+  Escenario: Ver la llama en volumen
+    Dado el laboratorio 3D con FLEX-005 en órbita
+    Cuando observo la cámara de combustión
+    Entonces veo un laboratorio completo con la gota a escala real y una llama en volumen que cambia con el tiempo
+    Y la gota se consume según la ley d² con la tasa publicada hasta el diámetro de extinción publicado
+    Y la vista declara qué es dato publicado, qué es SUPUESTO y que la simulación validada no está disponible
+
   Escenario: Guardar entre dispositivos y borrar mis datos
     Dado que uso PYROS sin cuenta
     Cuando exploro, comparo y consulto la IA
