@@ -398,6 +398,57 @@ El documento pedía leer antes las skills de diseño.
 - La pila no se probó en ARM.
 - Varias cifras de Docker Hub salieron de un resumen de JSON truncado.
 
+### v2 · pendiente 8: cobertura, revisión de código, simplificación y PR (2026-12-03, rama `feat/producto-v2`)
+
+**Instrucción recibida.** Pendiente 8 de `docs/continuidad-v2.html`:
+- E2E actualizados, `npm run test:coverage` con su umbral y `npm run build` con el fragmento 3D medido;
+- `/code-review` y `/simplify`, comprobación en el navegador;
+- push y PR contra `main` con la plantilla, Paula como revisora sugerida y sin merge.
+
+**Herramientas.**
+- Claude Code (Opus 5.5) con `/code-review` (nivel alto, rango `b21703f..HEAD`) y `/simplify`.
+- `/simplify` lanzó cuatro subagentes de solo lectura (reutilización, simplificación, eficiencia y altura de la corrección).
+- Panel de navegador de Claude y Playwright.
+
+**Hallazgos de `/code-review` (9) y resultado.**
+1. La guía recomendaba `openssl rand -base64 32` para la contraseña de PostgreSQL, que va dentro de `DATABASE_URL`: Base64 produce `/`, `+` y `=`. Corregido a `-hex 32`.
+2. El ejemplo de variables fijaba `LLM_PROVIDER=none`, que al copiarse anula el `ollama` por defecto de compose. Ahora queda vacío y comentado.
+3. El tejido se dibujaba siempre 4 × 10 cm aunque la etiqueta citaba el tamaño publicado. `fabricPlane` conserva la proporción publicada (TDD: `tdd-escena3d-tejido-rojo/verde.txt`).
+4. Contextos WebGL sin liberar al desmontar: `forceContextLoss()` en la limpieza. `/simplify` eliminó después la sonda previa, que creaba un contexto extra.
+5. Un campo numérico vacío se convertía en 0. Ahora `NumberField` guarda un borrador y solo envía números finitos (comprobado en el navegador).
+6. Pyro leía en voz alta la burbuja automática antes de cualquier gesto. `speakTip` recibe la activación de usuario del navegador.
+7. Activar la voz no leía la burbuja abierta. E2E en rojo con el build anterior (`tdd-pyro-voz-rojo.txt`) y corregido.
+8. Docker y compose no tenían criterio ni escenario. Se añadió RNF-11 con su escenario y `test/backend/despliegue.test.mjs`. Esa prueba falla con los archivos de `91f625c` (hallazgos 1 y 2) y pasa con los corregidos (`tdd-despliegue-rojo/verde.txt`).
+9. Destello del tema del sistema al cargar con tema manual: **omitido**. Evitarlo exige un script en línea en `index.html` y la CSP lo prohíbe.
+
+**`/simplify`: aplicado.**
+- `Run` del esquema en lugar de un tipo copiado a mano.
+- Un solo `measurementNumber` y un solo `fmt` para la escena 3D.
+- `RANGES` exportado para los `min`/`max` de los campos.
+- `prefersReducedMotion` reutilizado de `useSimulation.ts`.
+- Sin el parámetro `platform` muerto de `buildScene` ni la doble llamada a `fabricPlane`; sensores calculados una vez.
+- Preferencias de Pyro: solo se escriben si cambian.
+- `color-scheme: dark` sin repetir en las consultas de `simulation.css`.
+
+**`/simplify`: omitido (fuera de alcance o cambio de comportamiento).**
+- Reconstruir solo la parte de la escena que cambia y renderizar bajo demanda en lugar de a 60 fps.
+- Sacar las preferencias de `App` a un almacén externo para evitar un render completo.
+- Unificar el formateador «no reportado» de `RankingView` y los envoltorios de `localStorage`.
+- Derivar los rangos de oxígeno de `ENGINE_LIMITS`: los rangos de escena y de motor difieren a propósito, y el motor recorta.
+- `toggle` común para las preferencias de Pyro y borrar `nextTheme` (solo lo usan las pruebas).
+
+**Comprobaciones (ejecución automatizada).**
+- `npm run lint` y `tsc --noEmit`: limpios.
+- `npm run test:coverage`: 161/161; 98,89 % líneas, 90,60 % ramas, 94,56 % funciones (umbral 90/80/85).
+- `npm run build`: principal 438,97 kB (135,41 gzip), `Scene3D` diferido 569,00 kB (142,77 gzip). Evidencia: `evidencias/cobertura-v2.txt`.
+- E2E (Playwright, escritorio y tablet): 30/30 en 5,6 min (`evidencias/e2e-v2-final.txt`).
+
+**Inspección del agente.** Laboratorio 3D en el navegador con SAFFIRE-V-2: tejido 41 × 50 cm en proporción, campo de oxígeno que se vacía y se reescribe, y «Restaurar» (`evidencias/navegador-v2-revision.txt`).
+
+**Revisión humana.** Pendiente: el PR queda para Paula, sin merge del agente.
+
+**Límite (PENDIENTE).** Los mismos que en los pendientes 6 y 7 para Docker. Además, falta escuchar la voz real de Pyro, y el inicio de sesión con Google no se probó con un ID de cliente real.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso
@@ -447,3 +498,5 @@ El documento pedía leer antes las skills de diseño.
 | 33 | v2 · laboratorio 3D | La primera escala decía «×25» y «a escala aproximada» sin calcularlo. Después, la llama no se veía: el vidrio transparente de la cámara escribía profundidad y se dibujaba antes que el plano de la llama. | Revisión del texto frente a las medidas del catálogo, y captura del navegador sin llama aunque la etiqueta accesible indicaba una relación alto/ancho de 1,42. | `sampleNote` calcula el factor con el diámetro o el tamaño publicados (×5,21 para FLEX-005). Se puso `depthWrite:false` en el vidrio y `renderOrder` 1 en la llama. |
 | 34 | v2 · laboratorio 3D | Al pasar FLEX-005 a la Luna, la descripción seguía diciendo «ISS · laboratorio Destiny». | Lectura de la etiqueta accesible en el navegador. | La plataforma publicada solo se muestra en órbita; en otro cuerpo dice «hábitat esquemático». El E2E lo comprueba. |
 | 35 | v2 · hooks | El hook PreToolUse `bloquear-env.mjs` agotó su tiempo y bloqueó un comando que añadía CSS. | Mensaje del hook. | Se comprobó que el CSS no se había añadido antes de repetir el comando, para no duplicarlo. |
+| 44 | v2 · laboratorio 3D | La primera corrección del campo vacío (hallazgo 5 de `/code-review`) solo ignoraba el valor vacío. Como el `<input>` seguía controlado por el valor del modelo, React restauraba el número anterior y el campo no se podía vaciar para reescribirlo. | Subagente de «altura» de `/simplify`. | `NumberField` con borrador local; comprobado en el navegador con teclado real. |
+| 45 | v2 · pruebas | La primera versión de la prueba RNF-11 exigía versión mayor.menor.parche (PostgreSQL publica 17.12) y que el ejemplo no trajera ningún valor, aunque trae valores locales no secretos (`PORT`, `HOST`). El rojo mezclaba esos falsos positivos con los defectos reales. Además, un `sed` sobre la expresión regular perdió las barras invertidas y no aplicó el cambio. | Salida en verde que seguía fallando sobre el árbol corregido. | Se exige versión mayor.menor, secretos vacíos y que ningún valor del ejemplo anule un valor por defecto de compose. La edición se hizo con el editor. El rojo final solo marca los hallazgos 1 y 2. |
