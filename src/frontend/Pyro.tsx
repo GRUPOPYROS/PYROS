@@ -21,6 +21,8 @@ export function PyroFigure() {
 
 const voice = () => typeof window === 'undefined' ? undefined : window.speechSynthesis;
 const Utter = () => typeof window === 'undefined' ? undefined : window.SpeechSynthesisUtterance;
+// Activación de usuario del navegador: speakTip no lee una burbuja automática antes del primer gesto.
+const activated = () => typeof navigator === 'undefined' || (navigator.userActivation?.hasBeenActive ?? true);
 
 export function Pyro({context, prefs, update}: {context: PyroContext; prefs: PyroPrefs; update: (f: (p: PyroPrefs) => PyroPrefs) => void}) {
   const [tip, setTip] = useState<Tip | null>(null);
@@ -31,7 +33,7 @@ export function Pyro({context, prefs, update}: {context: PyroContext; prefs: Pyr
     voice()?.cancel();
     const next = nextTip(context, prefsRef.current);
     setTip(next);
-    if (next) { update(p => markSeen(p, next.id)); speakTip(next, prefsRef.current, voice(), Utter()); }
+    if (next) { update(p => markSeen(p, next.id)); speakTip(next, prefsRef.current, voice(), Utter(), activated()); }
   }, [context, update]);
   if (prefs.hidden) return null;
   const close = () => { voice()?.cancel(); setTip(null); };
@@ -43,7 +45,7 @@ export function Pyro({context, prefs, update}: {context: PyroContext; prefs: Pyr
       <p>{tip.text}</p>
       <div className="pyro-actions">
         <button className="btn primary" onClick={close}>Entendido</button>
-        <button className="btn quiet" aria-pressed={prefs.voice} onClick={() => { if (prefs.voice) voice()?.cancel(); update(p => ({...p, voice: !p.voice})); }}>{prefs.voice ? 'Silenciar' : 'Leer en voz alta'}</button>
+        <button className="btn quiet" aria-pressed={prefs.voice} onClick={() => { if (prefs.voice) voice()?.cancel(); else speakTip(tip, {...prefs, voice: true}, voice(), Utter()); update(p => ({...p, voice: !p.voice})); }}>{prefs.voice ? 'Silenciar' : 'Leer en voz alta'}</button>
         <button className="btn quiet" aria-pressed={prefs.still} onClick={() => update(p => ({...p, still: !p.still}))}>Sin animación</button>
         <button className="text-link" onClick={() => { close(); update(p => ({...p, hidden: true})); }}>Ocultar a Pyro</button>
       </div>

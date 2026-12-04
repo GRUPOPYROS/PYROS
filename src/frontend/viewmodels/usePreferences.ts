@@ -18,6 +18,6 @@ export function useTheme() {
 
 export function usePyroPrefs() {
   const [prefs, setPrefs] = useState<PyroPrefs>(() => parsePrefs(read(PYRO_KEY)));
-  const update = useCallback((change: (p: PyroPrefs) => PyroPrefs) => setPrefs(p => { const n = change(p); write(PYRO_KEY, serializePrefs(n)); return n; }), []);
+  const update = useCallback((change: (p: PyroPrefs) => PyroPrefs) => setPrefs(p => { const n = change(p); if (n !== p) write(PYRO_KEY, serializePrefs(n)); return n; }), []);
   return {prefs, update};
 }

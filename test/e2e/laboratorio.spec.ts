@@ -233,10 +233,12 @@ test('RF-29 · Pyro ofrece la ayuda de cada pantalla una vez, habla solo si se l
   await page.getByRole('navigation',{name:'Módulos'}).getByRole('button',{name:'Escenarios'}).click();
   await expect(pyro.locator('.pyro-bubble')).toContainText('no riesgo');
   expect(await page.evaluate(()=>(window as unknown as {__voz:string[]}).__voz)).toEqual([]);
+  // Activar la voz lee en el acto la burbuja abierta; después, cada burbuja que se abra.
   await pyro.getByRole('button',{name:'Leer en voz alta'}).click();
+  expect(await page.evaluate(()=>(window as unknown as {__voz:string[]}).__voz)).toEqual([expect.stringContaining('no riesgo')]);
   await pyro.getByRole('button',{name:'Cerrar la ayuda de Pyro'}).click();
   await pyro.getByRole('button',{name:'Pyro: ver la ayuda de esta pantalla'}).click();
-  expect(await page.evaluate(()=>(window as unknown as {__voz:string[]}).__voz)).toEqual([expect.stringContaining('no riesgo')]);
+  expect(await page.evaluate(()=>(window as unknown as {__voz:string[]}).__voz)).toHaveLength(2);
   await pyro.getByRole('button',{name:'Ocultar a Pyro'}).click();
   await expect(pyro).toHaveCount(0);
   await page.getByRole('button',{name:'Preferencias: tema y Pyro'}).click();

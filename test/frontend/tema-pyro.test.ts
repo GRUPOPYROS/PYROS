@@ -81,4 +81,7 @@ test('RF-29 · la voz usa la síntesis del navegador solo si el usuario la activ
   assert.equal(speakTip(tip, {...DEFAULT_PREFS, voice: true}, synth, Utter), true);
   assert.deepEqual(calls, ['cancel', `speak:es:${tip.text.slice(0, 8)}`]);
   assert.equal(speakTip(tip, {...DEFAULT_PREFS, voice: true}, undefined, Utter), false, 'sin speechSynthesis no falla');
+  calls.length = 0;
+  assert.equal(speakTip(tip, {...DEFAULT_PREFS, voice: true}, synth, Utter, false), false, 'una burbuja automática no habla antes de que la persona interactúe');
+  assert.deepEqual(calls, []);
 });

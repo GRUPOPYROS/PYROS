@@ -47,9 +47,10 @@ export const serializePrefs = (p: PyroPrefs) => JSON.stringify({hidden: p.hidden
 
 interface Synth { speak(u: {text: string; lang: string}): void; cancel(): void }
 type UtterCtor = new (text: string) => {text: string; lang: string};
-/** Lee la burbuja en voz alta solo si el usuario activó la voz y el navegador ofrece speechSynthesis. */
-export function speakTip(tip: Tip, prefs: PyroPrefs, synth: Synth | undefined, Utter: UtterCtor | undefined): boolean {
-  if (!prefs.voice || !synth || !Utter) return false;
+/** Lee la burbuja en voz alta solo si el usuario activó la voz, el navegador ofrece speechSynthesis y la persona ya
+ * interactuó con la página (`userActive`; una burbuja automática no habla sola al cargar). */
+export function speakTip(tip: Tip, prefs: PyroPrefs, synth: Synth | undefined, Utter: UtterCtor | undefined, userActive = true): boolean {
+  if (!prefs.voice || !userActive || !synth || !Utter) return false;
   synth.cancel();
   const u = new Utter(tip.text);
   u.lang = 'es';
