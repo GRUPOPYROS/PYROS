@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { parseCatalog, parseScenarioSet } from '../../src/data/schema.ts';
-import { BODIES, MODE_LABELS, editScene, flowArrow, gravityArrow, sceneFromRun, sceneFromScenario, sensorLayout, toEngineConditions } from '../../src/sim-engine/scene3d.logic.ts';
+import { BODIES, MODE_LABELS, editScene, fabricPlane, flowArrow, gravityArrow, sceneFromRun, sceneFromScenario, sensorLayout, toEngineConditions } from '../../src/sim-engine/scene3d.logic.ts';
 
 const read = async (p: string) => JSON.parse(await readFile(new URL(p, import.meta.url), 'utf8'));
 const catalog = parseCatalog(await read('../../src/data/catalog.v2.json'));
@@ -73,6 +73,14 @@ test('RF-25 · los sensores se ubican como esquema rotulado SUPUESTO porque las 
   assert.ok(sensors.length >= 3);
   assert.ok(sensors.every(x => x.kind === 'SUPUESTO' && /esquem/i.test(x.note)));
   assert.ok(sensors.some(x => /cámara/i.test(x.label)));
+});
+
+test('RF-25 · el tejido se dibuja con la proporción publicada (10 cm de largo en la escena) o con un tamaño genérico declarado', () => {
+  const plane = (id: string) => fabricPlane(catalog.runs.find(r => r.id === id));
+  assert.deepEqual(plane('SAFFIRE-V-2'), {width: 0.82, length: 1, published: true}, '41 × 50 cm → 8,2 × 10 cm');
+  assert.deepEqual(plane('SAFFIRE-I-1'), {width: Math.round(41 / 94 * 100) / 100, length: 1, published: true});
+  assert.deepEqual(plane('FLEX-005'), {width: 0.4, length: 1, published: false}, 'sin tamaño publicado, 4 × 10 cm genérico');
+  assert.deepEqual(fabricPlane(undefined), {width: 0.4, length: 1, published: false});
 });
 
 test('RF-25 · las condiciones para el motor educativo se recortan a su contrato y sin flujo se usa 0 declarado', () => {

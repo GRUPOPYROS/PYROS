@@ -1,9 +1,7 @@
 /** Lógica pura del laboratorio 3D (RF-25, ADR 0008). Decide qué se dibuja, con qué unidades, de qué fuente y en qué
  * modo declarado. La escena Three.js (`Scene3D.tsx`) solo representa este estado: aquí no hay física nueva. */
-import type { EvidenceKind, Scenario, ScenarioSet } from '../data/schema.ts';
+import type { EvidenceKind, Run, Scenario, ScenarioSet } from '../data/schema.ts';
 import { ENGINE_LIMITS, DEFAULT_CONDITIONS, type Conditions } from './model.ts';
-
-type CatalogRun = {id: string; type: string; investigationId: string; measurements: {key: string; value: string | null; unit: string; sourceId: string; normalized: {value: number; unit: string} | null}[]};
 
 export const MODE_LABELS = {
   datos: 'Visualización de datos experimentales',
@@ -29,9 +27,16 @@ export interface SceneState {
   gravity: Param; oxygen: Param; pressure: Param; flow: Param;
 }
 
-const fmt = (x: number) => x.toLocaleString('es-EC', {maximumFractionDigits: 2});
+export const fmt = (x: number) => x.toLocaleString('es-EC', {maximumFractionDigits: 2});
 
-export function sceneFromRun(run: CatalogRun): SceneState {
+/** Valor publicado de una medición como número positivo y finito; `null` si falta o no es un número. */
+export function measurementNumber(run: Run | undefined, key: string): number | null {
+  const v = run?.measurements.find(m => m.key === key)?.value;
+  const n = v == null ? NaN : Number(v);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+export function sceneFromRun(run: Run): SceneState {
   const m = (key: string): Param => {
     const x = run.measurements.find(v => v.key === key);
     if (!x || x.value === null) return {value: null, unit: key === 'flow' ? 'm/s' : key === 'pressure' ? 'kPa' : '%', kind: 'DATO PUBLICADO', source: x ? `${run.id} · ${x.sourceId}` : null};
@@ -55,7 +60,7 @@ export function sceneFromScenario(s: Scenario, sources: ScenarioSet['sources']):
     gravity: p(s.gravity), oxygen: p(s.oxygen), pressure: p(s.pressure), flow: p(s.flow)};
 }
 
-const RANGES = {
+export const RANGES = {
   oxygen: {min: 0, max: 40, label: 'oxígeno', unit: '%'},
   pressure: {min: 0, max: 200, label: 'presión', unit: 'kPa'},
   flow: {min: 0, max: 2, label: 'flujo', unit: 'm/s'},
@@ -83,6 +88,13 @@ export function gravityArrow(g: number) {
 export function flowArrow(flow: number | null) {
   if (flow === null) return {length: 0, label: 'flujo no reportado'};
   return {length: Math.min(1.2, 0.15 + 2.5 * flow), label: `${fmt(flow)} m/s`};
+}
+
+/** Tejido en unidades de escena: el largo se dibuja con 1 unidad (10 cm) y el ancho conserva la proporción publicada
+ * (ancho/largo). Sin tamaño publicado se usa un rectángulo genérico de 4 × 10 cm, declarado como tal. */
+export function fabricPlane(run: Run | undefined): {width: number; length: number; published: boolean} {
+  const w = measurementNumber(run, 'sampleWidth'), l = measurementNumber(run, 'sampleLength');
+  return w && l ? {width: Math.round(w / l * 100) / 100, length: 1, published: true} : {width: 0.4, length: 1, published: false};
 }
 
 export interface Sensor { id: string; label: string; position: [number, number, number]; kind: EvidenceKind; note: string }

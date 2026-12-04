@@ -5,20 +5,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import type { Catalog, ScenarioSet } from '../data/schema';
+import type { Catalog, Run, ScenarioSet } from '../data/schema';
 import { EvidenceTag } from '../frontend/EvidenceTag';
+import { prefersReducedMotion } from '../frontend/viewmodels/useSimulation';
 import { NX, NY, STEPS_PER_SECOND, sampleField } from './model';
-import { BODIES, MODE_LABELS, editScene, flowArrow, gravityArrow, sceneFromRun, sceneFromScenario, sensorLayout, toEngineConditions, type BodyId, type EditableKey, type SceneState } from './scene3d.logic';
+import { BODIES, MODE_LABELS, RANGES, editScene, fabricPlane, flowArrow, fmt, measurementNumber, gravityArrow, sceneFromRun, sceneFromScenario, sensorLayout, toEngineConditions, type BodyId, type EditableKey, type SceneState } from './scene3d.logic';
 
 const SNAPSHOT_TICK = 5 * STEPS_PER_SECOND;
-/** 1 unidad de escena = 10 cm. La gota se dibuja con 1 cm de diámetro y el tejido con 4 × 10 cm: se declara el factor
- * respecto al tamaño publicado de la corrida. */
-type Run = Catalog['runs'][number];
-const num = (run: Run | undefined, key: string) => { const v = run?.measurements.find(m => m.key === key)?.value; return v == null ? null : Number(v); };
+/** 1 unidad de escena = 10 cm. La gota se dibuja con 1 cm de diámetro y el tejido con 10 cm de largo y la proporción
+ * publicada (`fabricPlane`): se declara el factor respecto al tamaño publicado de la corrida. */
 export function sampleNote(sample: SceneState['sample'], run: Run | undefined): string {
-  const es = (x: number) => x.toLocaleString('es-EC', {maximumFractionDigits: 2});
-  if (sample === 'gota') { const d = num(run, 'initialDiameter'); return d ? `gota ampliada ×${es(10 / d)} (diámetro inicial publicado ${es(d)} mm)` : 'gota ampliada (diámetro no reportado)'; }
-  if (sample === 'tejido') { const w = num(run, 'sampleWidth'), l = num(run, 'sampleLength'); return w && l ? `muestra reducida ×${es(10 / l)} (publicada ${es(w)} × ${es(l)} cm)` : 'muestra de tejido (tamaño no reportado)'; }
+  if (sample === 'gota') { const d = measurementNumber(run, 'initialDiameter'); return d ? `gota ampliada ×${fmt(10 / d)} (diámetro inicial publicado ${fmt(d)} mm)` : 'gota ampliada (diámetro no reportado)'; }
+  if (sample === 'tejido') { const w = measurementNumber(run, 'sampleWidth'), l = measurementNumber(run, 'sampleLength'); return w && l ? `muestra reducida ×${fmt(10 / l)} (publicada ${fmt(w)} × ${fmt(l)} cm)` : 'muestra de tejido genérica de 4 × 10 cm (tamaño no reportado)'; }
   return 'fuente esquemática sin tamaño publicado';
 }
 
@@ -35,7 +33,7 @@ function flameTexture(state: SceneState): {texture: THREE.DataTexture; extinguis
   return {texture, extinguished: field.extinguished, aspect: field.aspect};
 }
 
-function buildScene(state: SceneState, platform: string) {
+function buildScene(state: SceneState, run: Run | undefined) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0b0d10);
   scene.add(new THREE.AmbientLight(0xffffff, 0.55));
@@ -55,10 +53,11 @@ function buildScene(state: SceneState, platform: string) {
   const chamber = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshPhysicalMaterial({color: 0x9cc7e6, transparent: true, opacity: 0.12, roughness: 0.1, depthWrite: false}));
   scene.add(chamber, new THREE.LineSegments(new THREE.EdgesGeometry(chamber.geometry), new THREE.LineBasicMaterial({color: 0x80cced})));
   // Muestra.
+  const fabric = fabricPlane(run);
   const sample = state.sample === 'gota'
     ? new THREE.Mesh(new THREE.SphereGeometry(0.05, 24, 16), new THREE.MeshStandardMaterial({color: 0xd9e6f2}))
     : state.sample === 'tejido'
-      ? new THREE.Mesh(new THREE.PlaneGeometry(0.4, 1.0), new THREE.MeshStandardMaterial({color: 0xe8dcc2, side: THREE.DoubleSide}))
+      ? new THREE.Mesh(new THREE.PlaneGeometry(fabric.width, fabric.length), new THREE.MeshStandardMaterial({color: 0xe8dcc2, side: THREE.DoubleSide}))
       : new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.4, 16), new THREE.MeshStandardMaterial({color: 0xefe6d0}));
   if (state.sample === 'mecha') sample.position.y = -0.35;
   scene.add(sample);
@@ -81,17 +80,19 @@ function buildScene(state: SceneState, platform: string) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.09), new THREE.MeshStandardMaterial({color: 0x9bd8b5}));
     m.position.set(...s.position); m.name = s.id; scene.add(m);
   }
-  scene.userData = {platform};
   return {scene, flame};
 }
 
-function useWebGL() {
-  return useMemo(() => {
-    try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') ?? c.getContext('webgl')); } catch { return false; }
-  }, []);
+/** Campo numérico con borrador local: se puede vaciar y reescribir, y solo un número finito llega a la escena. */
+function NumberField({label, field, value, step, placeholder, onCommit}: {label: string; field: keyof typeof RANGES; value: number | null; step: number; placeholder?: string; onCommit: (key: EditableKey, v: number) => void}) {
+  const [draft, setDraft] = useState(value === null ? '' : String(value));
+  useEffect(() => { setDraft(value === null ? '' : String(value)); }, [value]);
+  const r = RANGES[field];
+  return <label className="label">{label}<input type="number" min={r.min} max={r.max} step={step} value={draft} placeholder={placeholder}
+    onChange={e => { setDraft(e.target.value); const n = e.target.valueAsNumber; if (Number.isFinite(n)) onCommit(field, n); }}/></label>;
 }
 
-function Viewport({state, platform, note, onFallback}: {state: SceneState; platform: string; note: string; onFallback: () => void}) {
+function Viewport({state, platform, note, run, onFallback}: {state: SceneState; platform: string; note: string; run: Run | undefined; onFallback: () => void}) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<{renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; controls: OrbitControls} | null>(null);
   const [aspect, setAspect] = useState<number | null>(null);
@@ -104,7 +105,7 @@ function Viewport({state, platform, note, onFallback}: {state: SceneState; platf
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
     camera.position.set(2.6, 1.6, 3.4);
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    controls.enableDamping = !prefersReducedMotion();
     controls.minDistance = 1.5; controls.maxDistance = 12;
     el.append(renderer.domElement);
     renderer.domElement.setAttribute('aria-hidden', 'true');
@@ -114,12 +115,12 @@ function Viewport({state, platform, note, onFallback}: {state: SceneState; platf
     const ro = new ResizeObserver(resize); ro.observe(el);
     const lost = (e: Event) => { e.preventDefault(); onFallback(); };
     renderer.domElement.addEventListener('webglcontextlost', lost);
-    return () => { ro.disconnect(); renderer.domElement.removeEventListener('webglcontextlost', lost); controls.dispose(); renderer.dispose(); renderer.domElement.remove(); view.current = null; };
+    return () => { ro.disconnect(); renderer.domElement.removeEventListener('webglcontextlost', lost); controls.dispose(); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove(); view.current = null; };
   }, [onFallback]);
   useEffect(() => {
     const v = view.current;
     if (!v) return;
-    const {scene, flame} = buildScene(state, platform);
+    const {scene, flame} = buildScene(state, run);
     setAspect(flame.extinguished ? null : flame.aspect);
     let frame = 0;
     const loop = () => { v.controls.update(); v.renderer.render(scene, v.camera); frame = requestAnimationFrame(loop); };
@@ -129,7 +130,7 @@ function Viewport({state, platform, note, onFallback}: {state: SceneState; platf
       scene.traverse(o => { const m = o as THREE.Mesh; m.geometry?.dispose(); const mat = m.material as THREE.Material | THREE.Material[] | undefined; (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach(x => x.dispose()); });
       flame.texture.dispose();
     };
-  }, [state, platform]);
+  }, [state, run]);
   const preset = (p: [number, number, number]) => { const v = view.current; if (v) { v.camera.position.set(...p); v.controls.target.set(0, 0, 0); v.controls.update(); } };
   return <div className="scene3d-view">
     <div ref={host} className="scene3d-canvas" role="img" aria-label={`Escena 3D esquemática: ${BODIES[state.body].label}, ${platform}, cámara experimental con ${note}. ${aspect === null ? 'Sin llama: oxígeno por debajo del umbral educativo.' : `Llama del motor educativo, relación alto/ancho ${aspect.toFixed(2)}.`}`}/>
@@ -156,8 +157,8 @@ export default function Lab3D({catalog, scenarios}: {catalog: Catalog; scenarios
   const [state, setState] = useState(base);
   const [error, setError] = useState('');
   useEffect(() => { setState(base); setError(''); }, [base]);
-  const webgl = useWebGL();
-  const [fallback, setFallback] = useState(!webgl);
+  // Sin sonda previa: si el navegador no crea el renderizador WebGL o pierde el contexto, `Viewport` pide la tabla.
+  const [fallback, setFallback] = useState(false);
   const onFallback = useCallback(() => setFallback(true), []);
   const run = state.runId ? catalog.runs.find(r => r.id === state.runId) : undefined;
   const note = sampleNote(state.sample, run);
@@ -165,13 +166,14 @@ export default function Lab3D({catalog, scenarios}: {catalog: Catalog; scenarios
   const platform = run && state.body === 'orbita' ? (catalog.investigations.find(i => i.id === run.investigationId)?.platform ?? 'plataforma no reportada') : 'hábitat esquemático';
   const edit = (key: EditableKey, value: number | BodyId) => { try { setState(s => editScene(s, key, value)); setError(''); } catch (e) { setError((e as Error).message); } };
   const g = gravityArrow(state.gravity.value ?? 0), f = flowArrow(state.flow.value);
+  const sensors = sensorLayout(state);
   return <section className="panel lab3d" aria-labelledby="lab3d-title">
     <div className="panel-top"><h2 id="lab3d-title">Laboratorio 3D</h2>
       <p className="modes" aria-live="polite"><span className={'mode mode-' + state.mode}>{MODE_LABELS[state.mode]}</span> <span className="mode mode-off">{MODE_LABELS.validada}</span></p></div>
     <div className="lab3d-grid">
       <div>
         {fallback ? <p className="notice" role="status">Este navegador no ofrece WebGL: se muestran los parámetros de la escena en tabla. Las cámaras 2D siguen disponibles con Canvas 2D.</p>
-          : <Viewport state={state} platform={platform} note={note} onFallback={onFallback}/>}
+          : <Viewport state={state} platform={platform} note={note} run={run} onFallback={onFallback}/>}
         <ul className="legend3d">
           <li><span className="sw sw-g"/> Gravedad: {g.label}</li>
           <li><span className="sw sw-f"/> Flujo de aire: {f.label}</li>
@@ -186,9 +188,9 @@ export default function Lab3D({catalog, scenarios}: {catalog: Catalog; scenarios
         </select></label>
         <label className="label">Entorno<select value={state.body} onChange={e => edit('body', e.target.value as BodyId)}>
           {(Object.keys(BODIES) as BodyId[]).map(b => <option key={b} value={b}>{BODIES[b].label} · {gravityArrow(BODIES[b].g).label}</option>)}</select></label>
-        <label className="label">Oxígeno (%)<input type="number" min={0} max={40} step={0.5} value={state.oxygen.value ?? ''} onChange={e => edit('oxygen', Number(e.target.value))}/></label>
-        <label className="label">Presión (kPa)<input type="number" min={0} max={200} step={0.5} value={state.pressure.value ?? ''} onChange={e => edit('pressure', Number(e.target.value))}/></label>
-        <label className="label">Flujo de aire (m/s)<input type="number" min={0} max={2} step={0.05} value={state.flow.value ?? ''} placeholder="no reportado" onChange={e => edit('flow', Number(e.target.value))}/></label>
+        <NumberField label="Oxígeno (%)" field="oxygen" value={state.oxygen.value} step={0.5} onCommit={edit}/>
+        <NumberField label="Presión (kPa)" field="pressure" value={state.pressure.value} step={0.5} onCommit={edit}/>
+        <NumberField label="Flujo de aire (m/s)" field="flow" value={state.flow.value} step={0.05} placeholder="no reportado" onCommit={edit}/>
         {error && <p className="notice" role="alert">{error}</p>}
         <button className="btn quiet" onClick={() => { setState(base); setError(''); }}>Restaurar {base.runId ?? 'plantilla'}</button>
       </div>
@@ -196,7 +198,7 @@ export default function Lab3D({catalog, scenarios}: {catalog: Catalog; scenarios
     <div className="table-scroll"><table className="breakdown"><caption>Parámetros de la escena: {state.title}</caption>
       <thead><tr><th>Parámetro</th><th>Valor</th><th>Origen</th><th>Fuente</th></tr></thead>
       <tbody><ParamRow label="Gravedad" p={state.gravity}/><ParamRow label="Oxígeno" p={state.oxygen}/><ParamRow label="Presión" p={state.pressure}/><ParamRow label="Flujo de aire" p={state.flow}/></tbody></table></div>
-    <details><summary>Sensores ({sensorLayout(state).length}) · ubicación esquemática</summary><ul>{sensorLayout(state).map(s => <li key={s.id}><EvidenceTag kind={s.kind}/> {s.label}. {s.note}</li>)}</ul></details>
+    <details><summary>Sensores ({sensors.length}) · ubicación esquemática</summary><ul>{sensors.map(s => <li key={s.id}><EvidenceTag kind={s.kind}/> {s.label}. {s.note}</li>)}</ul></details>
     <p className="body-note">Gráficas del ensayo: {run ? `ninguna tabla experimental PSI de ${run.investigationId} está ingerida todavía (ver «Datos PSI»); cuando se ingiera, sus columnas se podrán graficar desde allí.` : 'una plantilla no tiene tabla experimental.'}</p>
   </section>;
 }
