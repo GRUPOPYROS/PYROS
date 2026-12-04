@@ -165,6 +165,7 @@ test('v2 · sin servidor: AI Scientist usa la recuperación local, Datos PSI mue
   expect(errors).toEqual([]);
 });
 test('RF-25 · el laboratorio 3D declara su modo, cambia a la Luna como escenario exploratorio y cita la gravedad',async({page})=>{
+  test.slow(); // WebGL por software (SwiftShader) en paralelo puede superar 45 s bajo carga
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('/');await page.getByRole('button',{name:'Simulación',exact:true}).click();
   await page.getByRole('button',{name:'Laboratorio 3D'}).click();
@@ -196,4 +197,49 @@ test('RF-25 · sin WebGL el laboratorio 3D muestra la tabla de parámetros y el 
   await expect(page.getByRole('status').filter({hasText:'no ofrece WebGL'})).toBeVisible();
   await expect(page.locator('.lab3d canvas')).toHaveCount(0);
   await expect(page.getByRole('row',{name:/Oxígeno/})).toContainText('DATO PUBLICADO');
+});
+test('RF-28 · el tema sigue al sistema, se fija a mano desde Preferencias y se conserva al recargar',async({page})=>{
+  await page.emulateMedia({colorScheme:'dark'});
+  await page.goto('/');
+  const bg=()=>page.evaluate(()=>getComputedStyle(document.body).backgroundColor);
+  expect(await bg()).toBe('rgb(16, 18, 21)');
+  await page.emulateMedia({colorScheme:'light'});
+  expect(await bg()).toBe('rgb(243, 241, 235)');
+  await page.getByRole('button',{name:'Preferencias: tema y Pyro'}).click();
+  const prefs=page.getByRole('dialog',{name:'Preferencias'});
+  await prefs.getByLabel('Oscuro').check();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  expect(await bg()).toBe('rgb(16, 18, 21)');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  await page.getByRole('button',{name:'Preferencias: tema y Pyro'}).click();
+  await prefs.getByLabel('Según el sistema').check();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme',/./);
+  expect(await bg()).toBe('rgb(243, 241, 235)');
+});
+test('RF-29 · Pyro ofrece la ayuda de cada pantalla una vez, habla solo si se le pide y se oculta y recupera',async({page})=>{
+  await page.addInitScript(()=>{
+    const w=window as unknown as {__voz:string[]};w.__voz=[];
+    Object.defineProperty(window,'speechSynthesis',{value:{speak:(u:{text:string})=>w.__voz.push(u.text),cancel:()=>{}},configurable:true});
+  });
+  await page.goto('/');
+  const pyro=page.getByRole('complementary',{name:'Pyro, ayudante'});
+  await expect(pyro.locator('.pyro-bubble')).toContainText('Elige una corrida en A y otra en B');
+  await pyro.getByRole('button',{name:'Entendido'}).click();
+  await expect(pyro.locator('.pyro-bubble')).toHaveCount(0);
+  await page.reload();
+  await expect(pyro.getByRole('button',{name:'Pyro: ver la ayuda de esta pantalla'})).toBeVisible();
+  await expect(pyro.locator('.pyro-bubble')).toHaveCount(0);
+  await page.getByRole('navigation',{name:'Módulos'}).getByRole('button',{name:'Escenarios'}).click();
+  await expect(pyro.locator('.pyro-bubble')).toContainText('no riesgo');
+  expect(await page.evaluate(()=>(window as unknown as {__voz:string[]}).__voz)).toEqual([]);
+  await pyro.getByRole('button',{name:'Leer en voz alta'}).click();
+  await pyro.getByRole('button',{name:'Cerrar la ayuda de Pyro'}).click();
+  await pyro.getByRole('button',{name:'Pyro: ver la ayuda de esta pantalla'}).click();
+  expect(await page.evaluate(()=>(window as unknown as {__voz:string[]}).__voz)).toEqual([expect.stringContaining('no riesgo')]);
+  await pyro.getByRole('button',{name:'Ocultar a Pyro'}).click();
+  await expect(pyro).toHaveCount(0);
+  await page.getByRole('button',{name:'Preferencias: tema y Pyro'}).click();
+  await page.getByRole('dialog',{name:'Preferencias'}).getByLabel('Mostrar a Pyro').check();
+  await expect(pyro.getByRole('button',{name:/Pyro/})).toBeVisible();
 });
