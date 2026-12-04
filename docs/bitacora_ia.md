@@ -494,6 +494,49 @@ El documento pedía leer antes las skills de diseño.
 - Con la ley d² y la tasa publicada, FLEX-006 dura 8,06 s, frente a los 9,6 s del catálogo. La leyenda muestra ambos valores y no los ajusta.
 - El fragmento diferido de `Scene3D` pasa de 569 a unos 624 kB, por el entorno `RoomEnvironment` y el código de la escena.
 
+### v2 · RF-31: HUD dentro del laboratorio y vista desde la cámara de vídeo (2026-12-03, rama `feat/producto-v2`)
+
+**Instrucción recibida.** Sebastián: «el botón de la cámara no me pone en la vista de la cámara»; además, los datos manipulables deben estar dentro del laboratorio, como el HUD de un videojuego.
+
+**Diagnóstico.** El botón «Cámara» encuadraba la cámara de combustión: en español «cámara» nombra el recipiente y el aparato de vídeo. La cámara de vídeo dibujada, además, estaba detrás de la tapa del recipiente y no veía la muestra.
+
+**Qué hizo el agente.**
+- Spec: RF-31, el escenario «Manejar el laboratorio desde el HUD» y su fila de trazabilidad, antes del código.
+- `lab3d.logic.ts` (TDD; rojo en `evidencias/tdd-hud-camara-rojo.txt`, verde en `tdd-hud-camara-verde.txt`):
+  - `VESSEL`, `flowDuct` y `flameAnchorX` sacan de la escena la geometría que necesitan las pruebas;
+  - `videoCamera` coloca la cámara fuera del recipiente, frente a la ventana, apuntando a la muestra; en Saffire, al costado del túnel;
+  - `labViews` da cuatro vistas con nombre inequívoco: Muestra, Cámara de combustión o Túnel de flujo, Cámara de vídeo y Laboratorio;
+  - la vista «Cámara de vídeo» nace medio decímetro delante del objetivo, con su campo de visión (10° para la gota de 2 mm);
+  - las pruebas comprueban que la cámara no tapa la vista del recipiente;
+  - `videoExposure` baja la exposición ante la llama con hollín (SUPUESTO). Esta prueba se escribió junto con el código, sin rojo previo.
+- `lab3d.scene.ts`:
+  - la cámara de vídeo usa esas posiciones, con poste anclado al banco, piloto de grabación y cable al rack;
+  - `setState` cambia oxígeno, presión, flujo y gravedad sin reconstruir el laboratorio: solo se recalculan la llama y los vectores.
+- `Scene3D.tsx` y `console.css`:
+  - HUD superpuesto con cuatro grupos accesibles:
+    - Misión: partir de y entorno;
+    - Parámetros: deslizador, valor exacto, lectura, origen y Restaurar;
+    - Telemetría: gravedad, flujo, tiempo y diámetro;
+    - Vista: vistas con `aria-pressed` y Pausar;
+  - el centro queda libre y el visor de la cámara de vídeo muestra las esquinas del encuadre;
+  - bajo 760 px de ancho, o sin WebGL, los mismos paneles bajan bajo la escena;
+  - todo con tokens: se añaden `--flow` y `--screen-panel`, y la auditoría de contraste suma 6 pares del HUD (86 pares, 0 por debajo).
+
+**Comprobaciones (ejecución automatizada).**
+- Lint y tipos limpios.
+- `npm run test:coverage`: 169/169; 98,95 % de líneas y 90,54 % de ramas (`evidencias/hud-laboratorio3d-cobertura.txt`).
+- E2E completo (escritorio y tablet) con la nueva prueba RF-31 y RF-25 adaptada: 34/34 en 4,8 min (`evidencias/hud-laboratorio3d-e2e.txt`).
+
+**Inspección del agente en el navegador** (capturas `evidencias/hud-laboratorio3d-*.png`, Chromium con SwiftShader a 1440 × 900 y a 700 px):
+- FLEX-005: la vista de vídeo enmarca la gota, la llama azul, la fibra y los encendedores a través de la ventana.
+- SAFFIRE-V-2: la cámara filma la llama en oblicuo desde el costado del túnel.
+- En ancho estrecho, los paneles quedan bajo la escena.
+
+**Límite.**
+- La posición de la cámara y la exposición son esquemáticas.
+- En Saffire, vista casi de canto, la llama sigue cerca de saturar, porque la emisión se integra a lo ancho de los 41 cm del tejido.
+- La burbuja de Pyro puede cubrir la esquina inferior derecha de la escena; por eso el panel Vista va al centro.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso
@@ -548,3 +591,6 @@ El documento pedía leer antes las skills de diseño.
 | 46 | v2 · laboratorio 3D | Primera versión de la llama en volumen: se trazaba desde las caras traseras de la caja. Donde esas caras quedaban detrás del tejido opaco, la prueba de profundidad descartaba el rayo entero, y en Saffire solo se veía un resplandor en un borde. | Captura del navegador con la etiqueta accesible indicando llama. | Se traza desde las caras frontales, y desde las traseras solo si la cámara está dentro del volumen. El rayo se corta en el plano del tejido. |
 | 47 | v2 · laboratorio 3D | La cámara de combustión de vidrio casi transparente se leía como «anillos flotantes», y su interior metálico brillante ocultaba la llama azul y tenue del metanol. | Capturas del navegador. | Recipiente metálico con una ventana frontal e interior negro mate; la intensidad de cada paleta se ajustó mirando la escena. |
 | 48 | v2 · pruebas | Con WebGL por software (SwiftShader), montar la escena ocupó el hilo principal 5 s: el E2E RF-25 no encontraba el panel. Además, un heredoc volvió a perder las barras invertidas de una expresión regular del E2E, y el hook `bloquear-env` agotó su tiempo una vez y bloqueó un comando (no se ejecutó). | Salida del E2E, medición con Playwright (5010 ms hasta ver el panel) y comprobación del final de la bitácora. | Modo de bajo coste ante renderizador por software, `PCFShadowMap` (el suave ya no existe en three 0.187) y 20 s de margen en el primer `expect`. El E2E y la bitácora se editaron con el editor. |
+| 49 | v2 · laboratorio 3D | RF-30 nombró «Cámara» a la vista de la cámara de combustión, ambigua en español. La cámara de vídeo dibujada estaba detrás de la tapa del recipiente: no podía ver la muestra. | Reporte de Sebastián: el botón no lo ponía en la vista de la cámara. | Vistas con nombre inequívoco y posición de la cámara calculada en la lógica, con pruebas: fuera del recipiente, frente a la ventana y sin tapar la vista del recipiente. |
+| 50 | v2 · laboratorio 3D | Primera colocación de la cámara de Saffire, sobre el túnel: miraba a lo largo de la columna de la llama y la imagen salía blanca y saturada. Un heredoc volvió a borrar las barras invertidas de una expresión regular del E2E nuevo. | Captura con Playwright y revisión del E2E antes de ejecutarlo. | La cámara pasa al costado del túnel, con exposición propia de la vista. La expresión regular se corrigió con el editor. |
+| 51 | v2 · pruebas | Con el HUD, el lienzo ocupa todo el ancho (1254 × 729 px en escritorio). Con SwiftShader, el E2E RF-31 de escritorio agotó los 135 s en el último paso; la suite tardó 10,8 min, con 33/34. | Salida del E2E y contexto del error (la página ya estaba en Marte con 30 % de O₂). | Con renderizador por software, la escena se dibuja a media resolución. RF-25, RF-30 y RF-31: 8/8 en 1,7 min; suite completa: 34/34 en 4,8 min. |
