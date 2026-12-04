@@ -75,12 +75,12 @@ test('RF-25 · los sensores se ubican como esquema rotulado SUPUESTO porque las 
   assert.ok(sensors.some(x => /cámara/i.test(x.label)));
 });
 
-test('RF-25 · el tejido se dibuja con la proporción publicada (10 cm de largo en la escena) o con un tamaño genérico declarado', () => {
+test('RF-25 · el tejido se dibuja a escala real (1 unidad = 10 cm) o con un tamaño genérico declarado', () => {
   const plane = (id: string) => fabricPlane(catalog.runs.find(r => r.id === id));
-  assert.deepEqual(plane('SAFFIRE-V-2'), {width: 0.82, length: 1, published: true}, '41 × 50 cm → 8,2 × 10 cm');
-  assert.deepEqual(plane('SAFFIRE-I-1'), {width: Math.round(41 / 94 * 100) / 100, length: 1, published: true});
-  assert.deepEqual(plane('FLEX-005'), {width: 0.4, length: 1, published: false}, 'sin tamaño publicado, 4 × 10 cm genérico');
-  assert.deepEqual(fabricPlane(undefined), {width: 0.4, length: 1, published: false});
+  assert.deepEqual(plane('SAFFIRE-V-2'), {width: 4.1, length: 5, published: true}, '41 × 50 cm');
+  assert.deepEqual(plane('SAFFIRE-I-1'), {width: 4.1, length: 9.4, published: true}, '41 × 94 cm');
+  assert.deepEqual(plane('FLEX-005'), {width: 4, length: 5, published: false}, 'sin tamaño publicado, 40 × 50 cm genérico');
+  assert.deepEqual(fabricPlane(undefined), {width: 4, length: 5, published: false});
 });
 
 test('RF-25 · las condiciones para el motor educativo se recortan a su contrato y sin flujo se usa 0 declarado', () => {

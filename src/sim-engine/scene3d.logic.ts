@@ -90,22 +90,22 @@ export function flowArrow(flow: number | null) {
   return {length: Math.min(1.2, 0.15 + 2.5 * flow), label: `${fmt(flow)} m/s`};
 }
 
-/** Tejido en unidades de escena: el largo se dibuja con 1 unidad (10 cm) y el ancho conserva la proporción publicada
- * (ancho/largo). Sin tamaño publicado se usa un rectángulo genérico de 4 × 10 cm, declarado como tal. */
+/** Tejido a escala real en unidades de escena (1 unidad = 10 cm). Sin tamaño publicado se usa un rectángulo genérico
+ * de 40 × 50 cm, declarado como tal. */
 export function fabricPlane(run: Run | undefined): {width: number; length: number; published: boolean} {
   const w = measurementNumber(run, 'sampleWidth'), l = measurementNumber(run, 'sampleLength');
-  return w && l ? {width: Math.round(w / l * 100) / 100, length: 1, published: true} : {width: 0.4, length: 1, published: false};
+  return w && l ? {width: w / 10, length: l / 10, published: true} : {width: 4, length: 5, published: false};
 }
 
-export interface Sensor { id: string; label: string; position: [number, number, number]; kind: EvidenceKind; note: string }
+export interface Sensor { id: string; label: string; kind: EvidenceKind; note: string }
 /** Las fuentes integradas no reportan la posición de los sensores: se dibujan en un esquema genérico rotulado SUPUESTO. */
 export function sensorLayout(s: SceneState): Sensor[] {
   const note = 'Ubicación esquemática: las fuentes integradas no reportan la posición del sensor.';
   return [
-    {id: 'camara', label: 'Cámara de vídeo', position: [0, 0.1, 0.95], kind: 'SUPUESTO', note},
-    {id: 'o2', label: 'Sensor de O₂', position: [-0.7, 0.45, -0.3], kind: 'SUPUESTO', note},
-    {id: 'presion', label: 'Transductor de presión', position: [0.7, 0.45, -0.3], kind: 'SUPUESTO', note},
-    ...(s.sample === 'tejido' ? [{id: 'flujo', label: 'Anemómetro (flujo de aire)', position: [-0.9, -0.2, 0] as [number, number, number], kind: 'SUPUESTO' as const, note}] : []),
+    {id: 'camara', label: 'Cámara de vídeo', kind: 'SUPUESTO', note},
+    {id: 'o2', label: 'Sensor de O₂', kind: 'SUPUESTO', note},
+    {id: 'presion', label: 'Transductor de presión', kind: 'SUPUESTO', note},
+    ...(s.sample === 'tejido' ? [{id: 'flujo', label: 'Anemómetro (flujo de aire)', kind: 'SUPUESTO' as const, note}] : []),
   ];
 }
 
