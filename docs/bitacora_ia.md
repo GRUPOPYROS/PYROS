@@ -537,6 +537,45 @@ El documento pedía leer antes las skills de diseño.
 - En Saffire, vista casi de canto, la llama sigue cerca de saturar, porque la emisión se integra a lo ancho de los 41 cm del tejido.
 - La burbuja de Pyro puede cubrir la esquina inferior derecha de la escena; por eso el panel Vista va al centro.
 
+### v2 · RNF-12: diseño responsive y sensación nativa (2026-12-03, rama `feat/producto-v2`)
+
+**Instrucción recibida.** Sebastián: usar las skills de Emil, taste e impeccable para mejorar el diseño de toda la página y asegurar que sea responsive en cualquier pantalla.
+
+**Skills y alcance.**
+- impeccable (`polish` y `adapt`, modo Operate): refinamiento que conserva la identidad de instrumento científico, el fondo grafito, los tokens y el contraste AA. No es un rediseño. Se conservan los rótulos en mayúsculas y las barras laterales de color por canal.
+- emil (`mobile-native`, `animate`): sin resaltado gris al tocar, `text-size-adjust`, hover solo con puntero fino, respuesta al pulsar con `:active` (escala 0,97, 120 ms, ease-out, sin transformación con movimiento reducido), campos de 16 px en pantalla táctil, `viewport-fit=cover` y márgenes `env(safe-area-inset-*)`, `user-select: none` solo en controles.
+- taste: su flujo y su puerta de cierre están pensados para páginas de marketing; aquí solo se aplicaron sus reglas generales (sin desbordamiento horizontal, objetivos táctiles, foco visible).
+
+**Diagnóstico** (auditoría con Playwright de 7 módulos, laboratorio 3D y modo jurado, de 320 a 2560 px):
+- a 320 y 390 px, Cuaderno y Preferencias se solapaban en la cabecera;
+- a 1440 px, «Cuenta» quedaba oculto tras el borde de la navegación, sin indicio de que había más módulos;
+- en táctil: selectores de 28 px, botones de evidencia de 15 × 19 px, filas del ranking de 37 px y selectores de entorno con letra menor de 16 px (el navegador acerca la página al enfocarlos);
+- títulos de panel con tamaños distintos, relleno doble en varios paneles, IDs del explorador partidos y la tabla de parámetros del laboratorio 3D más ancha que el teléfono.
+
+**Qué hizo el agente.**
+- Spec: RNF-12, el escenario «Usar PYROS en cualquier pantalla» y su fila de trazabilidad, antes del código.
+- TDD: `test/e2e/responsive.spec.ts` recorre 320, 390, 768, 1024, 1280, 1440 y 2560 px (táctil por debajo de 1024) y mide desbordamiento, solapes de cabecera, módulos ocultos, módulo activo a la vista y controles táctiles de 44 px en todos los módulos y en el laboratorio 3D. Rojo en `evidencias/tdd-responsive-rojo.txt`, verde en `tdd-responsive-verde.txt`.
+- `App.tsx`: `useNavOverflow` marca con `data-more` si la navegación tiene más módulos a un lado y centra el módulo activo al cambiar. En teléfonos estrechos, la tarjeta del registro dice «Registro» junto a su letra, sin repetirla.
+- `console.css` y `simulation.css`:
+  - cabecera en rejilla en teléfono; separaciones con `clamp()` en escritorio; los siete módulos caben desde 1280 px y por debajo la navegación se desplaza con desvanecido en el borde y `scroll-snap`;
+  - «Cuaderno» muestra solo el icono por debajo de 1280 px, con nombre accesible y `title`;
+  - títulos de panel unificados (24 px, fuente de display), sin relleno doble, lista de corridas en rejilla con ID en una línea, ranking fijo al desplazar en escritorio, desglose del laboratorio 3D apilado en teléfono;
+  - con puntero grueso, mínimo de 44 × 44 px en botones, selectores, deslizadores, casillas, resúmenes y referencias de evidencia, y campos de 16 px.
+- `index.html`: `viewport-fit=cover`. No se desactiva el zoom.
+
+**Comprobaciones (ejecución automatizada).**
+- Lint y tipos limpios; `npm run test:coverage`: 169/169; auditoría de contraste: 86 pares, 0 por debajo de su mínimo; build correcto.
+- E2E completo (escritorio y tablet, con RNF-12): 35/35 en 3,1 min; RNF-12 se omite en el proyecto tablet porque crea sus propios contextos (`evidencias/responsive-e2e.txt`).
+- Auditoría final con Playwright a 320, 390, 768, 1280 y 2560 px: desbordamiento 0 en los 7 módulos, el laboratorio 3D y el modo jurado.
+
+**Inspección del agente** (capturas de Chromium en `evidencias/responsive-*.png`): sin desplazamiento horizontal en ningún ancho; cabecera sin solapes; cámaras lado a lado a 768 px; «A Registro» en una línea a 320 px (antes y después en `responsive-320-comparador-antes.png` y `responsive-320-comparador.png`).
+
+**Límite.**
+- No se probó en un dispositivo físico. La emulación táctil de Chromium no reproduce el hover pegado, el zoom de iOS, las áreas seguras ni el teclado en pantalla; hay que confirmarlo en un teléfono real.
+- La matriz experimental se desplaza dentro de su caja a 320 px; la página no.
+- El botón flotante de Pyro puede cubrir la esquina de una tarjeta en teléfono.
+- Los enlaces PSI dentro de la tabla de Datos PSI miden 43 × 19 px, por debajo de los 44 px de los demás controles; no se verificó la excepción por espaciado de WCAG 2.5.8.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso
@@ -594,3 +633,5 @@ El documento pedía leer antes las skills de diseño.
 | 49 | v2 · laboratorio 3D | RF-30 nombró «Cámara» a la vista de la cámara de combustión, ambigua en español. La cámara de vídeo dibujada estaba detrás de la tapa del recipiente: no podía ver la muestra. | Reporte de Sebastián: el botón no lo ponía en la vista de la cámara. | Vistas con nombre inequívoco y posición de la cámara calculada en la lógica, con pruebas: fuera del recipiente, frente a la ventana y sin tapar la vista del recipiente. |
 | 50 | v2 · laboratorio 3D | Primera colocación de la cámara de Saffire, sobre el túnel: miraba a lo largo de la columna de la llama y la imagen salía blanca y saturada. Un heredoc volvió a borrar las barras invertidas de una expresión regular del E2E nuevo. | Captura con Playwright y revisión del E2E antes de ejecutarlo. | La cámara pasa al costado del túnel, con exposición propia de la vista. La expresión regular se corrigió con el editor. |
 | 51 | v2 · pruebas | Con el HUD, el lienzo ocupa todo el ancho (1254 × 729 px en escritorio). Con SwiftShader, el E2E RF-31 de escritorio agotó los 135 s en el último paso; la suite tardó 10,8 min, con 33/34. | Salida del E2E y contexto del error (la página ya estaba en Marte con 30 % de O₂). | Con renderizador por software, la escena se dibuja a media resolución. RF-25, RF-30 y RF-31: 8/8 en 1,7 min; suite completa: 34/34 en 4,8 min. |
+| 52 | v2 · RNF-12 | La primera versión del E2E responsive pulsaba «Laboratorio 3D» con la página aún en Cuenta: el botón no existía y la prueba esperó hasta agotar los 5 min (8 min de suite). Antes, un `expect` estricto detenía la prueba en el primer fallo y ocultaba el resto. | Salida del E2E rojo. | La prueba vuelve a Simulación antes de abrir el laboratorio y usa `expect.soft` para listar todos los fallos: 19 s. |
+| 53 | v2 · RNF-12 | Al separar los módulos con un `gap` global en `.bar-inner`, la regla pisaba la rejilla de la cabecera móvil. Además, Preferencias heredaba `margin-left: auto` de `.notebook-btn` y quedaba lejos de Cuaderno en escritorio. | Capturas de la cabecera a 390, 1280, 1440 y 2560 px. | El `gap` pasa a una consulta desde 581 px y Preferencias recibe un margen que compensa ese `gap`. |
