@@ -22,7 +22,7 @@ Esta guía es para el equipo. El agente **no** crea cuentas, no contrata servido
 2. **Clonar** el repositorio en la rama o etiqueta que se vaya a publicar.
 3. **Configurar el entorno.** Copia el archivo de ejemplo de variables (`.env.example`) a uno propio junto a `docker-compose.yml` y rellena:
    - `PUBLIC_ORIGIN`: el origen público exacto, por ejemplo `https://pyros.example.org`. Se usa para CSRF y `Origin`.
-   - `POSTGRES_PASSWORD` y `QUOTA_SALT`: valores largos y aleatorios, por ejemplo `openssl rand -base64 32`.
+   - `POSTGRES_PASSWORD` y `QUOTA_SALT`: valores largos y aleatorios en hexadecimal, por ejemplo `openssl rand -hex 32`. La contraseña va dentro de `DATABASE_URL`, así que no debe llevar caracteres reservados de URL (`/`, `+`, `=`, `@`, `:`), que sí produce Base64.
    - `GOOGLE_CLIENT_ID` y `ADMIN_EMAILS`, si se activan las cuentas.
 
    Nunca lo subas al repositorio ni lo pegues en un chat o un PR.
