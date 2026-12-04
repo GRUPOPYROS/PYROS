@@ -197,6 +197,12 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Cuando consulto /api/health
     Entonces veo el estado de la base de datos y del proveedor de IA sin datos personales
 
+  Escenario: Revisar costes
+    Dado el despliegue descrito con PostgreSQL, API y Ollama en un servidor
+    Cuando reviso docs/costes.md
+    Entonces cada precio cita su página oficial y la fecha de lectura
+    Y el total mensual estimado no supera unos USD 30, con los puntos sin confirmar marcados como PENDIENTE
+
   Escenario: Usar PYROS sin servidor
     Dado el build estático servido sin la API de PYROS
     Cuando abro AI Scientist, Datos PSI y Cuenta
