@@ -449,6 +449,51 @@ El documento pedía leer antes las skills de diseño.
 
 **Límite (PENDIENTE).** Los mismos que en los pendientes 6 y 7 para Docker. Además, falta escuchar la voz real de Pyro, y el inicio de sesión con Google no se probó con un ID de cliente real.
 
+### v2 · RF-30: laboratorio 3D completo y llama en volumen (2026-12-03, rama `feat/producto-v2`)
+
+**Instrucción recibida.** Sebastián, con una captura del laboratorio 3D: «la simulación 3D está terrible», debe ser un laboratorio completo y no un cubo vacío, con el fuego y todo «físicamente realista», en 3D y no como un PNG.
+
+**Decisión sobre «físicamente realista».**
+- Se mantiene el motor educativo como única fuente de la forma de la llama, porque PYROS no tiene un modelo de combustión validado. La vista sigue rotulada «Simulación física validada: no disponible».
+- Lo realista se apoya en:
+  - escala real (1 unidad = 10 cm);
+  - datos publicados del catálogo (ley d² con la tasa de combustión de FLEX hasta el diámetro de extinción, y longitud de llama estable de Saffire);
+  - la llama como volumen 3D animado paso a paso por el motor, en vez de una textura plana.
+- Lo que el catálogo no reporta se declara SUPUESTO en la leyenda: el tamaño de la llama de la gota, el color según el combustible y la posición de la llama en el tejido.
+
+**Qué hizo el agente.**
+- Spec: RF-30 con su escenario «Ver la llama en volumen» y su fila de trazabilidad, antes del código.
+- `lab3d.logic.ts` (TDD, 6 pruebas): ley d² y reloj de quema, tamaño publicado o SUPUESTO, caja del volumen alineada con la fuente del motor (`SOURCE_Y`, ahora exportada), paleta por combustible y equipo rotulado como esquema.
+- `lab3d.scene.ts`:
+  - módulo octogonal con racks, luces, pasamanos, escotillas y una ventana al exterior (la Tierra desde órbita, o el suelo de la Luna, Marte o la Tierra);
+  - rack con banco extraíble;
+  - para gota y mecha: cámara de combustión metálica con ventana, interior negro mate, agujas y fibra, encendedores de hilo caliente, cámara de vídeo, sensor de O₂, manómetro y cables;
+  - para Saffire: túnel de flujo con ventilador que gira, tejido a escala real con su marco, zona quemada y anemómetro;
+  - llama trazada por rayos sobre el campo del motor: revolución para gota y mecha, extrusión a lo ancho para el tejido;
+  - luz puntual de la llama.
+- `Scene3D.tsx`:
+  - render bajo demanda: solo cuando la cámara se mueve o el motor avanza un paso de 1/12 s;
+  - vistas Muestra, Cámara y Laboratorio, botón Pausar/Reanudar e indicador de tiempo y diámetro;
+  - con «reducir movimiento», empieza en pausa;
+  - modo de bajo coste con renderizador por software (sin entorno ni sombras y menos pasos).
+- `fabricPlane` pasa a escala real (TDD: `tdd-escena3d-escala-rojo/verde.txt`).
+
+**Comprobaciones (ejecución automatizada).**
+- Lint y tipos limpios.
+- `npm run test:coverage`: 167/167; 98,93 % de líneas y 90,61 % de ramas.
+- E2E completo (escritorio y tablet): 32/32 en 4,5 min; RF-25 y RF-30 repetidos tras el último ajuste: 6/6 (`evidencias/laboratorio3d-completo.txt`).
+
+**Inspección del agente en el navegador** (capturas `evidencias/laboratorio3d-*.png`):
+- FLEX-005 en órbita: la gota se consume de 1,92 a 0,81 mm y la llama azul y esférica rodea la gota.
+- En la Luna, la misma llama se alarga hacia arriba por la flotación del motor.
+- SAFFIRE-V-2: banda amarilla y naranja a lo ancho del tejido, aguas abajo de la zona quemada.
+
+**Límite.**
+- Es un modelo educativo, no una simulación validada.
+- La geometría del equipo es esquemática: las fuentes no describen el hardware de FLEX ni de Saffire.
+- Con la ley d² y la tasa publicada, FLEX-006 dura 8,06 s, frente a los 9,6 s del catálogo. La leyenda muestra ambos valores y no los ajusta.
+- El fragmento diferido de `Scene3D` pasa de 569 a unos 624 kB, por el entorno `RoomEnvironment` y el código de la escena.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso
@@ -500,3 +545,6 @@ El documento pedía leer antes las skills de diseño.
 | 35 | v2 · hooks | El hook PreToolUse `bloquear-env.mjs` agotó su tiempo y bloqueó un comando que añadía CSS. | Mensaje del hook. | Se comprobó que el CSS no se había añadido antes de repetir el comando, para no duplicarlo. |
 | 44 | v2 · laboratorio 3D | La primera corrección del campo vacío (hallazgo 5 de `/code-review`) solo ignoraba el valor vacío. Como el `<input>` seguía controlado por el valor del modelo, React restauraba el número anterior y el campo no se podía vaciar para reescribirlo. | Subagente de «altura» de `/simplify`. | `NumberField` con borrador local; comprobado en el navegador con teclado real. |
 | 45 | v2 · pruebas | La primera versión de la prueba RNF-11 exigía versión mayor.menor.parche (PostgreSQL publica 17.12) y que el ejemplo no trajera ningún valor, aunque trae valores locales no secretos (`PORT`, `HOST`). El rojo mezclaba esos falsos positivos con los defectos reales. Además, un `sed` sobre la expresión regular perdió las barras invertidas y no aplicó el cambio. | Salida en verde que seguía fallando sobre el árbol corregido. | Se exige versión mayor.menor, secretos vacíos y que ningún valor del ejemplo anule un valor por defecto de compose. La edición se hizo con el editor. El rojo final solo marca los hallazgos 1 y 2. |
+| 46 | v2 · laboratorio 3D | Primera versión de la llama en volumen: se trazaba desde las caras traseras de la caja. Donde esas caras quedaban detrás del tejido opaco, la prueba de profundidad descartaba el rayo entero, y en Saffire solo se veía un resplandor en un borde. | Captura del navegador con la etiqueta accesible indicando llama. | Se traza desde las caras frontales, y desde las traseras solo si la cámara está dentro del volumen. El rayo se corta en el plano del tejido. |
+| 47 | v2 · laboratorio 3D | La cámara de combustión de vidrio casi transparente se leía como «anillos flotantes», y su interior metálico brillante ocultaba la llama azul y tenue del metanol. | Capturas del navegador. | Recipiente metálico con una ventana frontal e interior negro mate; la intensidad de cada paleta se ajustó mirando la escena. |
+| 48 | v2 · pruebas | Con WebGL por software (SwiftShader), montar la escena ocupó el hilo principal 5 s: el E2E RF-25 no encontraba el panel. Además, un heredoc volvió a perder las barras invertidas de una expresión regular del E2E, y el hook `bloquear-env` agotó su tiempo una vez y bloqueó un comando (no se ejecutó). | Salida del E2E, medición con Playwright (5010 ms hasta ver el panel) y comprobación del final de la bitácora. | Modo de bajo coste ante renderizador por software, `PCFShadowMap` (el suave ya no existe en three 0.187) y 20 s de margen en el primer `expect`. El E2E y la bitácora se editaron con el editor. |
