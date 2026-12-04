@@ -67,7 +67,7 @@ function SourceView({record,source}:{record:Experiment;source:Citation}){
 type OpenRef = (rec:Experiment,id?:string)=>void;
 function Selector({slot,record,change,open}:{slot:'A'|'B';record:Experiment;change:(id:string)=>void;open:OpenRef}) {
   return <section className={'pair-card slot-'+slot.toLowerCase()}>
-    <div className="pair-head"><span className="eyebrow"><i>{slot}</i> Registro {slot}</span><button className="text-link" aria-label={'Abrir fuente de '+record.id} onClick={()=>open(record)}><Icon name="source" size={14}/> Fuente</button></div>
+    <div className="pair-head"><span className="eyebrow"><i>{slot}</i> Registro<span className="slot-dup"> {slot}</span></span><button className="text-link" aria-label={'Abrir fuente de '+record.id} onClick={()=>open(record)}><Icon name="source" size={14}/> Fuente</button></div>
     <div className="select-wrap"><select aria-label={'Registro '+slot} value={record.id} onChange={e=>change(e.target.value)}>{records.map(r=><option key={r.id} value={r.id}>{r.id}</option>)}</select><Icon name="chevron"/></div>
     <p className="pair-meta">{record.fuel} <span>·</span> {record.type} <span>·</span> {record.platform}</p>
   </section>
@@ -113,6 +113,26 @@ function Scientist({a,b,openRef,checking=false}:{a:Experiment;b:Experiment;openR
     {answer&&<article className="response" aria-live="polite"><span className="eyebrow">Respuesta sobre los registros</span><h3>{asked}</h3><p>{answer.text}</p><div className="row-actions">{answer.citations.map(c=><button key={c.recordId+c.sourceId} className="btn quiet" onClick={()=>openRef(c)}><Icon name="source"/> {c.recordId} · Fragmento</button>)}</div>
     {answer.citations.length>1&&<button className="text-link" disabled={ranking} onClick={reorder}>Ordenar fuentes con Ollama <Icon name="spark" size={12}/></button>}{rankStatus&&<p className="body-note" role="status">{rankStatus}</p>}</article>}</section></main>
 }
+/** RNF-12 · Si los módulos no caben, la navegación se desplaza: marca hacia qué lado quedan más y deja a la vista el activo. */
+function useNavOverflow(active:string){
+  const ref=useRef<HTMLElement>(null);
+  useEffect(()=>{
+    const nav=ref.current;
+    if(!nav) return;
+    const mark=()=>{const start=nav.scrollLeft>2,end=nav.scrollLeft+nav.clientWidth<nav.scrollWidth-2;if(start&&end)nav.dataset.more='both';else if(start)nav.dataset.more='start';else if(end)nav.dataset.more='end';else delete nav.dataset.more;};
+    mark();
+    nav.addEventListener('scroll',mark,{passive:true});
+    const ro=new ResizeObserver(mark);ro.observe(nav);
+    return ()=>{nav.removeEventListener('scroll',mark);ro.disconnect();};
+  },[]);
+  useEffect(()=>{
+    const nav=ref.current,btn=nav?.querySelector<HTMLElement>('[aria-current]');
+    if(!nav||!btn||nav.scrollWidth<=nav.clientWidth) return;
+    const left=btn.offsetLeft-nav.offsetLeft-(nav.clientWidth-btn.offsetWidth)/2;
+    nav.scrollTo({left,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  },[active]);
+  return ref;
+}
 export default function App() {
   const initialJury=location.hash==='#jurado'||new URLSearchParams(location.search).has('jurado');
   const [page,setPage]=useState<Page>(initialJury?'simulation':'research'),[jury,setJury]=useState(initialJury);
@@ -121,12 +141,13 @@ export default function App() {
   const {pair,a,b,history,loading,saving,notice,choose,restore,save}=useComparison(records);
   const server=useServer();
   const {theme,setTheme}=useTheme(),{prefs:pyroPrefs,update:updatePyro}=usePyroPrefs();
+  const navRef=useNavOverflow(page);
   const pyroContext:PyroContext=jury?'jury':page==='simulation'&&simView==='3d'?'simulation-3d':page;
   function navigate(dest:Page,isJury=false){setJury(isJury);setPage(dest);setOverlay(null);window.scrollTo({top:0});}
   function open(rec:Experiment,sourceId=rec.sources[0]?.id){if(sourceId)setOverlay({recordId:rec.id,sourceId})}
   const sourceRecord=typeof overlay==='object' && overlay ? records.find(r=>r.id===overlay.recordId) : undefined;
   const citation=sourceRecord && typeof overlay==='object' && overlay ? sourceRecord.sources.find(s=>s.id===overlay.sourceId) : undefined;
-  return <div className="pyros"><a className="skip" href="#main">Saltar al contenido</a><header className="app-bar"><div className="bar-inner wrap"><button className="logo-btn" aria-label="PYROS, inicio" onClick={()=>navigate('research')}><Logo/></button><nav aria-label="Módulos">{(['research','explorer','ranking','simulation','scientist','datos','cuenta'] as const).map((dest,i)=><button key={dest} aria-current={page===dest?'page':undefined} onClick={()=>navigate(dest)}><Icon name={(['chart','layers','filter','orbit','spark','data','user'] as const)[i]}/>{names[dest]}</button>)}</nav><button className="notebook-btn" onClick={()=>setOverlay('notebook')}><Icon name="book"/><span>Cuaderno</span>{history.length>0&&<small>{history.length}</small>}</button><button className="notebook-btn prefs-btn" popoverTarget="preferencias" aria-label="Preferencias: tema y Pyro" title="Preferencias"><Icon name="sliders"/></button></div></header>
+  return <div className="pyros"><a className="skip" href="#main">Saltar al contenido</a><header className="app-bar"><div className="bar-inner wrap"><button className="logo-btn" aria-label="PYROS, inicio" onClick={()=>navigate('research')}><Logo/></button><nav ref={navRef} aria-label="Módulos">{(['research','explorer','ranking','simulation','scientist','datos','cuenta'] as const).map((dest,i)=><button key={dest} aria-current={page===dest?'page':undefined} onClick={()=>navigate(dest)}><Icon name={(['chart','layers','filter','orbit','spark','data','user'] as const)[i]}/>{names[dest]}</button>)}</nav><button className="notebook-btn" title="Cuaderno" onClick={()=>setOverlay('notebook')}><Icon name="book"/><span>Cuaderno</span>{history.length>0&&<small>{history.length}</small>}</button><button className="notebook-btn prefs-btn" popoverTarget="preferencias" aria-label="Preferencias: tema y Pyro" title="Preferencias"><Icon name="sliders"/></button></div></header>
     {page==='research'&&<main id="main" className="wrap research"><section className="research-hero"><div className="hero-copy"><span className="eyebrow"><span className="pulse"/> Laboratorio de combustión</span><h1>Fuego en <em>microgravedad.</em></h1><p>Compara experimentos de la NASA y descubre qué sucede con una llama cuando cambia la gravedad.</p><button className="btn primary jury" onClick={()=>navigate('simulation',true)}><Icon name="play" size={13}/> Modo jurado <span aria-hidden="true">/</span><small>Predice y comprueba</small></button></div><div className="hero-visual"><img src="./media/flame-design.png" alt="Llama esférica con puntos brillantes de hollín en el experimento Flame Design de la ISS."/><i className="reticle r1"/><i className="reticle r2"/><a href={heroSource} target="_blank" rel="noreferrer">Flame Design · ISS, 2020 · NASA <Icon name="out" size={11}/></a></div></section>
       <div className="section-heading"><div><span className="eyebrow"><span className="micro-rule"/> NASA Research Center</span><h2>Comparador de corridas</h2></div><div className="row-actions"><button className="btn quiet" onClick={()=>setOverlay('catalog')}><Icon name="filter"/> Catálogo <span className="n-count">{records.length}</span></button><button className="btn outline" disabled={loading||saving} onClick={save}><Icon name="save"/>{saving?'Guardando…':'Guardar comparación'}</button></div></div>
       {(notice||loading)&&<p className="notice" role="status">{notice||(loading?'Abriendo cuaderno…':'')}</p>}
