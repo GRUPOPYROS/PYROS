@@ -19,6 +19,11 @@ import { AccountView } from './AccountView';
 const PsiDataView = lazy(() => import('./PsiDataView'));
 // Three.js solo se descarga al abrir el laboratorio 3D (ADR 0008).
 const Lab3D = lazy(() => import('../sim-engine/Scene3D'));
+import { Pyro } from './Pyro';
+import { Preferences } from './Preferences';
+import { usePyroPrefs, useTheme } from './viewmodels/usePreferences';
+import type { PyroContext } from './viewmodels/pyro.logic';
+import './tokens.css';
 import './console.css';
 
 type Page = 'research' | 'explorer' | 'ranking' | 'scientist' | 'simulation' | 'datos' | 'cuenta';
@@ -29,9 +34,9 @@ const records: Experiment[] = runsAsExperiments(catalog);
 type Overlay = 'catalog' | 'notebook' | Reference | null;
 const heroSource = 'https://www.nasa.gov/image-article/studying-flames-microgravity/';
 const names = {research:'Comparador', explorer:'Explorador', ranking:'Escenarios', simulation:'Simulación', scientist:'AI Scientist', datos:'Datos PSI', cuenta:'Cuenta'};
-type IconName = 'chart'|'orbit'|'spark'|'book'|'arrow'|'play'|'layers'|'filter'|'save'|'close'|'out'|'chevron'|'check'|'menu'|'source'|'data'|'user';
+type IconName = 'chart'|'orbit'|'spark'|'book'|'arrow'|'play'|'layers'|'filter'|'save'|'close'|'out'|'chevron'|'check'|'menu'|'source'|'data'|'user'|'sliders';
 const paths:Record<IconName,string> = {
-  chart:'M3 4v16h18M7 15l4-5 4 2 5-7', orbit:'M20 12a8 8 0 1 1-8-8M18 3v6m-3-3h6M3 18l17-9',
+  sliders:'M4 7h9m4 0h3M4 17h3m4 0h9M15 4v6M9 14v6', chart:'M3 4v16h18M7 15l4-5 4 2 5-7', orbit:'M20 12a8 8 0 1 1-8-8M18 3v6m-3-3h6M3 18l17-9',
   spark:'m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z',
   book:'M5 3h14v17H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 13h14M8 7h7',
   arrow:'M4 12h15m-6-6 6 6-6 6', play:'m7 4 13 8-13 8Z', layers:'m12 3 9 5-9 5-9-5Zm-9 9 9 5 9-5m-18 5 9 5 9-5',
@@ -45,7 +50,7 @@ function Icon({name,size=17}:{name:IconName;size?:number}) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>;
 }
 function Logo() {
-  return <span className="brand"><svg aria-hidden="true" viewBox="0 0 34 38" width="32" height="36"><path fill="#ff7941" d="m18 1 2 9 5-5 1 9c1 5 7 9 5 15-1 4-4 7-8 8 3-5 1-8-3-12l-2-5c0 6-7 8-7 13 0 2 1 3 2 4C5 35 2 30 3 24 4 16 14 12 18 1Z"/></svg>PYROS</span>;
+  return <span className="brand"><svg aria-hidden="true" viewBox="0 0 34 38" width="32" height="36"><path className="brand-mark" d="m18 1 2 9 5-5 1 9c1 5 7 9 5 15-1 4-4 7-8 8 3-5 1-8-3-12l-2-5c0 6-7 8-7 13 0 2 1 3 2 4C5 35 2 30 3 24 4 16 14 12 18 1Z"/></svg>PYROS</span>;
 }
 function Modal({title,onClose,children}:{title:string;onClose:()=>void;children:ReactNode}) {
   const ref=useRef<HTMLDialogElement>(null);
@@ -115,11 +120,13 @@ export default function App() {
   const [simView,setSimView]=useState<'2d'|'3d'>('2d');
   const {pair,a,b,history,loading,saving,notice,choose,restore,save}=useComparison(records);
   const server=useServer();
+  const {theme,setTheme}=useTheme(),{prefs:pyroPrefs,update:updatePyro}=usePyroPrefs();
+  const pyroContext:PyroContext=jury?'jury':page==='simulation'&&simView==='3d'?'simulation-3d':page;
   function navigate(dest:Page,isJury=false){setJury(isJury);setPage(dest);setOverlay(null);window.scrollTo({top:0});}
   function open(rec:Experiment,sourceId=rec.sources[0]?.id){if(sourceId)setOverlay({recordId:rec.id,sourceId})}
   const sourceRecord=typeof overlay==='object' && overlay ? records.find(r=>r.id===overlay.recordId) : undefined;
   const citation=sourceRecord && typeof overlay==='object' && overlay ? sourceRecord.sources.find(s=>s.id===overlay.sourceId) : undefined;
-  return <div className="pyros"><a className="skip" href="#main">Saltar al contenido</a><header className="app-bar"><div className="bar-inner wrap"><button className="logo-btn" aria-label="PYROS, inicio" onClick={()=>navigate('research')}><Logo/></button><nav aria-label="Módulos">{(['research','explorer','ranking','simulation','scientist','datos','cuenta'] as const).map((dest,i)=><button key={dest} aria-current={page===dest?'page':undefined} onClick={()=>navigate(dest)}><Icon name={(['chart','layers','filter','orbit','spark','data','user'] as const)[i]}/>{names[dest]}</button>)}</nav><button className="notebook-btn" onClick={()=>setOverlay('notebook')}><Icon name="book"/><span>Cuaderno</span>{history.length>0&&<small>{history.length}</small>}</button></div></header>
+  return <div className="pyros"><a className="skip" href="#main">Saltar al contenido</a><header className="app-bar"><div className="bar-inner wrap"><button className="logo-btn" aria-label="PYROS, inicio" onClick={()=>navigate('research')}><Logo/></button><nav aria-label="Módulos">{(['research','explorer','ranking','simulation','scientist','datos','cuenta'] as const).map((dest,i)=><button key={dest} aria-current={page===dest?'page':undefined} onClick={()=>navigate(dest)}><Icon name={(['chart','layers','filter','orbit','spark','data','user'] as const)[i]}/>{names[dest]}</button>)}</nav><button className="notebook-btn" onClick={()=>setOverlay('notebook')}><Icon name="book"/><span>Cuaderno</span>{history.length>0&&<small>{history.length}</small>}</button><button className="notebook-btn prefs-btn" popoverTarget="preferencias" aria-label="Preferencias: tema y Pyro" title="Preferencias"><Icon name="sliders"/></button></div></header>
     {page==='research'&&<main id="main" className="wrap research"><section className="research-hero"><div className="hero-copy"><span className="eyebrow"><span className="pulse"/> Laboratorio de combustión</span><h1>Fuego en <em>microgravedad.</em></h1><p>Compara experimentos de la NASA y descubre qué sucede con una llama cuando cambia la gravedad.</p><button className="btn primary jury" onClick={()=>navigate('simulation',true)}><Icon name="play" size={13}/> Modo jurado <span aria-hidden="true">/</span><small>Predice y comprueba</small></button></div><div className="hero-visual"><img src="./media/flame-design.png" alt="Llama esférica con puntos brillantes de hollín en el experimento Flame Design de la ISS."/><i className="reticle r1"/><i className="reticle r2"/><a href={heroSource} target="_blank" rel="noreferrer">Flame Design · ISS, 2020 · NASA <Icon name="out" size={11}/></a></div></section>
       <div className="section-heading"><div><span className="eyebrow"><span className="micro-rule"/> NASA Research Center</span><h2>Comparador de corridas</h2></div><div className="row-actions"><button className="btn quiet" onClick={()=>setOverlay('catalog')}><Icon name="filter"/> Catálogo <span className="n-count">{records.length}</span></button><button className="btn outline" disabled={loading||saving} onClick={save}><Icon name="save"/>{saving?'Guardando…':'Guardar comparación'}</button></div></div>
       {(notice||loading)&&<p className="notice" role="status">{notice||(loading?'Abriendo cuaderno…':'')}</p>}
@@ -140,5 +147,7 @@ export default function App() {
     {overlay==='catalog'&&<Modal title="Catálogo de experimentos" onClose={()=>setOverlay(null)}><Catalog choose={(id,slot)=>{choose(id,slot);setOverlay(null)}}/></Modal>}
     {overlay==='notebook'&&<Modal title="Cuaderno de comparaciones" onClose={()=>setOverlay(null)}><div className="padded"><p className="body-note">Comparaciones guardadas en este navegador.</p>{loading?<p>Abriendo cuaderno…</p>:history.length?history.map(item=><div key={item.key} className="catalog-line"><div><strong>{item.a} / {item.b}</strong><p>{new Date(item.savedAt).toLocaleString('es-EC')}</p></div><button className="btn quiet" onClick={()=>{restore(item);navigate('research')}}>Recuperar</button></div>):<p>Aún no hay comparaciones guardadas. Elige dos registros y pulsa «Guardar comparación».</p>}</div></Modal>}
     {sourceRecord&&citation&&<Modal title="Fuente experimental" onClose={()=>setOverlay(null)}><SourceView record={sourceRecord} source={citation}/></Modal>}
+    <Preferences theme={theme} setTheme={setTheme} prefs={pyroPrefs} update={updatePyro}/>
+    <Pyro context={pyroContext} prefs={pyroPrefs} update={updatePyro}/>
   </div>
 }
