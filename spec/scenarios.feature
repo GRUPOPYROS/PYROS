@@ -222,6 +222,12 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Entonces cada imagen tiene versión exacta, la instalación usa el lockfile y el servicio corre sin privilegios
     Y solo la API publica un puerto, en loopback, y compose se detiene si falta un secreto obligatorio
 
+  Escenario: Usar PYROS en cualquier pantalla
+    Dado un teléfono de 320 px, una tableta, un portátil de 1440 px o un monitor de 2560 px
+    Cuando recorro el comparador, el explorador, los escenarios, la simulación y el laboratorio 3D
+    Entonces la página nunca se desplaza en horizontal y los controles de la cabecera no se solapan
+    Y con pantalla táctil cada control mide al menos 44 × 44 px y los campos no fuerzan el zoom
+
   Escenario: Usar PYROS sin servidor
     Dado el build estático servido sin la API de PYROS
     Cuando abro AI Scientist, Datos PSI y Cuenta
