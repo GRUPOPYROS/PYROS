@@ -296,3 +296,5 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-
   .pyros .pyro-button{min-width:44px;min-height:44px}
 }
 @media(max-width:420px){.pair-head .slot-dup{display:none}}
+/* RNF-12 · Los enlaces de una tabla no están en texto corrido: con el dedo también miden 44 × 44 px. */
+@media(pointer:coarse){.pyros table a[href]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}.many .cite{display:flex}}
