@@ -570,11 +570,15 @@ El documento pedía leer antes las skills de diseño.
 
 **Inspección del agente** (capturas de Chromium en `evidencias/responsive-*.png`): sin desplazamiento horizontal en ningún ancho; cabecera sin solapes; cámaras lado a lado a 768 px; «A Registro» en una línea a 320 px (antes y después en `responsive-320-comparador-antes.png` y `responsive-320-comparador.png`).
 
+**Seguimiento (2026-12-04).** La CI del PR pasó («verificar»). Quedaba abierto que los enlaces de la tabla de Datos PSI medían 43 × 19 px en táctil.
+- TDD: la prueba RNF-12 mide también los enlaces de tablas (`table a[href]`), que no están en texto corrido. Al principio siguió en verde: `go` medía antes de que llegara el fragmento diferido de Datos PSI (caso 54). Ahora espera a la red y a que desaparezca el «Cargando…». Rojo con 32 enlaces por debajo de 44 px (`evidencias/tdd-responsive-enlaces-rojo.txt`); verde tras el arreglo (`tdd-responsive-enlaces-verde.txt`).
+- `console.css`: con puntero grueso, los enlaces de tabla miden al menos 44 × 44 px; «fuente ↗» del explorador sigue en su propia línea. Captura: `evidencias/responsive-390-datos-psi.png`.
+- Lint y tipos limpios, 169/169, contraste 86 pares sin fallos; E2E completo: 35/35 en 7,1 min, con RNF-12 omitida en tablet (`evidencias/responsive-e2e.txt`). La prueba RNF-12 tarda 44 s en lugar de 19 s por las esperas de carga.
+
 **Límite.**
 - No se probó en un dispositivo físico. La emulación táctil de Chromium no reproduce el hover pegado, el zoom de iOS, las áreas seguras ni el teclado en pantalla; hay que confirmarlo en un teléfono real.
 - La matriz experimental se desplaza dentro de su caja a 320 px; la página no.
 - El botón flotante de Pyro puede cubrir la esquina de una tarjeta en teléfono.
-- Los enlaces PSI dentro de la tabla de Datos PSI miden 43 × 19 px, por debajo de los 44 px de los demás controles; no se verificó la excepción por espaciado de WCAG 2.5.8.
 
 ---
 
@@ -635,3 +639,4 @@ El documento pedía leer antes las skills de diseño.
 | 51 | v2 · pruebas | Con el HUD, el lienzo ocupa todo el ancho (1254 × 729 px en escritorio). Con SwiftShader, el E2E RF-31 de escritorio agotó los 135 s en el último paso; la suite tardó 10,8 min, con 33/34. | Salida del E2E y contexto del error (la página ya estaba en Marte con 30 % de O₂). | Con renderizador por software, la escena se dibuja a media resolución. RF-25, RF-30 y RF-31: 8/8 en 1,7 min; suite completa: 34/34 en 4,8 min. |
 | 52 | v2 · RNF-12 | La primera versión del E2E responsive pulsaba «Laboratorio 3D» con la página aún en Cuenta: el botón no existía y la prueba esperó hasta agotar los 5 min (8 min de suite). Antes, un `expect` estricto detenía la prueba en el primer fallo y ocultaba el resto. | Salida del E2E rojo. | La prueba vuelve a Simulación antes de abrir el laboratorio y usa `expect.soft` para listar todos los fallos: 19 s. |
 | 53 | v2 · RNF-12 | Al separar los módulos con un `gap` global en `.bar-inner`, la regla pisaba la rejilla de la cabecera móvil. Además, Preferencias heredaba `margin-left: auto` de `.notebook-btn` y quedaba lejos de Cuaderno en escritorio. | Capturas de la cabecera a 390, 1280, 1440 y 2560 px. | El `gap` pasa a una consulta desde 581 px y Preferencias recibe un margen que compensa ese `gap`. |
+| 54 | v2 · RNF-12 | Al ampliar la prueba a los enlaces de tabla, siguió en verde aunque la auditoría había medido enlaces PSI de 43 × 19 px: Datos PSI se carga en diferido y la prueba medía antes de que la tabla existiera, así que nunca lo había revisado en táctil. | Contraste entre la auditoría y la prueba, y sonda en el servidor estático de la E2E (38 enlaces presentes). | `go` espera a la red y a que desaparezca «Cargando…»; la prueba pasa a rojo con 32 enlaces y vuelve a verde tras el arreglo. |
