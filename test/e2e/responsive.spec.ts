@@ -14,7 +14,12 @@ async function open(browser: Browser, width: number, touch: boolean): Promise<Pa
   await page.getByRole('navigation', {name: 'Módulos'}).waitFor();
   return page;
 }
-const go = (page: Page, name: string) => page.getByRole('navigation', {name: 'Módulos'}).getByRole('button', {name, exact: true}).click();
+/** Cambia de módulo y espera a que termine de cargar (Datos PSI y el laboratorio 3D llegan en fragmentos diferidos). */
+async function go(page: Page, name: string) {
+  await page.getByRole('navigation', {name: 'Módulos'}).getByRole('button', {name, exact: true}).click();
+  await page.waitForLoadState('networkidle');
+  await expect(page.getByRole('status').filter({hasText: /^Cargando/})).toHaveCount(0);
+}
 
 /** Ancho que la página desborda, controles de cabecera que se solapan y botones de módulo ocultos tras el borde de la navegación. */
 const layout = (page: Page) => page.evaluate(() => {
@@ -33,7 +38,8 @@ const layout = (page: Page) => page.evaluate(() => {
 /** Controles fuera de texto corrido con menos de 44 × 44 px (las casillas cuentan por su etiqueta). */
 const smallTargets = (page: Page) => page.evaluate(() => {
   const out: string[] = [];
-  for (const el of document.querySelectorAll<HTMLElement>('button, select, input, summary, a.btn, [role=button]')) {
+  // Los enlaces de una tabla (PSI, DOI, «fuente ↗») no están en texto corrido: cuentan como controles.
+  for (const el of document.querySelectorAll<HTMLElement>('button, select, input, summary, a.btn, table a[href], [role=button]')) {
     if (el.closest('.sr, .skip') || (el as HTMLInputElement).type === 'hidden') continue;
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden') continue;
