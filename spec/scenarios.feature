@@ -222,6 +222,35 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Entonces cada imagen tiene versión exacta, la instalación usa el lockfile y el servicio corre sin privilegios
     Y solo la API publica un puerto, en loopback, y compose se detiene si falta un secreto obligatorio
 
+  Escenario: Explorar evidencia en el Centro SI
+    Dado el Centro de inteligencia SI abierto
+    Cuando filtro por un programa o un combustible y selecciono varias corridas
+    Entonces la tabla, las gráficas, los ensayos comparables, las clasificaciones y el resumen muestran la misma selección
+    Y cada valor tiene unidad y fuente, y los programas PSI muestran su estado de cobertura real
+
+  Escenario: Graficar evidencia sin inventar series
+    Dado una selección con gotas FLEX y una investigación PSI sin tabla ingerida
+    Cuando abro las gráficas
+    Entonces veo la ley d² calculada junto al diámetro de extinción publicado y la diferencia entre ambos
+    Y la investigación PSI muestra «sin tabla ingerida» con su enlace a PSI, sin puntos de ejemplo
+
+  Escenario: Clasificar sin confundir similitud y riesgo
+    Dado la selección y un escenario de referencia
+    Cuando reviso las clasificaciones
+    Entonces similitud, cobertura de la evidencia y riesgo aparecen separados con su criterio y desglose
+    Y el riesgo se declara no disponible con los datos que faltan
+
+  Escenario: Interpretar la selección con evidencia
+    Dado una selección de corridas
+    Cuando pido la interpretación SI
+    Entonces cada cifra del resumen enlaza su fuente o su cálculo
+    Y si falta evidencia o no hay servidor, PYROS lo dice en lugar de inventar
+
+  Escenario: Comparar dos ensayos en 3D lado a lado
+    Dado dos corridas seleccionadas
+    Cuando activo la vista 3D lado a lado
+    Entonces veo dos escenas con la misma escala y sus parámetros, rotuladas como no validadas
+
   Escenario: Usar PYROS en cualquier pantalla
     Dado un teléfono de 320 px, una tableta, un portátil de 1440 px o un monitor de 2560 px
     Cuando recorro el comparador, el explorador, los escenarios, la simulación y el laboratorio 3D
