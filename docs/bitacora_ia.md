@@ -712,6 +712,26 @@ El documento pedía leer antes las skills de diseño.
   - carrusel que sigue avanzando fuera de la vista;
   - contadores del límite de tasa que se vacían por encima de 10 000 claves.
 
+**Release y verificación desde un clon limpio (ejecución automatizada, 7 de diciembre de 2026).**
+- Release [`v2.0`](https://github.com/paugallardo-collab/PYROS/releases/tag/v2.0) publicado sobre `main` (d7be75b). Adjunta `pyros-v2.0.zip`: 2 375 111 bytes, SHA-256 `4eb76eb2605bee26697f82f640ae358ae6ffbb0588131f8ab99618cf8d5afc57`, generado con `npm run build` y `npm run demo:pack`.
+- Se borraron las 19 ramas remotas ya fusionadas en `main`; antes de borrar cada una se comprobó que era ancestro de `main`. Se conserva `ci/entrega-hackaton` porque sigue siendo la rama por defecto.
+- **No se pudo cambiar la rama por defecto a `main`.** La cuenta del agente tiene permiso de escritura, no de administración, y la API respondió 404. Lo tiene que hacer Paula, la propietaria, en Settings → General → Default branch. Después se puede borrar `ci/entrega-hackaton`, que ya está fusionada.
+- Clon nuevo de `main` en una carpeta temporal, siguiendo el README al pie de la letra:
+  - `npm ci`: correcto;
+  - `npm run lint`: limpio;
+  - `npm test`: 188/188;
+  - `npm run build`: correcto;
+  - `node scripts/servir.mjs`: sirve en `127.0.0.1:4173`.
+- Recorrido de la defensa con Playwright sobre ese clon, a 1440 × 900. Los seis pasos se completaron:
+  1. el carrusel avanza solo;
+  2. al pasar el puntero se abre la previsualización de FLEX;
+  3. el detalle de FLEX enlaza a PSI-69 y al DOI;
+  4. Modo jurado: se predice, se revela y se pausa (`#jurado`);
+  5. **Abrir el laboratorio 3D** lleva a `#laboratorio-3d` y la escena pasa de órbita a Luna (gravedad 1,6 m/s², «Escenario exploratorio»);
+  6. AI Scientist responde «¿Qué presión se registró?» con 760 mmHg citado.
+- Único error de consola: el 404 de `/api/config`, que es la sonda que detecta que no hay servidor v2 (comportamiento previsto y probado).
+- El primer intento del paso 5 falló por un selector del script del agente: el entorno se elige en un `<select>`, no con un botón. No era un defecto de la app.
+
 **Límites.** Solo PSI-69 está ingerida; Google necesita `GOOGLE_CLIENT_ID` en producción; Docker sin verificar; tableta y móvil solo emulados; sin lector de pantalla real.
 
 ---
