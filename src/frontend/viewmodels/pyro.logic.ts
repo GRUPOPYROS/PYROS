@@ -1,13 +1,14 @@
 /** RF-29 · Pyro, la llama astronauta. Burbujas contextuales que no se repiten, voz desactivada por defecto y
  * preferencias validadas al leerlas del navegador. Pyro ayuda; nunca bloquea una tarea ni afirma datos nuevos:
  * cada texto describe una función de la interfaz que ya existe. */
-export type PyroContext = 'research' | 'explorer' | 'ranking' | 'simulation' | 'simulation-3d' | 'jury' | 'scientist' | 'datos' | 'cuenta';
+export type PyroContext = 'research' | 'centro' | 'explorer' | 'ranking' | 'simulation' | 'simulation-3d' | 'jury' | 'scientist' | 'datos' | 'cuenta';
 export interface Tip { id: string; context: PyroContext; text: string }
 export interface PyroPrefs { hidden: boolean; voice: boolean; still: boolean; seen: string[] }
 export const PYRO_KEY = 'pyros-pyro';
 
 export const TIPS: readonly Tip[] = [
   {id: 'tip-comparador', context: 'research', text: 'Elige una corrida en A y otra en B. La tabla marca qué condición cambió y cada valor abre su fuente.'},
+  {id: 'tip-centro', context: 'centro', text: 'Filtra o marca corridas: la tabla, las gráficas, las clasificaciones y el resumen cambian juntos. Similitud, cobertura y riesgo son cosas distintas.'},
   {id: 'tip-explorador', context: 'explorer', text: 'Filtra por oxígeno o presión y compara varias corridas. Lo que la fuente no reporta aparece como «no reportado».'},
   {id: 'tip-escenarios', context: 'ranking', text: 'El ranking mide parecido de condiciones, no riesgo. Mueve los pesos para ver qué variable pesa más.'},
   {id: 'tip-camaras', context: 'simulation', text: 'Las dos cámaras comparten reloj y escala. Pulsa Espacio para pausarlas a la vez.'},

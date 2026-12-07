@@ -67,7 +67,7 @@ export function selectRuns(catalog: Catalog, f: CentroFilters): Run[] {
   return investigations.flatMap(investigation => filterRuns(catalog, {...EMPTY_EXPLORER_FILTERS, investigation, fuel: f.fuel, type: f.type, oxygen: f.oxygen, pressure: f.pressure, flow: f.flow}));
 }
 
-export type PsiProgramStatus = ProgramCoverage & {investigaciones: (ProgramCoverage['investigaciones'][number] & {url: string})[]};
+export type PsiProgramStatus = Omit<ProgramCoverage, 'investigaciones'> & {investigaciones: (ProgramCoverage['investigaciones'][number] & {url: string})[]};
 /** Estado de cobertura PSI (RF-17) del programa elegido o de los 12, con el enlace a cada investigación. */
 export function psiStatus(inventory: Inventory, manifest: Manifest, program: string, psiId = ''): PsiProgramStatus[] {
   return coverage(inventory, manifest)
