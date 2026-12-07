@@ -1,6 +1,6 @@
 # Entrega de PYROS v2.0
 
-PYROS v2.0 se entrega en la rama `main` del [repositorio público](https://github.com/paugallardo-collab/PYROS), con el release `v2.0` y su paquete `pyros-v2.0.zip`. [Notas de la versión](release-v2.md) · [Guion de defensa](defensa.md)
+PYROS v2.0 se entrega en la rama `main` del [repositorio público](https://github.com/paugallardo-collab/PYROS), con el [release `v2.0`](https://github.com/paugallardo-collab/PYROS/releases/tag/v2.0) y su paquete `pyros-v2.0.zip`. [Notas de la versión](release-v2.md) · [Guion de defensa](defensa.md)
 
 ## Estado en GitHub
 
@@ -10,7 +10,7 @@ Orden de integración de la v2, cada PR comparado con el anterior:
 
 1. [Producto v2: servicio, IA, datos PSI, laboratorio 3D, tema y Pyro](https://github.com/paugallardo-collab/PYROS/pull/18) (`feat/producto-v2`).
 2. [Centro de inteligencia SI y cierre de pendientes](https://github.com/paugallardo-collab/PYROS/pull/19) (`feat/centro-si`).
-3. Inicio «Órbita», rutas por hash y documentación final (`feat/home-orbita`).
+3. [Inicio «Órbita», rutas por hash y cierre de la v2.0](https://github.com/paugallardo-collab/PYROS/pull/20) (`feat/home-orbita`).
 
 La historia de la v1.0 (gobernanza, catálogo y MCP, laboratorio y jurado, integración) se conserva en los PR #1 a #4 y en las [notas de la candidata v1.0](release-v1.0.md).
 

@@ -696,6 +696,22 @@ El documento pedía leer antes las skills de diseño.
 
 **Revisión humana.** Pendiente: la revisión cruzada de Paula y Sebastián no la sustituye el agente.
 
+**Revisión e integración en GitHub (trabajo del agente).** Cada revisión se publicó como comentario del agente en su PR. Ninguna figura como aprobación de Paula ni de Sebastián.
+- PR #19: su CI en Linux fallaba en RNF-12. A 1280 px, «Cuenta» quedaba fuera de la navegación, porque con Liberation Sans faltaban 26 px. El agente midió el ancho con métricas de Arial y DejaVu, y desde 1440 px el texto de «Cuaderno» pasa a ser solo icono (5e571a7, `evidencias/ci-nav-1280-rojo.txt`).
+- PR #18: la revisión del servicio encontró que, detrás del proxy inverso que exige la guía de despliegue, la cuota anónima y el límite de tasa se contaban por la IP del proxy. Todos los visitantes compartían el mismo cupo. Se corrigió con TDD, de rojo (`tdd-proxy-rojo.txt`) a verde (`tdd-proxy-verde.txt`), mediante `TRUST_PROXY` y la última IP de `X-Forwarded-For` (896a9c0 y 230753a). En la misma pasada, una ruta mal codificada pasó a responder 400 en vez de 500, y las rutas desconocidas comparten ahora una sola métrica.
+- PR #20: `psiUrl` estaba definida tres veces. Queda una sola en `src/data/psi/programs.ts` (b6b5679).
+- Orden de integración:
+  1. #18 → `main`, con la CI en verde;
+  2. #19 reapuntado a `main` y fusionado;
+  3. #20 reapuntado a `main`.
+  Las correcciones se propagaron con merges, sin force push. Los conflictos en `spec/spec.md` solo eran filas contiguas y se conservaron las dos versiones.
+- Los pendientes documentados en cada revisión no bloquean la entrega:
+  - parámetro `catalog` sin uso;
+  - `estimateRisk` importado desde `src/server`;
+  - tablas PSI leídas sin esquema en `main.ts`;
+  - carrusel que sigue avanzando fuera de la vista;
+  - contadores del límite de tasa que se vacían por encima de 10 000 claves.
+
 **Límites.** Solo PSI-69 está ingerida; Google necesita `GOOGLE_CLIENT_ID` en producción; Docker sin verificar; tableta y móvil solo emulados; sin lector de pantalla real.
 
 ---
@@ -769,3 +785,5 @@ El documento pedía leer antes las skills de diseño.
 | 63 | v2 · Inicio | Dos fallos de la primera versión del E2E del inicio eran de la prueba: `Math.round` devolvía `-0` y `toBe(0)` lo distingue, y `getByLabel('Investigación')` coincidía también con la región del cuaderno. | Primera ejecución de `inicio.spec.ts` (16 de 20). | Comparación normalizada y localizador por rol `combobox`. |
 | 64 | v2 · Inicio | El gráfico de barras del bloque Centro SI escalaba su SVG y el texto quedaba en unos 7 px, por debajo del mínimo de 11 px de DESIGN.md. | Inspección de la captura móvil. | `viewBox` y alto ajustados; tamaño efectivo medido: 11,2 px a 390 y 1440 px. |
 | 65 | v2 · Proceso | Mientras la suite E2E saturaba la CPU, el hook que bloquea `.env` excedió su tiempo y bloqueó lecturas y comandos del agente durante varios minutos; después bloqueó un comando legítimo solo porque su texto mencionaba ese nombre de archivo. | Errores «timed out; blocking because onFailure is block» y «acceso bloqueado». | El agente esperó al final de la suite y escribió el texto desde un archivo, sin saltarse el hook. Conviene ampliar el tiempo del hook o no correr la suite y editar a la vez. |
+| 66 | v2 · Entrega | El agente dio por buena la cabecera de ocho módulos con el E2E local de Windows (Segoe UI); en la CI de Linux, con otra fuente de respaldo, «Cuenta» no cabía a 1280 px. | CI del PR #19 en rojo (RNF-12). | Medición con métricas de Arial y DejaVu antes de corregir; el texto de Cuaderno cede antes. Lección: los anchos ajustados a una fuente del sistema necesitan margen o medirse con las fuentes de la CI. |
+| 67 | v2 · Servicio | El límite de tasa y la cuota anónima se escribieron contando con la IP del socket, mientras la guía de despliegue del mismo agente ponía un proxy inverso delante: en producción todos los visitantes habrían compartido una cuota. El `/code-review` del pendiente 8 no lo vio porque esos commits quedaban fuera de su rango. | Revisión de seguridad del agente antes de fusionar el PR #18. | `TRUST_PROXY` con la última IP de `X-Forwarded-For`, prueba en rojo y en verde, compose y guía actualizados. |
