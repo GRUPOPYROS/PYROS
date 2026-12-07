@@ -1,0 +1,13 @@
+✔ RF-38 · cada módulo tiene un hash que se lee y se escribe igual; un hash desconocido abre el inicio (3.2758ms)
+✔ RF-39 · una tarjeta por programa del inventario, con su estado real en PYROS (1.4504ms)
+✔ RF-40 · la previsualización usa solo campos del inventario y marca «no reportado» lo que falta (1.1541ms)
+✔ RF-39 · el carrusel avanza de forma continua, da la vuelta sin saltos y los pasos encajan en una tarjeta (0.3135ms)
+✔ RF-39 · el carrusel solo se mueve sin motivos de pausa y sin movimiento reducido (0.2908ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 565.6113
