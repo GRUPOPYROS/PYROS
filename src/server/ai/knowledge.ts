@@ -3,6 +3,7 @@
 import type { Catalog, EvidenceKind } from '../../data/schema.ts';
 import type { Inventory } from '../../data/psi/inventory.ts';
 import type { TableRecord } from '../../data/psi/ingest.ts';
+import { psiUrl } from '../../data/psi/programs.ts';
 import { describe } from '../../science/stats.ts';
 import { normalize } from '../../frontend/research.ts';
 
@@ -59,7 +60,6 @@ export class Knowledge {
   constructor(catalog: Catalog, inventory: Inventory, tables: TableRecord[] = []) {
     this.version = `catalogo ${catalog.schemaVersion} · inventario PSI ${inventory.consulta.fecha} · ${tables.length} tabla(s) ingerida(s)`;
     const add = (e: Evidence) => this.evidence.set(e.id, e);
-    const psiUrl = (id: string) => `https://psi.nasa.gov/physci/repo/data/investigations/${id}`;
 
     for (const run of catalog.runs) {
       const inv = catalog.investigations.find(i => i.id === run.investigationId)!;

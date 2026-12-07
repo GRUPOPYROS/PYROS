@@ -2,7 +2,9 @@
  * PSI y el catálogo, contenido de la previsualización y estado del carrusel. No toca el DOM; la vista lo aplica. */
 import type { Catalog } from '../../data/schema.ts';
 import type { Inventory, Manifest } from '../../data/psi/inventory.ts';
-import { PROGRAM_IDS, type ProgramId } from '../../data/psi/programs.ts';
+import { PROGRAM_IDS, psiUrl, type ProgramId } from '../../data/psi/programs.ts';
+
+export { psiUrl };
 
 export type Page = 'inicio' | 'research' | 'centro' | 'explorer' | 'ranking' | 'scientist' | 'simulation' | 'datos' | 'cuenta';
 export interface Route { page: Page; program: '' | ProgramId; jury: boolean; view3d: boolean }
@@ -39,7 +41,6 @@ export interface ProgramCard {
   runs: number; psiTable: boolean; status: string;
 }
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-export const psiUrl = (psiId: string) => `https://psi.nasa.gov/physci/repo/data/investigations/${psiId}`;
 
 /** Una tarjeta por programa, en el orden del inventario. Las corridas se cuentan en el catálogo; nada se estima. */
 export function programCards(inventory: Inventory, catalog: Catalog, manifest: Manifest): ProgramCard[] {

@@ -6,6 +6,7 @@ import { EMPTY_EXPLORER_FILTERS, filterRuns } from './explore.ts';
 import { DEFAULT_WEIGHTS, DISCLAIMER, rankRuns, type RankedRun, type Weights } from './ranking.ts';
 import { coverage, PROGRAM_IDS, type Inventory, type Manifest, type ProgramCoverage, type ProgramId } from './psi/inventory.ts';
 import type { TableRecord } from './psi/ingest.ts';
+import { psiUrl } from './psi/programs.ts';
 import { tableColumn } from '../science/stats.ts';
 import { dropletBurn } from '../sim-engine/lab3d.logic.ts';
 import { estimateRisk } from '../server/ai/risk.ts';
@@ -18,7 +19,7 @@ const RANGE_KEYS = ['oxygen', 'pressure', 'flow'] as const;
 type RangeKey = typeof RANGE_KEYS[number];
 const RANGE_LABELS: Record<RangeKey, string> = {oxygen: 'Oxígeno', pressure: 'Presión', flow: 'Flujo de aire'};
 
-export const psiUrl = (psiId: string) => `https://psi.nasa.gov/physci/repo/data/investigations/${psiId}`;
+export { psiUrl };
 const num = (m: Measurement | undefined) => m && m.value !== null && Number.isFinite(Number(m.value)) ? Number(m.value) : null;
 const measurement = (run: Run, key: string) => run.measurements.find(m => m.key === key);
 const normalized = (run: Run, key: string) => run.measurements.find(m => m.key === key && m.role === 'condition')?.normalized ?? null;
