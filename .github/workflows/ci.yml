@@ -33,6 +33,6 @@ jobs:
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         with:
-          name: PYROS-v1.0-demo
-          path: build/pyros-v1.0/
+          name: PYROS-v2.0-demo
+          path: build/pyros-v2.0/
           if-no-files-found: error

@@ -3,7 +3,10 @@ import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const output = join(root, 'build', 'pyros-v1.0');
+// La carpeta lleva la versión mayor y menor de package.json: build/pyros-v2.0/.
+const {version} = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+const release = 'v' + version.split('.').slice(0, 2).join('.');
+const output = join(root, 'build', 'pyros-' + release);
 await readFile(join(root, 'dist', 'index.html'));
 await mkdir(join(output, 'scripts'), {recursive: true});
 await rm(join(output, 'dist'), {recursive: true, force: true});
@@ -22,11 +25,12 @@ await writeFile(join(output, 'ABRIR-PYROS.cmd'), [
   ''
 ].join('\r\n'));
 await writeFile(join(output, 'LEEME.txt'), [
-  'PYROS v1.0 | Candidato para revisión',
+  `PYROS ${release} | Demo estática sin servidor`,
   'Descomprime la carpeta completa. Con Node.js 22.17 o superior instalado, abre ABRIR-PYROS.cmd en Windows.',
   'En macOS o Linux, desde la carpeta extraída ejecuta: node scripts/servir.mjs',
-  'Abre http://127.0.0.1:4173/ en tu navegador. Mantén abierta la consola mientras presentas.',
+  'Abre http://127.0.0.1:4173/ en tu navegador: empieza en el inicio con el carrusel de programas. Mantén abierta la consola mientras presentas.',
   'Pulsa Modo jurado, elige una predicción y revela la comparación. Enlace directo: http://127.0.0.1:4173/#jurado',
+  'AI Scientist con memoria, la cuenta de Google y la cuota necesitan el servidor de PYROS (ver README); sin él, la app usa la recuperación local.',
   'Puedes trabajar sin conexión. El cuaderno se conserva en este navegador al volver al mismo origen.',
   'Las fichas locales se abren desde las citas. La tabla FLEX y la fotografía NASA están dentro de dist/.',
   ''

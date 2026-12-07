@@ -1,46 +1,33 @@
-# Entrega para revisión
+# Entrega de PYROS v2.0
 
-La rama que contiene el producto, las pruebas y la defensa es **ci/entrega-hackaton**. Las tres ramas son acumulativas. Parten del trabajo de gobernanza ya publicado por el equipo en `chore/repo-governance`. La especificación y sus escenarios entraron en el commit `b1314d2`, antes de la implementación.
+PYROS v2.0 se entrega en la rama `main` del [repositorio público](https://github.com/paugallardo-collab/PYROS), con el [release `v2.0`](https://github.com/paugallardo-collab/PYROS/releases/tag/v2.0) y su paquete `pyros-v2.0.zip`. [Notas de la versión](release-v2.md) · [Guion de defensa](defensa.md)
 
 ## Estado en GitHub
 
-Paula publicó la entrega en su repositorio privado y envió una invitación de escritura a **SebastianRKN**. La página de inicio abre la rama `ci/entrega-hackaton`, que contiene la aplicación completa. El historial conserva los commits de la propuesta y la gobernanza del repositorio de Sebastián. Los PR quedan abiertos para revisión del equipo. [Repositorio de Paula](https://github.com/paugallardo-collab/PYROS) · [Guía para Sebastián](guia-para-sebastian.md) · [Repositorio original](https://github.com/SebastianRKN/PYROS)
+El repositorio es público. La integración final la hizo el agente (Claude Code) con la autorización que el equipo registró en [AGENTS.md](../AGENTS.md) el 7 de diciembre de 2026: revisar los PR, fusionarlos en `main` con la CI en verde, reapuntar los PR apilados, cambiar la rama por defecto, borrar las ramas ya fusionadas y publicar el release. Cada revisión del agente está publicada como comentario propio en su PR y registrada en la [bitácora](bitacora_ia.md); ninguna figura como aprobación de Paula ni de Sebastián.
 
-## Orden de revisión de los PR
+Orden de integración de la v2, cada PR comparado con el anterior:
 
-1. [Base de gobernanza del repositorio](https://github.com/paugallardo-collab/PYROS/pull/1).
-2. [Catálogo NASA y servidor MCP](https://github.com/paugallardo-collab/PYROS/pull/2).
-3. [Laboratorio, cuaderno y reto de gravedad](https://github.com/paugallardo-collab/PYROS/pull/3).
-4. [Integración, demo y guía de colaboración](https://github.com/paugallardo-collab/PYROS/pull/4).
+1. [Producto v2: servicio, IA, datos PSI, laboratorio 3D, tema y Pyro](https://github.com/paugallardo-collab/PYROS/pull/18) (`feat/producto-v2`).
+2. [Centro de inteligencia SI y cierre de pendientes](https://github.com/paugallardo-collab/PYROS/pull/19) (`feat/centro-si`).
+3. [Inicio «Órbita», rutas por hash y cierre de la v2.0](https://github.com/paugallardo-collab/PYROS/pull/20) (`feat/home-orbita`).
 
-| Rama de origen → base propuesta | Qué revisar | Cómo probar en esa rama |
-|---|---|---|
-| `feat/catalogo-evidencia` → `chore/repo-governance` | Especificación, tabla FLEX, trazabilidad de seis registros y dos herramientas MCP con entrada validada | `npm ci`, `npm test`, `npm run mcp:demo`. Contrastar FLEX-005 en la tabla IX local. |
-| `feat/laboratorio-jurado` → `feat/catalogo-evidencia` | Cuaderno, comparación de magnitudes, respuestas con citas, modelo y control de las dos cámaras | `npm ci`, `npm test`, `npm run build`, `npm run preview`. Guardar dos pares, recargar y recuperar. Pulsar «Modo jurado», votar, revelar y pausar. |
-| `ci/entrega-hackaton` → `feat/laboratorio-jurado` | Verificación E2E, CI, distribución, investigación y defensa | `npm ci`, `npm run lint`, `npm run test:coverage`, `node scripts/verificar-hook.mjs`, `npm run build`, `npx playwright install chromium`, `npm run test:e2e` y `npm run demo:pack`. Abrir el artefacto. |
-
-Con los cambios apilados, revisar cada diferencia antes de integrar. La rama de gobernanza también necesita su revisión para que el conjunto llegue a `main`. Los revisores humanos pueden probar las dos primeras ramas por separado y comprobar la experiencia completa desde la última. Conviene que Sebastián contraste la implementación con las tablas originales y que Paula repita el recorrido de presentación desde la distribución descomprimida. Registrar sus observaciones bajo su propia identidad.
+La historia de la v1.0 (gobernanza, catálogo y MCP, laboratorio y jurado, integración) se conserva en los PR #1 a #4 y en las [notas de la candidata v1.0](release-v1.0.md).
 
 ## Rúbrica y evidencia
 
 | Rubro | Peso | Dónde se comprueba |
 |---|---:|---|
-| Proceso | 20 | [Requisitos](../spec/spec.md), [escenarios previos](../spec/scenarios.feature), commits y [bitácora](bitacora_ia.md). La revisión cruzada requiere la participación real del equipo. |
-| Producto y arquitectura | 20 | [Decisiones y diagrama](arquitectura.md), [contratos](api.md), [vídeo del laboratorio](../evidencias/demo-jurado.webm). |
-| Calidad y automatización | 15 | [Cobertura](../evidencias/calidad-unidad.txt), [Playwright](../evidencias/navegador.txt), [workflow y artefacto](../.github/workflows/ci.yml). |
-| Agentes y MCP | 15 | [Cliente en ejecución](mcp.md), [traza](../evidencias/consulta-mcp.json), [rechazo controlado del hook](../evidencias/prueba-hook.txt). Vite comprueba los cambios de código durante el desarrollo mediante `handleHotUpdate`; el hook de Git examina lo preparado en el índice. |
-| Seguridad | 10 | [Fronteras, permisos y datos locales](seguridad.md), [auditoría](../evidencias/auditoria-npm.json). |
-| Investigación | 10 | [Pregunta, protocolo, resultados y límites](investigacion.md), [datos brutos](../evidencias/medicion-motor.json). |
-| Documentación y defensa | 10 | [Guion de dos presentadores y preguntas](defensa.md), [retrospectiva](retrospectiva.md), [notas de la candidata](release-v1.0.md). |
+| Proceso | 20 | [Requisitos RF-01 a RF-41 y RNF](../spec/spec.md) con su tabla de trazabilidad, [escenarios BDD](../spec/scenarios.feature) escritos antes del código, commits por fase con Conventional Commits, PR con plantilla y la [bitácora de IA](bitacora_ia.md) con errores detectados. TDD con salida real del caso rojo y del verde: por ejemplo [inicio rojo](../evidencias/tdd-inicio-rojo.txt) y [verde](../evidencias/tdd-inicio-verde.txt), [Pyro en el inicio rojo](../evidencias/tdd-pyro-inicio-rojo.txt) y [verde](../evidencias/tdd-pyro-inicio-verde.txt), [mutación de la voz de Pyro](../evidencias/tdd-voz-pyro-mutacion.txt). |
+| Producto y arquitectura | 20 | [Arquitectura](arquitectura.md), [contratos](api.md), [modelo de datos](modelo-datos.md), [ADR](adr/), [sistema visual](../DESIGN.md). Capturas del inicio: [escritorio](../evidencias/orbita-escritorio.png), [tableta](../evidencias/orbita-tablet.png), [móvil](../evidencias/orbita-movil.png), [detalle de un programa](../evidencias/orbita-detalle.png) y [tema oscuro](../evidencias/orbita-oscuro.png). Centro SI: [captura](../evidencias/centro-1440.png). |
+| Calidad y automatización | 15 | [Lint](../evidencias/final-lint.txt), [pruebas y cobertura](../evidencias/final-cobertura.txt), [build](../evidencias/final-build.txt), [E2E en escritorio y tableta](../evidencias/orbita-e2e.txt), [workflow de CI](../.github/workflows/ci.yml) que sube el paquete de la demo como artefacto. |
+| Agentes y MCP | 15 | [Servidor MCP y cliente](mcp.md), [salida del cliente](../evidencias/final-mcp-demo.txt), [traza](../evidencias/consulta-mcp.json), [hook de Git](../evidencias/final-hook.txt) y [hooks del agente](../evidencias/hooks-agente.txt). |
+| Seguridad | 10 | [Fronteras, permisos y datos](seguridad.md), [auditoría de dependencias](../evidencias/auditoria-npm.json). Sin `GOOGLE_CLIENT_ID`, Cuenta lo explica y no carga Google (prueba E2E «RF-26»). |
+| Investigación | 10 | [Pregunta, protocolo y resultados](investigacion.md), [datos brutos](../evidencias/medicion-motor.json), [inventario PSI y límites](inventario-datos.md), [evaluación de la IA](../evidencias/evaluacion-ia-llama3.2-3b.json). |
+| Documentación y defensa | 10 | [README](../README.md), [guion de defensa](defensa.md) que empieza en el carrusel y conserva el recorrido v1.0 como plan B, [retrospectiva](retrospectiva.md), [notas de la versión](release-v2.md). |
 
-## Restaurar desde el respaldo Git
+## Qué no se verificó
 
-El archivo `PYROS-entrega.bundle` junto al ZIP de la demo contiene el historial de las tres ramas. Desde la carpeta que contiene el archivo:
-
-```sh
-git clone -b ci/entrega-hackaton PYROS-entrega.bundle PYROS-revision
-cd PYROS-revision
-git branch -r
-```
-
-El clon de trabajo usa `origin` para el repositorio de Paula y `upstream` para el original de Sebastián. En un clon restaurado desde el respaldo, `origin` apunta al propio bundle. Para recibir la versión más reciente con la guía de colaboración, utiliza el clon de GitHub descrito en el README.
+- **Docker.** `docker compose build` no se pudo ejecutar en el equipo de la entrega: el daemon respondió con error 500 y la composición exige variables de entorno ([salida](../evidencias/final-docker.txt)).
+- **Dispositivos reales.** Tableta y móvil se probaron con emulación de viewport en Chromium; no hubo prueba en un dispositivo físico ni con lector de pantalla.
+- **Revisión humana.** La revisión cruzada de Paula y Sebastián, y el contraste manual del catálogo frente a los PDF, quedan a cargo del equipo bajo su propia identidad.

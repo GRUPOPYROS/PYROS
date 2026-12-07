@@ -257,9 +257,40 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Cuando activo la vista 3D lado a lado
     Entonces veo dos escenas con la misma escala y sus parámetros, rotuladas como no validadas
 
+  Escenario: Abrir PYROS en la página de inicio
+    Dado que abro PYROS sin ruta
+    Cuando se carga la página de inicio
+    Entonces veo «Explorar datos», «Abrir simulador» y «Modo jurado»
+    Y los bloques del laboratorio de simulación, AI Scientist y Centro SI abren su módulo real
+    Y con movimiento reducido el logo y el carrusel quedan quietos
+
+  Escenario: Compartir un enlace a un módulo
+    Dado un enlace «#explorar/FLEX»
+    Cuando lo abro
+    Entonces veo el Explorador filtrado por las corridas de FLEX
+    Y el botón atrás del navegador vuelve a la pantalla anterior
+
+  Escenario: Recorrer los programas en el carrusel
+    Dado el inventario de 12 programas
+    Cuando el carrusel avanza solo
+    Entonces cada tarjeta dice cuántas corridas hay en PYROS o que los datos aún no están ingeridos
+    Y se detiene al pasar el puntero, al enfocar una tarjeta, al pulsar «Pausar» o al ocultar la pestaña
+
+  Escenario: Previsualizar un programa
+    Dado el carrusel de programas
+    Cuando paso el puntero sobre una tarjeta o la enfoco con el teclado
+    Entonces veo su nombre, investigaciones, plataforma, fechas, objetivo, estado y enlaces
+    Y lo que falta aparece como «no reportado»
+
+  Escenario: Ver el detalle de un programa
+    Dado el carrusel de programas
+    Cuando pulso Enter sobre la tarjeta de FLEX
+    Entonces el carrusel se detiene y el foco pasa a un panel de detalle con acciones reales
+    Y al cerrarlo el foco vuelve a la tarjeta y el carrusel se reanuda
+
   Escenario: Usar PYROS en cualquier pantalla
     Dado un teléfono de 320 px, una tableta, un portátil de 1440 px o un monitor de 2560 px
-    Cuando recorro el comparador, el explorador, los escenarios, la simulación y el laboratorio 3D
+    Cuando recorro el inicio, el comparador, el explorador, los escenarios, la simulación y el laboratorio 3D
     Entonces la página nunca se desplaza en horizontal y los controles de la cabecera no se solapan
     Y con pantalla táctil cada control mide al menos 44 × 44 px y los campos no fuerzan el zoom
 

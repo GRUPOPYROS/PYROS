@@ -17,8 +17,9 @@ function download(text: string) {
 }
 
 /** Explorador de corridas, comparación de 2–6 y cuaderno de investigación (RF-09, RF-13). */
-export function ExplorerView({catalog}: {catalog: Catalog}) {
-  const vm = useExplorer(catalog);
+/** `program` (desde el inicio, #explorar/FLEX) abre el explorador filtrado por la investigación del catálogo de ese programa. */
+export function ExplorerView({catalog, program = ''}: {catalog: Catalog; program?: string}) {
+  const vm = useExplorer(catalog, {investigation: catalog.investigations.find(i => i.program.toUpperCase() === program)?.id ?? ''});
   const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
   const [cites, setCites] = useState<string[]>([]);

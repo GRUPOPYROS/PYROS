@@ -5,8 +5,8 @@ import { z } from 'zod';
 
 const psiId = z.string().regex(/^PSI-\d+$/);
 const isoDate = z.iso.date().nullable();
-export const PROGRAM_IDS = ['ACME', 'BASS', 'BASS-II', 'FLEX', 'FLEX-2', 'CFI', 'SPICE', 'SLICE', 'SAME', 'SAME-R', 'SAFFIRE', 'DAFT'] as const;
-export type ProgramId = typeof PROGRAM_IDS[number];
+import { PROGRAM_IDS, type ProgramId } from './programs.ts';
+export { PROGRAM_IDS, type ProgramId } from './programs.ts';
 
 export const investigationSchema = z.object({
   psiId,

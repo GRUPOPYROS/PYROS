@@ -1,15 +1,15 @@
 # Sebastián, cómo abrir, comprobar y presentar PYROS
 
-La candidata que puedes probar está en la rama **`ci/entrega-hackaton`** del repositorio de Paula. Allí están el comparador de seis corridas de la NASA, el reto de gravedad con dos simulaciones sincronizadas, el asistente con citas y el cuaderno que recuerda tus comparaciones. Para empezar tu parte de la defensa, pregunta al jurado «Si solo cambia la gravedad, ¿la llama conservará la punta?» y recoge las predicciones a mano alzada. [Rama de entrega](https://github.com/paugallardo-collab/PYROS/tree/ci/entrega-hackaton) · [Guion de tres minutos](defensa.md)
+La versión entregada (v2.0) está en la rama **`main`** del repositorio de Paula. Empieza en la página de inicio con el carrusel de programas; desde allí están el comparador de seis corridas de la NASA, el reto de gravedad con dos simulaciones sincronizadas, el asistente con citas y el cuaderno que recuerda tus comparaciones. Para empezar tu parte de la defensa, pregunta al jurado «Si solo cambia la gravedad, ¿la llama conservará la punta?» y recoge las predicciones a mano alzada. [Rama de entrega](https://github.com/paugallardo-collab/PYROS/tree/main) · [Guion de tres minutos](defensa.md)
 
 ## 1. Abre tu copia desde la terminal
 
-Paula te invitó con permiso de escritura. Inicia sesión en GitHub con **SebastianRKN** y acepta la invitación para poder ver el repositorio privado y subir una rama propia. [Abrir la invitación de PYROS](https://github.com/paugallardo-collab/PYROS/invitations)
+El repositorio es público: cualquiera puede clonarlo. Para subir una rama propia usa la cuenta **SebastianRKN**, a la que Paula dio permiso de escritura.
 
-Necesitas Git, Node.js **22.17 o posterior** con npm y un navegador. La clonación y la primera instalación requieren internet. En una terminal abierta en la carpeta donde quieras guardar el proyecto, ejecuta el bloque completo. El comando de clonación selecciona la rama de la candidata.
+Necesitas Git, Node.js **22.17 o posterior** con npm y un navegador. La clonación y la primera instalación requieren internet. En una terminal abierta en la carpeta donde quieras guardar el proyecto, ejecuta el bloque completo. El comando de clonación selecciona la rama entregada.
 
 ```sh
-git clone --branch ci/entrega-hackaton https://github.com/paugallardo-collab/PYROS.git PYROS-sebastian
+git clone --branch main https://github.com/paugallardo-collab/PYROS.git PYROS-sebastian
 cd PYROS-sebastian
 npm ci
 npm run build
@@ -52,10 +52,10 @@ Una tarea concreta para una primera revisión es cotejar **SAFFIRE-I-1 y SAFFIRE
 Puedes compartir ese trabajo en una rama propia a partir de la versión que acabas de probar.
 
 ```sh
-git switch ci/entrega-hackaton
+git switch main
 git switch -c docs/verificacion-saffire
 ```
 
-Revisa tus cambios con `git diff`, prepara los archivos concretos con `git add` y escribe un commit que describa lo que hiciste. Después de aceptar la invitación, sube esa rama con `git push -u origin docs/verificacion-saffire`. En GitHub selecciona **`paugallardo-collab/PYROS:ci/entrega-hackaton`** como destino del PR para revisar el cambio sobre esta candidata.
+Revisa tus cambios con `git diff`, prepara los archivos concretos con `git add` y escribe un commit que describa lo que hiciste. Después, sube esa rama con `git push -u origin docs/verificacion-saffire`. En GitHub selecciona **`paugallardo-collab/PYROS:ci/entrega-hackaton`** como destino del PR para revisar el cambio sobre esta candidata.
 
 En el PR incluye qué comprobaste, dónde se puede reproducir, qué resultado obtuviste y una evidencia propia. Pídele a Paula que revise el cambio. Las revisiones, el merge y la decisión de publicar se registran cuando el equipo los realice. [Flujo de colaboración](flujo_trabajo.md) · [Plantilla de PR](../.github/pull_request_template.md)

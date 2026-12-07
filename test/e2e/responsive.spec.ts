@@ -2,7 +2,7 @@
  * propio contexto con el ancho y el tipo de puntero que prueba. */
 import { test, expect, type Browser, type Page } from '@playwright/test';
 
-const TIPS = ['tip-comparador', 'tip-centro', 'tip-explorador', 'tip-escenarios', 'tip-camaras', 'tip-3d', 'tip-jurado', 'tip-ia', 'tip-datos', 'tip-cuenta'];
+const TIPS = ['tip-inicio', 'tip-comparador', 'tip-centro', 'tip-explorador', 'tip-escenarios', 'tip-camaras', 'tip-3d', 'tip-jurado', 'tip-ia', 'tip-datos', 'tip-cuenta'];
 const MODULES = ['Comparador', 'Centro SI', 'Explorador', 'Escenarios', 'Simulación', 'AI Scientist', 'Datos PSI', 'Cuenta'] as const;
 
 async function open(browser: Browser, width: number, touch: boolean): Promise<Page> {
@@ -58,6 +58,9 @@ test('RNF-12 · sin desplazamiento horizontal, cabecera sin solapes y controles 
   test.setTimeout(300_000);
   for (const width of [320, 390, 768, 1024, 1280, 1440, 2560]) {
     const page = await open(browser, width, width < 1024);
+    const home = await layout(page);
+    expect.soft(home.overflow, `${width} px · Inicio: desplazamiento horizontal`).toBeLessThanOrEqual(0);
+    expect.soft(home.overlaps, `${width} px · Inicio: cabecera`).toEqual([]);
     for (const m of MODULES) {
       await go(page, m);
       const l = await layout(page);
@@ -75,6 +78,8 @@ test('RNF-12 · sin desplazamiento horizontal, cabecera sin solapes y controles 
   // Teléfono táctil: tamaño de los controles y campos de 16 px en cada módulo, en las cámaras 2D y en el laboratorio 3D.
   const phone = await open(browser, 390, true);
   const report: string[] = [];
+  const home = await smallTargets(phone);
+  report.push(...home.small.map(s => `Inicio: ${s}`));
   for (const m of MODULES) {
     await go(phone, m);
     const t = await smallTargets(phone);
@@ -87,4 +92,34 @@ test('RNF-12 · sin desplazamiento horizontal, cabecera sin solapes y controles 
   report.push(...t3.small.map(s => `Laboratorio 3D: ${s}`), ...t3.zoom.map(z => `Laboratorio 3D: campo de menos de 16 px «${z}»`));
   expect(report).toEqual([]);
   await phone.context().close();
+});
+
+test('RNF-12 · inicio de 320 a 2560 px: Pyro no abre su burbuja sobre el carrusel y usar el carrusel la cierra', async ({browser}, info) => {
+  test.skip(info.project.name !== 'escritorio', 'el caso crea sus propios contextos de cada ancho');
+  test.setTimeout(240_000);
+  for (const width of [320, 390, 768, 1024, 1440, 2560]) {
+    const touch = width < 1024;
+    const ctx = await browser.newContext({viewport: {width, height: 900}, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce', baseURL: 'http://127.0.0.1:4173'});
+    // Pyro aún no ha mostrado ninguna burbuja: es el caso en que podría taparlo todo.
+    await ctx.addInitScript(() => localStorage.setItem('pyros-pyro', JSON.stringify({hidden: false, voice: false, still: true, seen: []})));
+    const page = await ctx.newPage();
+    await page.goto('/');
+    const bubble = page.locator('.pyro-bubble');
+    await expect(page.locator('.programas-track > li:not([inert]) button')).toHaveCount(12);
+    await expect.soft(bubble, `${width} px: sin burbuja automática en el inicio`).toHaveCount(0);
+    // La ayuda sigue a un toque, y en cuanto se usa el carrusel se cierra para no tapar tarjetas, controles ni detalle.
+    await page.getByRole('button', {name: 'Pyro: ver la ayuda de esta pantalla'}).click();
+    await expect(bubble).toBeVisible();
+    const next = page.getByRole('button', {name: 'Programa siguiente'});
+    await next.scrollIntoViewIfNeeded();
+    await next.click();
+    await expect.soft(bubble, `${width} px: el carrusel cierra la burbuja`).toHaveCount(0);
+    await next.focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#programa-detalle')).toBeVisible();
+    await expect.soft(bubble, `${width} px: sin burbuja sobre el detalle`).toHaveCount(0);
+    expect.soft((await layout(page)).overflow, `${width} px · detalle: desplazamiento horizontal`).toBeLessThanOrEqual(0);
+    await ctx.close();
+  }
 });

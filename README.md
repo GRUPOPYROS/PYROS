@@ -1,16 +1,22 @@
 # PYROS · Fuego en microgravedad
 
-¿Cómo cambia la forma de una llama cuando solo cambia la gravedad? PYROS invita al jurado a hacer una predicción, comparar dos cámaras sincronizadas y contrastar su respuesta con una fotografía de la NASA. El laboratorio también permite investigar seis corridas publicadas de la NASA, compararlas, ordenarlas por similitud con un escenario de misión y guardar sesiones de investigación con sus citas.
+¿Cómo cambia la forma de una llama cuando solo cambia la gravedad? PYROS invita al jurado a hacer una predicción, comparar dos cámaras sincronizadas y contrastar su respuesta con una fotografía de la NASA. El laboratorio también permite recorrer los 12 programas de combustión de la NASA del inventario PSI, investigar seis corridas publicadas, compararlas, ordenarlas por similitud con un escenario de misión y guardar sesiones de investigación con sus citas.
 
 PYROS está inspirado en el reto *Flame in Freefall* de NASA Space Apps Challenge 2026. No es software de certificación ni predice incendios reales: el simulador es un **modelo educativo** y el ranking mide **similitud de condiciones, no riesgo**.
 
-Proyecto final de **Programación Asistida de Aplicaciones, USFQ**, de Paula Gallardo y Sebastián Rosero. [Guía para Sebastián: instalar, probar y colaborar](docs/guia-para-sebastian.md) · [Guion de defensa](docs/defensa.md) · [Demo grabada](evidencias/demo-jurado.webm) · [Notas de la candidata v1.0](docs/release-v1.0.md)
+Proyecto final de **Programación Asistida de Aplicaciones, USFQ**, de Paula Gallardo y Sebastián Rosero. [Guía para Sebastián: instalar, probar y colaborar](docs/guia-para-sebastian.md) · [Guion de defensa](docs/defensa.md) · [Demo grabada](evidencias/demo-jurado.webm) · [Notas de la versión v2.0](docs/release-v2.md) · [Entrega y rúbrica](docs/entrega.md)
 
-![Pantalla inicial de PYROS en escritorio. El comparador muestra dos corridas FLEX y permite abrir sus fuentes.](evidencias/escritorio.png)
+![Página de inicio «Órbita» en escritorio: logotipo PYROS, Modo jurado, Explorar datos, Abrir simulador y el carrusel de los programas de la NASA.](evidencias/orbita-escritorio.png)
+
+**Página de inicio «Órbita».** El logotipo de llama se anima (quieto con movimiento reducido). **Modo jurado** es la acción principal. El carrusel recorre los 12 programas del inventario PSI y cada tarjeta dice si sus corridas ya están en PYROS o si los datos aún no se han ingerido. Al pasar el puntero o enfocar una tarjeta aparece una previsualización; al pulsarla se abre un detalle con acciones reales: el Explorador filtrado, el Centro SI, Datos PSI y los enlaces a PSI y DOI. **Pausar**, **Anterior** y **Siguiente** controlan el carrusel, que también se detiene con el puntero, el foco o la pestaña oculta.
+
+| Tableta | Móvil | Detalle de un programa |
+| --- | --- | --- |
+| ![Inicio en tableta horizontal](evidencias/orbita-tablet.png) | ![Inicio en un teléfono de 390 px](evidencias/orbita-movil.png) | ![Detalle de FLEX abierto debajo del carrusel](evidencias/orbita-detalle.png) |
 
 ## Abrir la demo
 
-**Con el ZIP de la entrega.** Instala Node.js 22.17 o posterior, extrae todo el ZIP y abre `ABRIR-PYROS.cmd` en Windows. En otros sistemas, ejecuta `node scripts/servir.mjs` desde la carpeta extraída. Con el servidor en marcha, abre la dirección local. Los datos, imágenes, tipografía y páginas de evidencia vienen en el paquete. [Inicio](http://127.0.0.1:4173/) · [Entrar directamente al modo jurado](http://127.0.0.1:4173/#jurado)
+**Con el ZIP de la entrega.** Instala Node.js 22.17 o posterior, extrae todo el ZIP y abre `ABRIR-PYROS.cmd` en Windows. En otros sistemas, ejecuta `node scripts/servir.mjs` desde la carpeta extraída. Con el servidor en marcha, abre la dirección local. Los datos, imágenes, tipografía y páginas de evidencia vienen en el paquete. [Inicio](http://127.0.0.1:4173/) · [Entrar directamente al modo jurado](http://127.0.0.1:4173/#jurado) · [Comparador](http://127.0.0.1:4173/#comparador)
 
 **Desde GitHub.** Con Node.js 22.17 o posterior, abre una terminal y ejecuta estos comandos. La rama `main` contiene la versión integrada. [Estado de publicación y revisión](docs/entrega.md)
 
@@ -22,12 +28,13 @@ npm run build
 node scripts/servir.mjs
 ```
 
-Abre **http://127.0.0.1:4173/** y pulsa **Modo jurado**. La primera instalación con `npm ci` necesita acceso al registro de paquetes. Una vez compilada la aplicación, el servidor solo requiere Node. Para editar con recarga automática, ejecuta `npm run dev` y abre la dirección que Vite imprima en la terminal.
+Abre **http://127.0.0.1:4173/**: verás el inicio con el carrusel de programas. Pulsa **Modo jurado** para el reto. Cada módulo tiene su enlace (`#comparador`, `#explorar`, `#centro`, `#simulacion`, `#laboratorio-3d`, `#ia`, `#datos`, `#cuenta`), y un programa se puede indicar después de una barra: `#explorar/FLEX`. La primera instalación con `npm ci` necesita acceso al registro de paquetes. Una vez compilada la aplicación, el servidor solo requiere Node. Para editar con recarga automática, ejecuta `npm run dev` y abre la dirección que Vite imprima en la terminal.
 
 ## Presentación de 90 segundos
 
 | Tiempo | En pantalla | Pregunta o resultado |
 | --- | --- | --- |
+| Antes | Deja el inicio a la vista y pulsa la tarjeta **FLEX** del carrusel. | El detalle muestra su investigación PSI-69, DOI, fechas y las acciones. [Guion completo](docs/defensa.md) |
 | 0–15 s | Pulsa **Modo jurado**. Pide al público que elija una de las tres formas. | ¿Qué forma esperas ver en la cámara en caída libre? |
 | 15–40 s | Marca la predicción, pulsa **Revelar comparación** y después **Pausar**. | Lee la relación alto/ancho de ambos canales en el mismo instante. La presión, el O₂, la temperatura, la fuente y el flujo están igualados. |
 | 40–55 s | Abre la fotografía de las dos velas. | La imagen de NASA Glenn permite contrastar el contorno. Las dimensiones en celdas corresponden a la simulación. |
@@ -56,10 +63,11 @@ STATIC_DIR=dist npm run server   # http://127.0.0.1:8787 · memoria, IA en modo 
 - **Variables:** se documentan en `.env.example`, sin valores reales.
 - **Datos:** [inventario y límites científicos](docs/inventario-datos.md).
 
-## Los ocho módulos
+## Inicio y los ocho módulos
 
 | Módulo | Qué permite | Requisitos |
 | --- | --- | --- |
+| **Inicio «Órbita»** | Entrada de PYROS: Modo jurado, accesos a datos y simulador, carrusel de los 12 programas PSI con previsualización y detalle, y tres bloques que abren el laboratorio 3D, AI Scientist y el Centro SI. Rutas por hash. | RF-37, RF-38, RF-39, RF-40, RF-41 |
 | **Comparador** | Contrastar dos corridas: condiciones, observaciones, unidades, límites y fuente de cada valor. | RF-01, RF-02 |
 | **Centro SI** | Panel de inteligencia de evidencia: filtros solo donde hay datos, tabla de valores publicados con fuente, gráficas de dispersión y de la ley d² (modelo frente a dato publicado), estado PSI de los 12 programas, ensayos comparables con criterios visibles, tres clasificaciones separadas (similitud, cobertura de la evidencia y riesgo solo si hay datos), interpretación SI con la conversación verificada y escena 3D de una corrida o dos lado a lado, sin validar. | RF-32, RF-33, RF-34, RF-35, RF-36 |
 | **Explorador** | Filtrar por texto, investigación, combustible, tipo, eje de seguridad y rangos de O₂, presión y flujo; comparar de 2 a 6 corridas; guardar sesiones con nota y citas, y exportarlas en JSON. | RF-08, RF-09, RF-13 |
@@ -99,7 +107,7 @@ STATIC_DIR=dist npm run server   # http://127.0.0.1:8787 · memoria, IA en modo 
 | Evaluar la IA v2 con Ollama local (20 preguntas etiquetadas) | `node --experimental-strip-types scripts/evaluar-ia.ts` |
 | Probar el hook con un defecto controlado y su corrección | `node scripts/verificar-hook.mjs` |
 | Repetir el ensayo de rendimiento del motor | `node scripts/medir-motor.mjs` con Chromium instalado |
-| Generar la carpeta distribuible | Ejecuta `npm run build` y después `npm run demo:pack` para crear `build/pyros-v1.0/` |
+| Generar la carpeta distribuible | Ejecuta `npm run build` y después `npm run demo:pack` para crear `build/pyros-v2.0/` (la versión sale de `package.json`) |
 
 La investigación midió el tiempo de espera de una tarea de la interfaz durante un lote de 24 pares de fotogramas. En el portátil ensayado, la mediana de cinco rondas fue de 78,4 ms con cálculo en el hilo principal y 0,1 ms con el worker. El lote completo tardó 78,1 ms y 125,7 ms respectivamente. [Datos de las diez rondas](evidencias/medicion-motor.json) · [Protocolo y limitaciones](docs/investigacion.md)
 
@@ -121,4 +129,5 @@ La investigación midió el tiempo de espera de una tarea de la interfaz durante
 - **Diseño y proceso.** [Especificación con requisitos](spec/spec.md) · [Escenarios BDD](spec/scenarios.feature) · [Arquitectura](docs/arquitectura.md) · [Contratos de datos](docs/api.md) · [Modelo de datos](docs/modelo-datos.md) · [ADR](docs/adr/) · [Sistema visual](DESIGN.md) · [Bitácora de IA](docs/bitacora_ia.md) · [Retrospectiva](docs/retrospectiva.md).
 - **Verificación.** [Configuración de CI](.github/workflows/ci.yml) · [Servidor MCP y cliente](docs/mcp.md) · [Consulta MCP registrada](evidencias/consulta-mcp.json) · [Salida del hook](evidencias/prueba-hook.txt).
 - **Ciencia y materiales gráficos.** Mediciones de FLEX y Saffire, fotografía de dos velas de NASA Glenn y fotografía de portada del experimento Flame Design. [Procedencia científica](docs/fuentes-nasa.md) · [Imagen Flame Design de NASA](https://www.nasa.gov/image-article/studying-flames-microgravity/).
+- **Límites de los datos PSI.** Solo la tabla experimental de PSI-69 (FLEX) está ingerida, transcrita de la página pública de PSI; las demás tablas y los volúmenes completos siguen pendientes. Sin `GOOGLE_CLIENT_ID` no hay inicio de sesión con Google (configuración pendiente de producción); todo PYROS funciona sin cuenta. [Inventario](docs/inventario-datos.md)
 - **Licencias.** [Código del proyecto](LICENSE) · [Tipografía Barlow Semi Condensed](public/fonts/OFL.txt).

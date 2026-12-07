@@ -1,5 +1,6 @@
 /** Vista «Datos PSI» (RF-17, RF-18): inventario de los 12 programas y cobertura verificable desde el manifiesto real.
  * Se carga de forma diferida (Zod y el inventario quedan en su propio fragmento) y funciona sin servidor. */
+import { useEffect } from 'react';
 import inventoryData from '../../data/psi/inventario.json';
 import manifestData from '../../data/psi/manifest.json';
 import { coverage, manifestSchema, parseInventory } from '../data/psi/inventory';
@@ -10,7 +11,15 @@ const manifest = manifestSchema.parse(manifestData);
 const rows = coverage(inventory, manifest);
 const STATUS: Record<string, string> = {integrado: 'Integrado', parcial: 'Parcial', pendiente: 'Pendiente', inaccesible: 'Inaccesible', 'requiere-registro': 'Requiere registro'};
 
-export default function PsiDataView() {
+export default function PsiDataView({program = ''}: {program?: string}) {
+  // Desde el inicio (#datos/FLEX): lleva la vista al programa y le da el foco, sin perder el resto del inventario.
+  useEffect(() => {
+    const section = program ? document.getElementById('psi-' + program)?.closest('section') : null;
+    if (!section) return;
+    section.tabIndex = -1;
+    section.focus({preventScroll: true});
+    section.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  }, [program]);
   const invs = new Map(inventory.investigaciones.map(i => [i.psiId, i]));
   const integrated = rows.filter(r => r.estado === 'integrado').length;
   return <main id="main" className="wrap psi-data">

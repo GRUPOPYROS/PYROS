@@ -1,12 +1,14 @@
 /** RF-29 · Pyro, la llama astronauta. Burbujas contextuales que no se repiten, voz desactivada por defecto y
  * preferencias validadas al leerlas del navegador. Pyro ayuda; nunca bloquea una tarea ni afirma datos nuevos:
  * cada texto describe una función de la interfaz que ya existe. */
-export type PyroContext = 'research' | 'centro' | 'explorer' | 'ranking' | 'simulation' | 'simulation-3d' | 'jury' | 'scientist' | 'datos' | 'cuenta';
-export interface Tip { id: string; context: PyroContext; text: string }
+export type PyroContext = 'inicio' | 'research' | 'centro' | 'explorer' | 'ranking' | 'simulation' | 'simulation-3d' | 'jury' | 'scientist' | 'datos' | 'cuenta';
+/** `auto: false`: la burbuja solo se abre al pulsar a Pyro (en el inicio no tapa el carrusel ni sus controles, RNF-12). */
+export interface Tip { id: string; context: PyroContext; text: string; auto?: false }
 export interface PyroPrefs { hidden: boolean; voice: boolean; still: boolean; seen: string[] }
 export const PYRO_KEY = 'pyros-pyro';
 
 export const TIPS: readonly Tip[] = [
+  {id: 'tip-inicio', context: 'inicio', auto: false, text: 'El carrusel recorre los 12 programas de la NASA. Pasa el puntero o el foco por una tarjeta para previsualizarla y púlsala para ver sus acciones. Pausar lo detiene.'},
   {id: 'tip-comparador', context: 'research', text: 'Elige una corrida en A y otra en B. La tabla marca qué condición cambió y cada valor abre su fuente.'},
   {id: 'tip-centro', context: 'centro', text: 'Filtra o marca corridas: la tabla, las gráficas, las clasificaciones y el resumen cambian juntos. Similitud, cobertura y riesgo son cosas distintas.'},
   {id: 'tip-explorador', context: 'explorer', text: 'Filtra por oxígeno o presión y compara varias corridas. Lo que la fuente no reporta aparece como «no reportado».'},
@@ -28,7 +30,7 @@ export const tipFor = (ctx: PyroContext) => TIPS.find(t => t.context === ctx) ??
 export function nextTip(ctx: PyroContext, prefs: PyroPrefs): Tip | null {
   if (prefs.hidden) return null;
   const tip = tipFor(ctx);
-  return tip && !prefs.seen.includes(tip.id) ? tip : null;
+  return tip && tip.auto !== false && !prefs.seen.includes(tip.id) ? tip : null;
 }
 export function markSeen(prefs: PyroPrefs, id: string): PyroPrefs {
   return prefs.seen.includes(id) || !KNOWN.has(id) ? prefs : {...prefs, seen: [...prefs.seen, id]};
