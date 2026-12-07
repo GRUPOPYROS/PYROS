@@ -15,7 +15,7 @@ export default function PsiDataView() {
   const integrated = rows.filter(r => r.estado === 'integrado').length;
   return <main id="main" className="wrap psi-data">
     <div className="page-title"><div><span className="eyebrow"><EvidenceTag kind="DATO PUBLICADO"/> NASA Physical Sciences Informatics · consultado el {inventory.consulta.fecha}</span><h1>Datos PSI</h1>
-      <p>{rows.length} programas y {inventory.investigaciones.length} investigaciones del reto. La cobertura se calcula con el manifiesto real de ingesta ({manifest.files.length} archivos ingeridos): {integrated} de {rows.length} programas integrados. Lo que falta se marca «pendiente» con su motivo; PYROS no inventa datos.</p></div></div>
+      <p>{rows.length} programas y {inventory.investigaciones.length} investigaciones del reto. La cobertura se calcula con el manifiesto real de ingesta ({manifest.files.length} {manifest.files.length === 1 ? 'archivo ingerido' : 'archivos ingeridos'}): {integrated} de {rows.length} programas integrados. Lo que falta se marca «pendiente» con su motivo; PYROS no inventa datos.</p></div></div>
     {rows.map(p => <section key={p.programa} className="panel psi-program" aria-labelledby={'psi-' + p.programa}>
       <div className="panel-top"><h2 id={'psi-' + p.programa}>{p.programa} <small>{p.nombre}</small></h2><span className={'status status-' + p.estado}>{STATUS[p.estado]} · {p.integrados}/{p.total} activos</span></div>
       <div className="table-scroll"><table>

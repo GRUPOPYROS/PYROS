@@ -6,7 +6,7 @@ La v2 añade un servicio HTTP propio (`src/server/`) sin quitar nada de v1. Si l
 
 ```mermaid
 flowchart LR
-  UI[Interfaz React<br/>7 módulos · tokens.css · Pyro] -->|fetch mismo origen<br/>cookie HttpOnly + CSRF| API[API node:http<br/>src/server/app.ts]
+  UI[Interfaz React<br/>8 módulos · tokens.css · Pyro] -->|fetch mismo origen<br/>cookie HttpOnly + CSRF| API[API node:http<br/>src/server/app.ts]
   UI -. sin servidor .-> V1[Modo v1: catálogo local,<br/>IndexedDB, recuperación local]
   UI -->|import diferido| S3D[Laboratorio 3D<br/>three · scene3d.logic.ts]
   API --> AUTH[Google ID token<br/>jose + JWKS]
@@ -27,6 +27,7 @@ flowchart LR
 | Cuentas | Google Identity Services en el cliente; el servidor verifica el ID token con jose | Sesión con cookie `HttpOnly` y `SameSite=Strict`, y solo se guarda el hash del token. Explorar no exige cuenta. Guardar exige consentimiento. Roles por `ADMIN_EMAILS`. |
 | IA | `src/server/ai/`: `retrieve` (léxico con memoria de sesión), `provider` (Ollama u OpenAI compatible), `verify`, `pipeline`, `evaluate` | El modelo nunca es el único juez: citas, números y unidades se verifican, y si fallan, la respuesta se abstiene. Sin modelo, modo evidencia. Cuota diaria configurable. |
 | Datos PSI | `data/psi/inventario.json`, ingesta en `scripts/psi/ingestar.ts` y `src/data/psi/` | Ingesta reproducible con SHA-256 y manifiesto. Hoy no hay tablas ingeridas ([inventario](inventario-datos.md)). |
+| Centro SI | `src/frontend/CentroView.tsx` (diferido), `viewmodels/useCentro.ts`, `Charts.tsx` y la lógica pura `src/data/centro.ts` | Reutiliza `filterRuns`, `compareRuns`, `rankRuns`, `estimateRisk`, la cobertura PSI y la conversación verificada (`ScientistConversation`). Solo grafica valores publicados del catálogo, la ley d² y tablas PSI ingeridas; hoy no hay ninguna. Fragmento diferido de unos 41 kB. |
 | Laboratorio 3D | `src/sim-engine/Scene3D.tsx` (three, diferido) y `scene3d.logic.ts` (puro) | La lógica decide modo, unidades y fuentes; Three.js solo dibuja. Fragmento diferido de 568,90 kB (142,67 kB gzip); el principal no lo incluye. |
 | Diseño | `src/frontend/tokens.css` con `light-dark()` | Fuente única de color; tema claro y oscuro; contraste auditado. Ver [DESIGN.md](../DESIGN.md). |
 | Despliegue | `Dockerfile` y `docker-compose.yml` (postgres, api, ollama) | Ver [despliegue](despliegue.md), [operación](operacion.md) y [costes](costes.md). |

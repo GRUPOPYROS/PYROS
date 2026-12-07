@@ -1,0 +1,38 @@
+
+Running 1 test using 1 worker
+
+[1/1] [escritorio] › test\e2e\pendientes.spec.ts:4:1 › RF-29 · con la voz activada, Pyro no habla antes del primer gesto y sí después
+  1) [escritorio] › test\e2e\pendientes.spec.ts:4:1 › RF-29 · con la voz activada, Pyro no habla antes del primer gesto y sí después 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Elige una corrida en A y otra en B. La tabla marca qué condición cambió y cada valor abre su fuente.",
+    + ]
+
+      13 |   await expect(pyro.locator('.pyro-bubble')).toBeVisible();
+      14 |   // La política de reproducción automática exige un gesto: la primera burbuja se muestra, pero no se lee.
+    > 15 |   expect(await page.evaluate(() => (window as unknown as {__voz: string[]}).__voz)).toEqual([]);
+         |                                                                                     ^
+      16 |   await page.getByRole('navigation', {name: 'Módulos'}).getByRole('button', {name: 'Escenarios'}).click();
+      17 |   await expect(pyro.locator('.pyro-bubble')).toContainText('no riesgo');
+      18 |   await expect.poll(() => page.evaluate(() => (window as unknown as {__voz: string[]}).__voz)).toEqual([expect.stringContaining('no riesgo')]);
+        at C:\Users\USER\Desktop\PYROS-v2\test\e2e\pendientes.spec.ts:15:85
+
+    Error Context: test-results\pendientes-RF-29-·-con-la--8b0f5-l-primer-gesto-y-sí-después-escritorio\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\pendientes-RF-29-·-con-la--8b0f5-l-primer-gesto-y-sí-después-escritorio\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\pendientes-RF-29-·-con-la--8b0f5-l-primer-gesto-y-sí-después-escritorio\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [escritorio] › test\e2e\pendientes.spec.ts:4:1 › RF-29 · con la voz activada, Pyro no habla antes del primer gesto y sí después 

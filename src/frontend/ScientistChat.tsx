@@ -41,10 +41,16 @@ export function ScientistChat({server}: {server: ServerVM}) {
   return <main id="main" className="scientist wrap">
     <div className="page-title"><div><span className="eyebrow"><EvidenceTag kind="INTERPRETACIÓN DE IA"/> Servidor de PYROS · {ia?.proveedor ?? 'modo evidencia (sin modelo)'}</span><h1>AI Scientist</h1>
       <p>Pregunta por corridas (FLEX-005, SAFFIRE-V-2), investigaciones PSI (PSI-69) o programas (BASS). Cada afirmación cita su evidencia y pasa una verificación automática. Sin evidencia suficiente, PYROS se abstiene y dice qué dato falta.</p></div></div>
-    <section className="panel scientist-box">
+    <ScientistConversation server={server} vm={vm} suggestions={SUGGESTIONS}/>
+  </main>;
+}
+
+/** Conversación verificada reutilizable (RF-35): la usan AI Scientist y el Centro SI con el mismo ViewModel. */
+export function ScientistConversation({server, vm, suggestions, label = 'Conversación'}: {server: ServerVM; vm: ReturnType<typeof useScientistChat>; suggestions: string[]; label?: string}) {
+  return <section className="panel scientist-box">
       {server.quota && <p className="body-note" aria-live="polite">{quotaText(server.quota)}</p>}
-      <ol className="chat" aria-label="Conversación">{vm.turns.map(t => <li key={t.id}><p className="question"><span className="sr">Pregunta: </span>{t.question}</p><Answer turn={t}/></li>)}</ol>
-      {!vm.turns.length && <div className="suggestions">{SUGGESTIONS.map(q => <button className="btn quiet" key={q} onClick={() => void vm.ask(q)}>{q}</button>)}</div>}
+      <ol className="chat" aria-label={label}>{vm.turns.map(t => <li key={t.id}><p className="question"><span className="sr">Pregunta: </span>{t.question}</p><Answer turn={t}/></li>)}</ol>
+      {!vm.turns.length && <div className="suggestions">{suggestions.map(q => <button className="btn quiet" key={q} onClick={() => void vm.ask(q)}>{q}</button>)}</div>}
       <form onSubmit={e => { e.preventDefault(); void vm.ask(vm.question); }}>
         <label className="label">Tu pregunta<input maxLength={500} value={vm.question} placeholder="Pregunta por un ensayo, una variable o una investigación PSI…" onChange={e => vm.setQuestion(e.target.value)}/></label>
         <button className="btn primary" disabled={vm.pending || !vm.question.trim()}>{vm.pending ? 'Verificando…' : 'Preguntar'}</button>
@@ -56,6 +62,5 @@ export function ScientistChat({server}: {server: ServerVM}) {
         {server.user && <button className="btn quiet" disabled={!vm.canReport} onClick={() => void vm.save()}>Guardar en mi cuenta</button>}
         <button className="text-link" disabled={!vm.turns.length} onClick={vm.reset}>Nueva conversación</button>
       </div>
-    </section>
-  </main>;
+    </section>;
 }

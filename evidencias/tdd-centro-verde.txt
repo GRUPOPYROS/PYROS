@@ -1,0 +1,18 @@
+✔ RF-32 · solo aparecen facetas con al menos dos valores y el entorno se informa sin filtro (14.1418ms)
+✔ RF-32 · filtrar por programa, combustible o rango de O₂ cambia la selección; un programa sin corridas queda vacío (1.1566ms)
+✔ RF-32 · la cobertura PSI de un programa sale del manifiesto real: sin archivos ingeridos todo queda pendiente (1.1967ms)
+✔ RF-33 · la dispersión usa valores publicados con unidad, fuente por punto, n y corridas sin dato (1.0639ms)
+✔ RF-33 · la presión se compara en kPa normalizados cuando las unidades originales difieren (0.3084ms)
+✔ RF-33 · la ley d² se calcula con D₀ y K publicados y se contrasta con el tiempo publicado (0.8779ms)
+✔ RF-33 · una tabla PSI ingerida se grafica con archivo y sha256; sin tabla no hay puntos (2.7721ms)
+✔ RF-33 · los ensayos comparables declaran criterios y separan lo que no cumple (1.2394ms)
+✔ RF-34 · cobertura de evidencia, similitud y riesgo quedan separados y ninguno se llama riesgo salvo el riesgo (1.2036ms)
+✔ RF-35 · el resumen enlaza cada cifra a una fuente o a un cálculo y la pregunta sugerida nombra la selección (11.675ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 516.7889

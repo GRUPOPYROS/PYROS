@@ -1,0 +1,7 @@
+### 2026-12-07 14:24:07 · npm run demo:pack
+
+> pyros-microgravity-lab@1.0.0 demo:pack
+> node scripts/empaquetar.mjs
+
+C:\Users\USER\Desktop\PYROS-v2\build\pyros-v1.0
+### código de salida: 0

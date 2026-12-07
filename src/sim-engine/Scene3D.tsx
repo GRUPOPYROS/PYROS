@@ -182,8 +182,10 @@ function ParamRow({label, p}: {label: string; p: SceneState['oxygen']}) {
   return <tr><th scope="row">{label}</th><td>{p.value === null ? <span className="missing">no reportado</span> : `${p.value.toLocaleString('es-EC', {maximumFractionDigits: 3})} ${p.unit}`}</td><td><EvidenceTag kind={p.kind}/></td><td className="note">{p.source ?? 'Editado en este escenario'}</td></tr>;
 }
 
-export default function Lab3D({catalog, scenarios}: {catalog: Catalog; scenarios: ScenarioSet}) {
-  const [origin, setOrigin] = useState(`run:${catalog.runs[0].id}`);
+/** `runId` fija la corrida de partida (Centro SI, RF-36); `title` distingue dos escenas lado a lado. */
+export default function Lab3D({catalog, scenarios, runId, title = 'Laboratorio 3D'}: {catalog: Catalog; scenarios: ScenarioSet; runId?: string; title?: string}) {
+  const headingId = useId();
+  const [origin, setOrigin] = useState(`run:${runId && catalog.runs.some(r => r.id === runId) ? runId : catalog.runs[0].id}`);
   const base = useMemo(() => {
     const [kind, id] = origin.split(':');
     if (kind === 'run') return sceneFromRun(catalog.runs.find(r => r.id === id)!);
@@ -228,8 +230,8 @@ export default function Lab3D({catalog, scenarios}: {catalog: Catalog; scenarios
     <li><span className="hud-sw hud-sw-g" aria-hidden="true"/>Gravedad: {g.label}</li>
     <li><span className="hud-sw hud-sw-f" aria-hidden="true"/>Flujo de aire: {f.label}</li>
   </ul>;
-  return <section className="panel lab3d" aria-labelledby="lab3d-title">
-    <div className="panel-top"><h2 id="lab3d-title">Laboratorio 3D</h2>
+  return <section className="panel lab3d" aria-labelledby={headingId}>
+    <div className="panel-top"><h2 id={headingId}>{title}</h2>
       <p className="modes" aria-live="polite"><span className={'mode mode-' + state.mode}>{MODE_LABELS[state.mode]}</span> <span className="mode mode-off">{MODE_LABELS.validada}</span></p></div>
     {fallback ? <>
       <p className="notice" role="status">Este navegador no ofrece WebGL: se muestran los parámetros de la escena en tabla. Las cámaras 2D siguen disponibles con Canvas 2D.</p>

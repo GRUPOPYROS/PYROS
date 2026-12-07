@@ -8,6 +8,7 @@ import type { Item, ItemKind, Quota, Role } from '../server/store/types.ts';
 import type { RankedRun, RankingVariable } from '../data/ranking.ts';
 import type { Scenario } from '../data/schema.ts';
 import type { Inventory, ProgramCoverage } from '../data/psi/inventory.ts';
+import type { TableRecord } from '../data/psi/ingest.ts';
 
 export type { AnswerResult, Item, ItemKind, Quota, Recommendation, RiskEstimate, Thresholds, Turn };
 export interface QuotaStatus { limit: number; used: number; remaining: number; resetAt: string }
@@ -49,6 +50,11 @@ export function createApi(base = '', http: typeof fetch = (...a) => fetch(...a))
     health: () => request<Health>('GET', '/api/health'),
     config: () => request<ServerConfig>('GET', '/api/config'),
     psi: () => request<{inventario: Inventory; cobertura: ProgramCoverage[]; manifiesto: {archivos: number}}>('GET', '/api/psi/inventario'),
+    /** Tablas PSI ya ingeridas (RF-18); el servidor responde 404 si no hay ninguna. */
+    psiTables: (psiId: string) => {
+      if (!/^PSI-\d+$/.test(psiId)) throw new Error('El identificador PSI no es válido.');
+      return request<{tablas: TableRecord[]}>('GET', `/api/psi/tablas/${psiId}`);
+    },
     ask: (question: string, history: Turn[]) => request<{respuesta: AnswerResult; cuota: QuotaStatus}>('POST', '/api/ia/preguntar', {question, history}),
     recommend: (input: {scenarioId?: string; scenario?: Scenario; weights?: Partial<Record<RankingVariable, number>>}) =>
       request<{ranking: RankedRun[]; recomendacion: Recommendation; riesgo: RiskEstimate}>('POST', '/api/escenarios/recomendacion', input),

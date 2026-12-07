@@ -146,7 +146,7 @@ button,select{cursor:pointer}button{color:inherit}a{color:inherit}button:disable
 .metrics dt{font-size:12px;color:var(--sub)}.metrics dd{margin:2px 0 0;font:600 20px var(--display)}
 .saved-items{list-style:none;padding:0;margin:0}.gsi-slot{min-height:44px}
 .recommendation ul{line-height:1.55}.rec-held{border-left:2px solid var(--a);padding-left:12px}.rec-ok{border-left:2px solid var(--green);padding-left:12px}
-/* v2 · siete módulos: la barra nunca desborda la página; si no caben, la navegación se desplaza en horizontal. */
+/* v2 · ocho módulos: la barra nunca desborda la página; si no caben, la navegación se desplaza en horizontal. */
 .bar-inner{min-width:0}.app-bar nav{min-width:0;overflow-x:auto;scrollbar-width:none}.app-bar nav::-webkit-scrollbar{display:none}
 .app-bar nav button{flex:none;white-space:nowrap}.notebook-btn{flex:none}
 @media(max-width:1280px) and (min-width:781px){.bar-inner{gap:22px}.app-bar nav{gap:18px}.app-bar nav button{font-size:13px;gap:6px}.brand{font-size:27px}}
@@ -245,14 +245,14 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-
 .btn:active:not(:disabled),.notebook-btn:active,.chip:active,.icon-only:active,.segment button:active,.hud-btn:active,.sim-lab button:active:not(:disabled){transform:scale(.97)}
 .rank-row:active{transform:scale(.99)}
 @media(prefers-reduced-motion:reduce){.btn,.notebook-btn,.chip,.icon-only,.segment button,.hud-btn,.rank-row,.sim-lab button{transition:background-color .15s ease,border-color .15s ease,color .15s ease}.btn:active:not(:disabled),.notebook-btn:active,.chip:active,.icon-only:active,.segment button:active,.hud-btn:active,.rank-row:active,.sim-lab button:active:not(:disabled){transform:none}}
-/* Cabecera: el texto de Cuaderno cede antes que la navegación; los siete módulos caben desde 1280 px. */
+/* Cabecera: el texto de Cuaderno cede antes que la navegación. Por debajo de 1440 px queda solo su icono (con nombre accesible) para que los ocho módulos quepan desde 1280 px también con métricas de Arial o Liberation Sans, las fuentes de respaldo de Linux y macOS. */
 @media(min-width:581px){.bar-inner{gap:clamp(16px,2.2vw,40px)}.notebook-btn.prefs-btn{margin-left:calc(8px - clamp(16px,2.2vw,40px))}}
 .app-bar nav{gap:clamp(12px,1.5vw,30px);scroll-snap-type:x proximity;scroll-padding-inline:24px}
 .app-bar nav button{scroll-snap-align:center}
 .app-bar nav[data-more=end]{mask-image:linear-gradient(90deg,var(--ink) calc(100% - 40px),transparent)}
 .app-bar nav[data-more=start]{mask-image:linear-gradient(90deg,transparent,var(--ink) 40px)}
 .app-bar nav[data-more=both]{mask-image:linear-gradient(90deg,transparent,var(--ink) 40px,var(--ink) calc(100% - 40px),transparent)}
-@media(max-width:1279px){.notebook-btn:not(.prefs-btn)>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@media(max-width:1439px){.notebook-btn:not(.prefs-btn)>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 @media(max-width:580px){.notebook-btn.prefs-btn{margin-left:0}.app-bar nav{margin-inline:calc(-1 * var(--gutter));padding-inline:var(--gutter);gap:18px}}
 /* Títulos de panel con una sola voz; los paneles con relleno propio no suman el de su cabecera. */
 .scenario-panel h2,.ranking-panel h2,.explorer h2,.lab3d h2,.account h2,.recommendation h2,.psi-data h2{font:600 24px/1.15 var(--display);letter-spacing:-.01em;margin:2px 0 10px}
@@ -298,3 +298,60 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-
 @media(max-width:420px){.pair-head .slot-dup{display:none}}
 /* RNF-12 · Los enlaces de una tabla no están en texto corrido: con el dedo también miden 44 × 44 px. */
 @media(pointer:coarse){.pyros table a[href]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}.many .cite{display:flex}}
+/* RF-32 a RF-36 · Centro de inteligencia SI. Grafito como base (60), tinta y líneas (30) y acento solo en lo activo (10). */
+.centro .page-title p{max-width:72ch}
+.centro-status{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 16px;font:12px var(--mono);color:var(--sub)}
+.centro-status span{display:inline-flex;align-items:center;gap:6px}.centro-status span:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--line-strong)}
+.centro-grid{display:grid;gap:16px;align-items:start}
+@media(min-width:1100px){.centro-grid{grid-template-columns:minmax(280px,330px) minmax(0,1fr)}.centro-filters{position:sticky;top:16px;max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}}
+.centro-main{display:grid;gap:16px;min-width:0}.centro-main>.panel{margin:0;min-width:0}
+.centro-filters h2{margin-top:0}
+.centro-fields{display:grid;gap:12px;margin-bottom:12px}
+.facet-scope{font-weight:400;color:var(--sub);font-size:11px}
+.centro-filters .range{display:grid;grid-template-columns:1fr 1fr;gap:8px}.centro-filters .range legend{font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:6px}.centro-filters .range legend small{display:block;font-weight:400;color:var(--sub)}
+.fixed-facet{font-size:13px;color:var(--ink-2);border-left:2px solid var(--line-strong);padding-left:10px;margin:4px 0 12px}.fixed-facet small{display:block;color:var(--sub)}
+.centro-sub{font:600 15px/1.3 var(--body);margin:18px 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.centro-filters .run-list{margin-top:8px}
+.axis-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:10px}
+.chart{margin:0 0 8px;max-width:760px}.chart figcaption{font:600 14px var(--body);color:var(--ink);margin-bottom:6px}
+.chart svg{width:100%;height:auto;display:block;background:var(--sunken);border:1px solid var(--line);border-radius:6px}
+.chart-grid line{stroke:var(--line);stroke-width:1}.chart-grid text{fill:var(--sub);font:11px var(--mono)}.chart-grid .chart-axis{fill:var(--ink-2);font:600 12px var(--body)}
+.chart-series circle,.chart-series rect{stroke:var(--panel);stroke-width:1.5}.chart-series polyline{stroke-width:2.5}
+.tone-a circle,.tone-a rect{fill:var(--a)}.tone-a polyline{stroke:var(--a)}.tone-b circle,.tone-b rect{fill:var(--b)}.tone-b polyline{stroke:var(--b)}
+.tone-model polyline{stroke:var(--accent-ink);stroke-dasharray:6 4}
+.tone-data circle,.tone-data rect{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+.chart-label{fill:var(--ink-2);font:11px var(--mono)}
+.chart-legend{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink-2)}
+.chart-legend li{display:inline-flex;align-items:center;gap:6px}.chart-key{width:12px;height:12px;border-radius:50%;display:inline-block}
+.chart-key.tone-a{background:var(--a)}.chart-key.tone-b{background:var(--b)}.chart-key.tone-data{border:2px solid var(--ink);background:var(--panel)}.chart-key.tone-model{background:var(--accent-ink)}
+.chart-key.is-line{height:3px;width:18px;border-radius:2px}
+.chart-data summary,.criteria summary{cursor:pointer;font-size:13px;color:var(--link)}
+.d2-block{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}.d2-block ul{padding-left:18px;display:grid;gap:4px}
+.d2-block .cite,.centro .many .cite{display:inline-block;margin-left:6px}
+.psi-chips{list-style:none;padding:0;margin:10px 0;display:flex;flex-wrap:wrap;gap:8px}.psi-chips .chip{display:inline-flex;gap:6px;align-items:center;color:var(--ink)}
+.psi-chips .status{font:600 11px var(--mono)}.psi-chips small{color:var(--sub)}
+.groups,.singles{list-style:none;padding:0;display:grid;gap:10px;margin:10px 0}
+.groups li{border:1px solid var(--line);border-left:3px solid var(--green);border-radius:6px;padding:10px 12px;background:var(--panel-alt)}.groups p{margin:6px 0 0;font-size:14px}
+.singles li{font-size:14px;color:var(--ink-2);border-left:3px solid var(--line-strong);padding-left:10px}
+.scenario-pick{max-width:420px;margin-bottom:12px}
+.rank-cards{display:grid;gap:12px}
+@media(min-width:1280px){.rank-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rank-card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--panel-alt);min-width:0}
+.rank-card h3{font:600 16px var(--display);margin:0 0 6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rank-crit{font-size:13px;color:var(--sub);line-height:1.5;margin:0 0 8px}
+.risk-card{border-style:dashed}
+.claims.summary{padding-left:0;list-style:none}.claims.summary li{padding:8px 0;border-bottom:1px solid var(--line-soft)}
+.tag-limite{color:var(--sub)}
+.calc{display:inline-block;font:12px var(--mono);color:var(--b)}.calc summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}.calc span{display:block;color:var(--ink-2);font-family:var(--body);margin-top:4px;max-width:60ch}
+.centro-si .scientist-box{border:0;padding:0;margin:0;background:none;box-shadow:none}
+.scene-pair{display:grid;gap:12px}
+@media(min-width:1200px){.scene-pair{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.scene-pair .lab3d,.scene-one .lab3d{margin:0}
+@media(pointer:coarse){.calc summary,.chart-data summary,.criteria summary{min-height:44px;display:inline-flex;align-items:center}}
+.centro .panel{padding:18px}.centro .panel>.panel-top{padding:0}.centro .panel h2{font:600 24px/1.15 var(--display);letter-spacing:-.01em;margin:2px 0 10px}
+.centro .scene-pair .lab3d,.centro .scene-one .lab3d{padding:12px}
+@media(max-width:640px){.centro .panel{padding:12px}}
+.centro .centro-si .scientist-box{padding:0}
+/* En pantallas estrechas la gráfica conserva un ancho legible (texto de ejes ≥ 11 px) y se desplaza dentro de su caja. */
+.chart-scroll{overflow-x:auto;overscroll-behavior-x:contain;border-radius:6px}.chart-scroll svg{min-width:500px}
+.chart-scroll:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
