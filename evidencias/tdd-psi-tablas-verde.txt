@@ -1,0 +1,41 @@
+# TDD RF-17/RF-18/RF-39 · tablas PSI originales (fase verde, con las tablas ingeridas)
+# node --experimental-strip-types --test test/backend/psi-inventario.test.ts test/frontend/inicio.test.ts test/frontend/centro.test.ts
+
+✔ RF-17 · el inventario cubre los 12 programas del reto y cada investigación pertenece a su programa (8.2783ms)
+✔ RF-17 · el esquema rechaza una investigación huérfana o un programa sin investigaciones (14.5241ms)
+✔ RF-17 · los tamaños declarados se convierten en base binaria, como los muestra PSI (0.9449ms)
+✔ RF-17 · sin archivos ingeridos ningún programa figura como integrado (2.7942ms)
+✔ RF-17 · integrar solo la tabla de FLEX deja el programa como parcial, no como completo (1.1741ms)
+✔ RF-18 · la cabecera conserva nombre y unidad original en sus tres formas (1.0007ms)
+✔ RF-18 · la tabla de FLEX se analiza con unidades, tipos y la celda vacía como null (4.5589ms)
+✔ RF-18 · BOM, CRLF, comillas y filas irregulares se registran sin inventar valores (6.3675ms)
+✔ RF-18 · el formato se detecta por la firma del archivo, no solo por la extensión (1.6269ms)
+✔ RF-18 · la ingesta registra SHA-256, tamaño, procesador y la discrepancia de filas esperadas (5.4068ms)
+✔ RF-18 · Windows-1252: el guion largo 0x96 queda como null y el texto conserva sus tildes (2.9637ms)
+✔ RF-18 · las filas que solo tienen separadores se omiten y se cuentan (0.6019ms)
+✔ RF-17 · la cobertura de una tabla suma las filas de datos de sus archivos y explica que PSI cuenta la cabecera (0.7684ms)
+✔ RF-32 · solo aparecen facetas con al menos dos valores y el entorno se informa sin filtro (29.7874ms)
+✔ RF-32 · filtrar por programa, combustible o rango de O₂ cambia la selección; un programa sin corridas queda vacío (2.3374ms)
+✔ RF-32 · la cobertura PSI sale del manifiesto real: las tablas experimentales están integradas y cada programa queda parcial (3.0978ms)
+✔ RF-33 · la dispersión usa valores publicados con unidad, fuente por punto, n y corridas sin dato (2.299ms)
+✔ RF-33 · la presión se compara en kPa normalizados cuando las unidades originales difieren (0.7451ms)
+✔ RF-33 · la ley d² se calcula con D₀ y K publicados y se contrasta con el tiempo publicado (2.0078ms)
+✔ RF-33 · una tabla PSI ingerida se grafica con archivo y sha256; sin tabla no hay puntos (6.3987ms)
+✔ RF-33 · la tabla PSI-69 ingerida conserva fila, unidad y fuente, y coincide con FLEX-005 del catálogo (18.6064ms)
+✔ RF-33 · los ensayos comparables declaran criterios y separan lo que no cumple (2.2277ms)
+✔ RF-34 · cobertura de evidencia, similitud y riesgo quedan separados y ninguno se llama riesgo salvo el riesgo (1.8335ms)
+✔ RF-35 · el resumen enlaza cada cifra a una fuente o a un cálculo y la pregunta sugerida nombra la selección (88.5102ms)
+✔ RF-38 · cada módulo tiene un hash que se lee y se escribe igual; un hash desconocido abre el inicio (6.6494ms)
+✔ RF-39 · una tarjeta por programa del inventario, con su estado real en PYROS (3.1106ms)
+✔ RF-40 · la previsualización usa solo campos del inventario y marca «no reportado» lo que falta (2.5234ms)
+✔ RF-39 · el carrusel avanza de forma continua, da la vuelta sin saltos y los pasos encajan en una tarjeta (0.8712ms)
+✔ RF-39 · el carrusel solo se mueve sin motivos de pausa y sin movimiento reducido (0.5273ms)
+✔ RF-39 · un programa sin corridas pero con su tabla PSI ingerida figura como integrado, con sus filas de datos (0.9355ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1051.0019

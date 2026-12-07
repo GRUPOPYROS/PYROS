@@ -34,7 +34,7 @@ Las salidas completas están en `evidencias/`. Los resultados de esta versión s
 
 ## Límites conocidos
 
-- **Datos PSI.** Solo está ingerida la tabla experimental de PSI-69, transcrita desde la página pública de PSI (los valores coinciden con la vista pública; el archivo no es el CSV original byte a byte). Las otras 17 tablas y todos los volúmenes de datos completos siguen pendientes. Las tarjetas del inicio lo dicen: «Inventariado · datos aún no ingeridos».
+- **Datos PSI.** Están ingeridas las 20 tablas experimentales originales de PSI (18 investigaciones; PSI-23 no publica tabla). Los volúmenes completos siguen pendientes, así que cada programa figura como «parcial». PSI-159 declara 1016 filas y sus tablas tienen 333 registros: la diferencia son 861 filas vacías del CSV original ([inventario](inventario-datos.md)).
 - **Google.** Sin `GOOGLE_CLIENT_ID` el servidor no ofrece inicio de sesión; Cuenta lo explica y todo PYROS funciona sin cuenta. Es configuración pendiente de producción.
 - **Docker.** `docker compose build` no se pudo verificar en el equipo de la entrega (el daemon respondió con error 500 y la composición necesita variables de entorno).
 - **Dispositivos.** Las pruebas de tableta y móvil son emulación de viewport en Chromium; no hubo prueba en un dispositivo físico ni con lector de pantalla real. La voz de Pyro se probó con `speechSynthesis` simulado.

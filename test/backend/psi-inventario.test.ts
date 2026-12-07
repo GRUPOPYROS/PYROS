@@ -115,3 +115,32 @@ test('RF-18 · la ingesta registra SHA-256, tamaño, procesador y la discrepanci
   assert.equal(pdf.entry.asset, 'documento');
   assert.equal(pdf.table, null);
 });
+
+test('RF-18 · Windows-1252: el guion largo 0x96 queda como null y el texto conserva sus tildes', () => {
+  const latin = (s: string) => [...Buffer.from(s, 'latin1')];
+  const bytes = Buffer.from([...latin('Fuel,Burn time; s,Note\r\nHeptane,6.3,ok\r\nMetanol,'), 0x96, ...latin(',Medici'), 0xf3, ...latin('n\r\n')]);
+  const r = ingestFile({psiId: 'PSI-69', path: 'PSI-69/PSI-69_Experimental table_FLEX.csv', bytes, license: 'CC0-1.0', expectedRows: 3, now: '2026-12-07'});
+  assert.equal(r.table!.columnas[1].type, 'number');
+  assert.deepEqual(r.table!.filas.map(f => f[1]), [6.3, null]);
+  assert.equal(r.table!.columnas[1].missing, 1);
+  assert.equal(r.table!.filas[1][2], 'Medición');
+  assert.ok(r.table!.procedencia.transformaciones.some(t => /Windows-1252/.test(t)), 'registra la decodificación');
+  assert.deepEqual(r.entry.parse!.issues, [], 'PSI declara 3 filas contando la cabecera: 2 de datos, sin discrepancia');
+});
+
+test('RF-18 · las filas que solo tienen separadores se omiten y se cuentan', () => {
+  const t = parseTable('a,b\n1,2\n,\n , \n3,4\n');
+  assert.deepEqual(t.rows, [[1, 2], [3, 4]]);
+  assert.ok(t.issues.some(i => /2 filas sin datos/.test(i)), t.issues.join(' | '));
+});
+
+test('RF-17 · la cobertura de una tabla suma las filas de datos de sus archivos y explica que PSI cuenta la cabecera', () => {
+  const entry = (path: string, rows: number) => ({psiId: 'PSI-10', asset: 'tabla-experimental' as const, path, bytes: 10, sha256: 'b'.repeat(64),
+    format: 'csv' as const, license: null, ingestedAt: '2026-12-07', parse: {ok: true, rows, columns: 14, issues: []}});
+  const manifest: Manifest = {...emptyManifest, files: [entry('PSI-10/normal.csv', 207), entry('PSI-10/inversa.csv', 120)]};
+  const tabla = coverage(inventory, manifest).find(p => p.programa === 'ACME')!.investigaciones.find(i => i.psiId === 'PSI-10')!.activos.find(a => a.tipo === 'tabla-experimental')!;
+  assert.equal(tabla.estado, 'integrado');
+  assert.equal(tabla.archivos, 2);
+  assert.match(tabla.motivo, /327 filas de datos en 2 archivos/);
+  assert.match(tabla.motivo, /208 filas contando la cabecera/);
+});
