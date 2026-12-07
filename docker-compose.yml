@@ -42,6 +42,7 @@ services:
       DATABASE_URL: postgres://pyros:${POSTGRES_PASSWORD}@postgres:5432/pyros
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      TRUST_PROXY: ${TRUST_PROXY:-true}
       QUOTA_SALT: ${QUOTA_SALT:?Define QUOTA_SALT en .env (16+ caracteres aleatorios)}
       LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
       LLM_URL: ${LLM_URL:-http://ollama:11434}
