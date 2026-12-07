@@ -4,5 +4,22 @@
     "name": "pyros-psi-ingest",
     "version": "1.0.0"
   },
-  "files": []
+  "files": [
+    {
+      "psiId": "PSI-69",
+      "asset": "tabla-experimental",
+      "path": "PSI-69/Experimental table/PSI-69_experimental_table.csv",
+      "bytes": 24584,
+      "sha256": "55d9fed1ce303fdb08f00cf9e03ea0e514689b1136faa5422d5387501213aea2",
+      "format": "csv",
+      "license": "CC0-1.0",
+      "ingestedAt": "2026-12-07",
+      "parse": {
+        "ok": true,
+        "rows": 275,
+        "columns": 15,
+        "issues": []
+      }
+    }
+  ]
 }

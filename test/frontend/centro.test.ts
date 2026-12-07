@@ -7,7 +7,7 @@ import { parseCatalog, parseScenarioSet } from '../../src/data/schema.ts';
 import { parseInventory, manifestSchema } from '../../src/data/psi/inventory.ts';
 import { ingestFile } from '../../src/data/psi/ingest.ts';
 import {
-  CENTRO_FILTERS, centroFacets, selectRuns, chartVariables, scatter, d2Curves, psiSeries, psiStatus,
+  CENTRO_FILTERS, centroFacets, selectRuns, chartVariables, scatter, d2Curves, psiSeries, psiStatus, psiChartColumns,
   comparableGroups, evidenceCoverage, classifications, selectionSummary, suggestedQuestion,
 } from '../../src/data/centro.ts';
 
@@ -46,10 +46,10 @@ test('RF-32 · filtrar por programa, combustible o rango de O₂ cambia la selec
   assert.throws(() => selectRuns(catalog, {...CENTRO_FILTERS, oxygen: [30, 20]}), RangeError);
 });
 
-test('RF-32 · la cobertura PSI de un programa sale del manifiesto real: sin archivos ingeridos todo queda pendiente', () => {
+test('RF-32 · la cobertura PSI de un programa sale del manifiesto real: solo FLEX tiene su tabla y queda parcial', () => {
   const all = psiStatus(inventory, manifest, '');
   assert.equal(all.length, 12);
-  assert.ok(all.every(p => p.estado === 'pendiente'), 'manifiesto sin archivos');
+  assert.deepEqual(all.filter(p => p.estado !== 'pendiente').map(p => [p.programa, p.estado]), [['FLEX', 'parcial']], 'solo la tabla de PSI-69 está ingerida');
   const flex = psiStatus(inventory, manifest, 'FLEX');
   assert.deepEqual(flex.map(p => p.programa), ['FLEX']);
   assert.equal(flex[0].investigaciones[0].psiId, 'PSI-69');
@@ -102,6 +102,28 @@ test('RF-33 · una tabla PSI ingerida se grafica con archivo y sha256; sin tabla
   assert.deepEqual(s.missingRows, [2]);
   assert.equal(s.source.sha256, table!.procedencia.sha256);
   assert.throws(() => psiSeries(table!, 'Note', 'Burn time'), TypeError);
+});
+
+test('RF-33 · la tabla PSI-69 ingerida conserva fila, unidad y fuente, y coincide con FLEX-005 del catálogo', async () => {
+  const [table] = (await read('data/psi/tablas/PSI-69.json')).tablas;
+  const entry = manifest.files.find(f => f.psiId === 'PSI-69' && f.asset === 'tabla-experimental')!;
+  assert.equal(table.procedencia.sha256, entry.sha256, 'la tabla versionada es la del manifiesto');
+  assert.equal(table.filas.length, inventory.investigaciones.find(i => i.psiId === 'PSI-69')!.filasTablaExperimental);
+  const col = (name: string) => table.columnas.findIndex((c: {name: string}) => c.name === name);
+  const row = table.filas.find((r: unknown[]) => r[col('FLEX Identifier')] === '30CAL03');
+  const flex005 = runs('FLEX-005')[0];
+  const value = (key: string) => Number(flex005.measurements.find(m => m.key === key)!.value);
+  assert.equal(row[col('Burning rate')], value('burnRate'), 'K publicado');
+  assert.equal(Number(row[col('Burn time')]), value('burnTime'));
+  assert.equal(Number(row[col('Droplet initial diameter')]), value('initialDiameter'));
+  const {numeric, x, y, unplottable} = psiChartColumns(table);
+  assert.ok(numeric.every(c => !c.name.includes('#')), 'el contador de ensayos no se grafica');
+  assert.equal(x, 'O initial ambient composition');
+  assert.equal(y, 'Burning rate');
+  assert.deepEqual(unplottable.map(c => c.name), ['Droplet initial diameter', 'Visible flame extinction diameter', 'Burn time'], 'la fuente mezcla números con «�» o «~»: no se convierten');
+  const s = psiSeries(table, x, y);
+  assert.equal(s.n + s.missingRows.length, 275);
+  assert.ok(s.n > 240 && s.points.every(p => p.x > 0 && p.x < 1), 'fracción molar de O₂ tal como se publica');
 });
 
 test('RF-33 · los ensayos comparables declaran criterios y separan lo que no cumple', () => {

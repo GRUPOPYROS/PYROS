@@ -9,7 +9,7 @@ Este documento resume qué datos usa PYROS, de dónde salen, cuáles faltan y qu
 | `src/data/catalog.v2.json` | 6 corridas: FLEX-005 y FLEX-006 (Dietrich et al., 2015, tabla IX) y Saffire I-1, III-1, IV-1 y V-2 (Urban et al., 2021, tabla 2). Cada medición lleva valor, unidad original y `sourceId`. | Integrado | DATO PUBLICADO |
 | `src/data/scenarios.json` | Plantillas ISS, Luna, Marte y Tierra. La gravedad viene de NASA Planetary Fact Sheet - Metric, con un decimal. | Integrado | DATO PUBLICADO o SUPUESTO por parámetro |
 | `data/psi/inventario.json` | 12 programas del reto y 19 investigaciones PSI, leídas el 2026-12-02 en las páginas públicas | Integrado (metadatos) | — |
-| `data/psi/tablas/` y `manifest.json` | Tablas experimentales PSI ingeridas | **Vacío**: ninguna tabla ingerida | — |
+| `data/psi/tablas/` y `manifest.json` | Tablas experimentales PSI ingeridas | **1 de 18**: la tabla experimental de PSI-69 (FLEX), 275 filas y 15 columnas | Página pública de PSI-69, consultada el 2026-12-07 (ver abajo) |
 | `public/evidence/` | Fichas locales y extracto PDF de la tabla IX de FLEX | Integrado | DATO PUBLICADO |
 
 **Método del inventario.** Se leyeron en el navegador las páginas públicas del repositorio PSI y la página de cada investigación. No se descargaron archivos ni se usó la API interna `/geode-py/ws/`. PSI muestra los tamaños en base binaria (24 780 bytes aparecen como «24.2 KB»).
@@ -44,7 +44,9 @@ Los títulos están abreviados; el título completo está en `inventario.json`. 
 
 | Caso | Qué pasa | Cómo se trata |
 |---|---|---|
-| **Tablas experimentales** | Ninguna se ha ingerido aún (`manifest.json` sin archivos). | **Datos PSI** muestra cada programa como «pendiente». El laboratorio 3D y AI Scientist lo dicen. |
+| **Tablas experimentales** | Solo está ingerida la de PSI-69 (FLEX). Las otras 17 investigaciones con tabla siguen pendientes. | **Datos PSI** muestra FLEX como «parcial» (tabla sí, datos completos no) y el resto como «pendiente». El Centro SI grafica PSI-69 solo cuando la selección incluye FLEX. |
+| **Cómo se obtuvo PSI-69** | PSI permite consultar la tabla sin cuenta, pero la descarga del archivo pasa por la API interna de PSI, que el proyecto no usa. El agente leyó la tabla en la página pública (100 filas por página, 3 páginas) y la transcribió a CSV sin cambiar ningún valor. | El navegador calculó el SHA-256 de la transcripción (`55d9fed1…`) y coincide con el del archivo de `data/psi/raw/` (24 584 B). No es el CSV original de PSI: si el equipo descarga el original, `npm run psi:ingest` lo sustituye y el manifiesto registra su propio sha256. |
+| **Contenido de PSI-69 tal como se publica** | Varias celdas muestran «�» (un carácter que la página no decodifica) y dos tiempos son aproximados («~6», «~9»). La fila 114 (C11M201) tiene presión 0 mmHg y la última fila está vacía. Las cabeceras no muestran subíndices ni superíndices: «O», «N» y «CO» son las fracciones molares de O₂, N₂ y CO₂, y «Burning rate; mm» corresponde a la tasa en mm²/s del catálogo. | No se corrige nada. Las columnas de diámetro y tiempo de combustión quedan como texto y no se grafican. Se grafican las columnas numéricas: presión, fracciones molares y tasa de combustión. La fila 30CAL03 coincide con FLEX-005 del catálogo en K, D₀ y tiempo (`test/frontend/centro.test.ts`). |
 | **Datos completos** | Vídeo, imágenes y datos crudos suman de MB a TB por investigación. | No caben en Git. Su descarga queda en manos del equipo. |
 | **Saffire IV a VI** | No aparecen en PSI a la fecha de consulta (la búsqueda «saffire» devuelve solo I, II y III). | Las corridas IV-1 y V-2 del catálogo salen del informe de Urban et al. (2021), no de PSI. |
 | **PSI-10** | No muestra licencia. | Se registra `null`, que se ve como «no mostrada». |
