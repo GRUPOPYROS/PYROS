@@ -40,6 +40,7 @@ Abre **http://127.0.0.1:4173/** y pulsa **Modo jurado**. La primera instalación
 La v2 añade un servicio HTTP propio sobre la misma app. Si no está en marcha, PYROS funciona como antes (demo estática). Con él:
 
 - **AI Scientist** conversa con memoria y cita evidencia. Un modelo local opcional (Ollama) redacta y una verificación automática revisa citas, números y unidades. Si no hay respaldo, la respuesta es «no hay evidencia suficiente».
+- **Centro SI** reúne en un panel la selección de evidencia, gráficas, ensayos comparables, clasificaciones, interpretación SI y la escena 3D.
 - **Datos PSI** muestra la cobertura de los 12 programas y las 19 investigaciones del reto.
 - **Cuenta** permite guardar en el servidor con Google, con consentimiento, exportar en JSON y borrar la cuenta. Explorar no exige cuenta.
 - **Laboratorio 3D** dentro de **Simulación**: Tierra, órbita, Luna y Marte, con el modo de cada vista declarado.
@@ -55,11 +56,12 @@ STATIC_DIR=dist npm run server   # http://127.0.0.1:8787 · memoria, IA en modo 
 - **Variables:** se documentan en `.env.example`, sin valores reales.
 - **Datos:** [inventario y límites científicos](docs/inventario-datos.md).
 
-## Los siete módulos
+## Los ocho módulos
 
 | Módulo | Qué permite | Requisitos |
 | --- | --- | --- |
 | **Comparador** | Contrastar dos corridas: condiciones, observaciones, unidades, límites y fuente de cada valor. | RF-01, RF-02 |
+| **Centro SI** | Panel de inteligencia de evidencia: filtros solo donde hay datos, tabla de valores publicados con fuente, gráficas de dispersión y de la ley d² (modelo frente a dato publicado), estado PSI de los 12 programas, ensayos comparables con criterios visibles, tres clasificaciones separadas (similitud, cobertura de la evidencia y riesgo solo si hay datos), interpretación SI con la conversación verificada y escena 3D de una corrida o dos lado a lado, sin validar. | RF-32, RF-33, RF-34, RF-35, RF-36 |
 | **Explorador** | Filtrar por texto, investigación, combustible, tipo, eje de seguridad y rangos de O₂, presión y flujo; comparar de 2 a 6 corridas; guardar sesiones con nota y citas, y exportarlas en JSON. | RF-08, RF-09, RF-13 |
 | **Escenarios** | Elegir una plantilla de misión (ISS, Luna, Marte, Tierra) cuyos parámetros tienen fuente o se marcan SUPUESTO, editarla y ordenar las corridas por similitud con pesos editables y desglose por variable. | RF-10, RF-11, RF-12 |
 | **Simulación** | Dos cámaras sincronizadas con un modelo educativo en un Web Worker, con WebGL 2 (o Canvas 2D como respaldo) y modo jurado. **Laboratorio 3D** con modo declarado y respaldo sin WebGL. | RF-03, RF-04, RF-07, RF-25, RNF-06 |

@@ -582,6 +582,82 @@ El documento pedía leer antes las skills de diseño.
 
 ---
 
+### v2 · RF-32 a RF-36: Centro de inteligencia SI (2026-12-07, rama `feat/centro-si`, apilada sobre `feat/producto-v2`)
+
+**Instrucción recibida.** Sebastián, con un prompt de fase: añadir el módulo «Centro de inteligencia SI». Es un panel interactivo que reutiliza el código v2 y coordina la selección de evidencia con gráficas, tabla, ensayos comparables, clasificaciones, interpretación SI y escena 3D. «SI» es el término de NASA Space Apps para IA. No significa superinteligencia ni entrenar un modelo propio. Condiciones del prompt:
+- filtros solo donde haya datos;
+- ninguna serie o cobertura inventada;
+- similitud y riesgo nunca confundidos;
+- sin IA comercial de pago;
+- sin despliegue;
+- PR sin fusionar.
+
+**Diagnóstico previo** (lectura del código):
+- `data/psi/manifest.json` tiene `files: []`: no hay tablas PSI ingeridas.
+- El catálogo tiene 6 corridas con valores escalares publicados y fuente NTRS, sin series temporales.
+- El inventario tiene 12 programas y 19 investigaciones, solo con metadatos.
+- Por tanto, las gráficas solo pueden mostrar valores del catálogo y el cálculo de la ley d². Las tablas PSI se dibujan cuando existan.
+
+**Skills.** Las tres skills estaban instaladas.
+- impeccable: refinamiento en modo Operate con los tokens existentes.
+- emil: objetivos táctiles de 44 px, sin animaciones nuevas en el panel.
+- taste: solo sus reglas generales, porque su flujo es de páginas de marketing.
+
+**Qué hizo el agente.**
+- Spec antes del código: RF-32 a RF-36 con su trazabilidad, cinco escenarios BDD, y RNF-12 pasa a «ocho módulos».
+- TDD: `test/frontend/centro.test.ts` (10 pruebas). Rojo en `evidencias/tdd-centro-rojo.txt`, verde en `tdd-centro-verde.txt`.
+- `src/data/centro.ts`, lógica pura que reutiliza `filterRuns`, `compareRuns`, `rankRuns`, `estimateRisk`, la cobertura PSI e `ingestFile`:
+  - facetas con datos y el entorno como dato fijo;
+  - estado PSI por programa con enlace al repositorio;
+  - variables graficables, dispersión con faltantes listados y normalización de presión a kPa;
+  - curvas d² con la duración calculada frente a la publicada;
+  - series de tablas ingeridas;
+  - ensayos comparables con tolerancias SUPUESTO visibles;
+  - tres clasificaciones separadas;
+  - resumen con referencias y pregunta sugerida.
+- Reutilización:
+  - `ScientistConversation` se extrae de `ScientistChat` para usar la misma conversación verificada (abstención, memoria y verificación);
+  - `Lab3D` acepta la corrida inicial y un título propio (`useId` en lugar de un ID fijo).
+- Interfaz:
+  - `CentroView.tsx` (diferido, unos 41 kB), `useCentro.ts` y `Charts.tsx` (SVG con ejes y unidades, marcas distintas por serie y tabla de datos como alternativa accesible);
+  - estilos solo con tokens en `console.css`;
+  - nueva entrada de navegación y consejo de Pyro.
+- E2E: `test/e2e/centro.spec.ts` (4 pruebas) y el módulo nuevo en la prueba RNF-12.
+
+**Fuentes y cálculos de la SI.**
+- Valores: los del catálogo con su `sourceId` (NTRS).
+- Ley d²: t = (d₀² − d_ext²)/K con K publicado.
+  - FLEX-005: 6,313 s calculados frente a 6,34 s publicados (−0,42 %).
+  - FLEX-006: 8,06 s frente a 9,6 s (−16,04 %).
+  - La diferencia se muestra sin atribuirle causa.
+- Ensayos comparables: |ΔO₂| ≤ 1 punto porcentual, |Δp| ≤ 5 kPa, |Δflujo| ≤ 0,05 m/s, mismo tipo y material, y misma geometría cuando está publicada. Son tolerancias educativas SUPUESTO.
+- Clasificaciones:
+  - la similitud usa el ranking de RF-12;
+  - la cobertura cuenta los campos publicados de cada corrida;
+  - el riesgo aparece «no disponible» porque no hay datos de riesgo.
+- Recomendación: la de RF-23, con sus umbrales, sin certificación.
+
+**Comprobaciones (ejecución automatizada).**
+- Lint y tipos limpios.
+- `npm run test:coverage`: 179/179 (`evidencias/centro-cobertura.txt`); `src/data/centro.ts` con 100 % de líneas y 85,07 % de ramas.
+- Contraste: 86 pares sin fallos.
+- Build correcto.
+- E2E completo (escritorio y tablet): 42/42 en 6,9 min, con 2 omitidas a propósito en tablet: RNF-12, que crea sus propios contextos, y RF-36, con dos escenas 3D por software (`evidencias/centro-e2e.txt`). La primera ejecución dio 7/8 en el Centro SI (`centro-e2e-primera.txt`, casos 55 y 56).
+- Las tres preguntas sugeridas pasaron por `answerQuestion` en modo evidencia: respuesta con evidencia RES/LIM.
+- Con el servidor local en 8787 sin modelo, la conversación devolvió «Respuesta verificada». Esto no está cubierto por E2E.
+
+**Inspección del agente.** Capturas de Chromium a 1440, 1024 y 390 px (`evidencias/centro-*.png`). Primera versión con gráficas demasiado grandes y rótulos cortados (caso 57), y paneles sin relleno: corregidos.
+
+**Límite.**
+- No hay series PSI: el dibujo de tablas ingeridas solo se probó con un CSV de prueba, no en el navegador.
+- Descargar tablas PSI exige permiso del equipo.
+- No hay datos de riesgo.
+- El modelo no está validado y las recomendaciones no son certificación.
+- La vista 3D lado a lado duplica el coste de dibujo; es opcional y diferida.
+- No se probó en un dispositivo físico.
+
+---
+
 ## Casos en que el agente se equivocó o propuso algo riesgoso
 
 | # | Fase | Qué pasó | Cómo se detectó | Corrección |
@@ -640,3 +716,6 @@ El documento pedía leer antes las skills de diseño.
 | 52 | v2 · RNF-12 | La primera versión del E2E responsive pulsaba «Laboratorio 3D» con la página aún en Cuenta: el botón no existía y la prueba esperó hasta agotar los 5 min (8 min de suite). Antes, un `expect` estricto detenía la prueba en el primer fallo y ocultaba el resto. | Salida del E2E rojo. | La prueba vuelve a Simulación antes de abrir el laboratorio y usa `expect.soft` para listar todos los fallos: 19 s. |
 | 53 | v2 · RNF-12 | Al separar los módulos con un `gap` global en `.bar-inner`, la regla pisaba la rejilla de la cabecera móvil. Además, Preferencias heredaba `margin-left: auto` de `.notebook-btn` y quedaba lejos de Cuaderno en escritorio. | Capturas de la cabecera a 390, 1280, 1440 y 2560 px. | El `gap` pasa a una consulta desde 581 px y Preferencias recibe un margen que compensa ese `gap`. |
 | 54 | v2 · RNF-12 | Al ampliar la prueba a los enlaces de tabla, siguió en verde aunque la auditoría había medido enlaces PSI de 43 × 19 px: Datos PSI se carga en diferido y la prueba medía antes de que la tabla existiera, así que nunca lo había revisado en táctil. | Contraste entre la auditoría y la prueba, y sonda en el servidor estático de la E2E (38 enlaces presentes). | `go` espera a la red y a que desaparezca «Cargando…»; la prueba pasa a rojo con 32 enlaces y vuelve a verde tras el arreglo. |
+| 55 | v2 · Centro SI | En el E2E de la escena 3D, `getByLabel('Escena B')` coincidía con el selector y con la región de la escena; con `exact: true` no encontraba nada porque el texto de la etiqueta incluye el de las opciones. | Salida del E2E rojo (`evidencias/centro-e2e-primera.txt`). | Se usa `getByRole('combobox', {name: 'Escena B', exact: true})`. |
+| 56 | v2 · Centro SI | Al elegir en la escena B la corrida de la escena A, el ViewModel rechazaba el par repetido y no pasaba nada: un fallo de uso real que el agente no había previsto. | El E2E RF-36 esperó en vano el título «Escena B · FLEX-005». | `setPair` intercambia las dos escenas; el E2E lo comprueba. |
+| 57 | v2 · Centro SI | Primera versión de las gráficas: ocupaban todo el ancho, los rótulos de los puntos del borde se cortaban y en teléfono el texto quedaba en unos 7 px. | Capturas a 1440 y 390 px. | Ancho máximo de 760 px, margen del 6 % en el dominio, rótulos anclados al final cerca del borde y desplazamiento horizontal con ancho mínimo de 500 px en teléfono. |
