@@ -2,8 +2,8 @@
  * propio contexto con el ancho y el tipo de puntero que prueba. */
 import { test, expect, type Browser, type Page } from '@playwright/test';
 
-const TIPS = ['tip-comparador', 'tip-explorador', 'tip-escenarios', 'tip-camaras', 'tip-3d', 'tip-jurado', 'tip-ia', 'tip-datos', 'tip-cuenta'];
-const MODULES = ['Comparador', 'Explorador', 'Escenarios', 'Simulación', 'AI Scientist', 'Datos PSI', 'Cuenta'] as const;
+const TIPS = ['tip-comparador', 'tip-centro', 'tip-explorador', 'tip-escenarios', 'tip-camaras', 'tip-3d', 'tip-jurado', 'tip-ia', 'tip-datos', 'tip-cuenta'];
+const MODULES = ['Comparador', 'Centro SI', 'Explorador', 'Escenarios', 'Simulación', 'AI Scientist', 'Datos PSI', 'Cuenta'] as const;
 
 async function open(browser: Browser, width: number, touch: boolean): Promise<Page> {
   const ctx = await browser.newContext({viewport: {width, height: 900}, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce', baseURL: 'http://127.0.0.1:4173'});
