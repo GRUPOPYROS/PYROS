@@ -19,8 +19,8 @@ export function rangesToFilters(base: ExplorerFilters, text: RangeText): Explore
 }
 
 /** ViewModel del explorador (RF-09) y del cuaderno de investigación (RF-13). */
-export function useExplorer(catalog: Catalog) {
-  const [filters, setFilters] = useState<ExplorerFilters>(EMPTY_EXPLORER_FILTERS);
+export function useExplorer(catalog: Catalog, initial: Partial<ExplorerFilters> = {}) {
+  const [filters, setFilters] = useState<ExplorerFilters>(() => ({...EMPTY_EXPLORER_FILTERS, ...initial}));
   const [ranges, setRanges] = useState<RangeText>(EMPTY_RANGES);
   const [selected, setSelected] = useState<string[]>([]);
   const [sessions, setSessions] = useState<ResearchSession[]>([]);

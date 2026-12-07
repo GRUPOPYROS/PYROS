@@ -35,6 +35,12 @@ export function Pyro({context, prefs, update}: {context: PyroContext; prefs: Pyr
     setTip(next);
     if (next) { update(p => markSeen(p, next.id)); speakTip(next, prefsRef.current, voice(), Utter(), activated()); }
   }, [context, update]);
+  // Otra vista puede pedir silencio (el inicio, al mostrar el carrusel): la burbuja se cierra y Pyro sigue a un toque.
+  useEffect(() => {
+    const quiet = () => { voice()?.cancel(); setTip(null); };
+    window.addEventListener('pyros:pyro-cerrar', quiet);
+    return () => window.removeEventListener('pyros:pyro-cerrar', quiet);
+  }, []);
   if (prefs.hidden) return null;
   const close = () => { voice()?.cancel(); setTip(null); };
   const toggle = () => { if (tip) { close(); return; } const t = tipFor(context); setTip(t); if (t) speakTip(t, prefs, voice(), Utter()); };

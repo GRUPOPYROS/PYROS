@@ -1,0 +1,32 @@
+✔ RF-32 · solo aparecen facetas con al menos dos valores y el entorno se informa sin filtro (30.03ms)
+✔ RF-32 · filtrar por programa, combustible o rango de O₂ cambia la selección; un programa sin corridas queda vacío (2.357ms)
+✔ RF-32 · la cobertura PSI de un programa sale del manifiesto real: solo FLEX tiene su tabla y queda parcial (2.347ms)
+✔ RF-33 · la dispersión usa valores publicados con unidad, fuente por punto, n y corridas sin dato (1.7547ms)
+✔ RF-33 · la presión se compara en kPa normalizados cuando las unidades originales difieren (0.562ms)
+✔ RF-33 · la ley d² se calcula con D₀ y K publicados y se contrasta con el tiempo publicado (2.0848ms)
+✔ RF-33 · una tabla PSI ingerida se grafica con archivo y sha256; sin tabla no hay puntos (6.4045ms)
+✔ RF-33 · la tabla PSI-69 ingerida conserva fila, unidad y fuente, y coincide con FLEX-005 del catálogo (10.6374ms)
+✔ RF-33 · los ensayos comparables declaran criterios y separan lo que no cumple (1.4713ms)
+✔ RF-34 · cobertura de evidencia, similitud y riesgo quedan separados y ninguno se llama riesgo salvo el riesgo (2.2882ms)
+✔ RF-35 · el resumen enlaza cada cifra a una fuente o a un cálculo y la pregunta sugerida nombra la selección (10.1859ms)
+✔ RF-38 · cada módulo tiene un hash que se lee y se escribe igual; un hash desconocido abre el inicio (2.4606ms)
+✔ RF-39 · una tarjeta por programa del inventario, con su estado real en PYROS (1.0889ms)
+✔ RF-40 · la previsualización usa solo campos del inventario y marca «no reportado» lo que falta (0.946ms)
+✔ RF-39 · el carrusel avanza de forma continua, da la vuelta sin saltos y los pasos encajan en una tarjeta (0.2536ms)
+✔ RF-39 · el carrusel solo se mueve sin motivos de pausa y sin movimiento reducido (0.2355ms)
+✔ RF-28 · los tokens viven en un solo archivo y el tema oscuro conserva la identidad grafito de v1 (7.9506ms)
+✔ RF-28 · ninguna hoja de estilos de la app declara colores fuera de tokens.css (10.1167ms)
+✔ RF-28 · contraste AA en ambos temas y en las pantallas de instrumento (3.2016ms)
+✔ RF-28 · preferencia de tema: sistema por defecto, datos corruptos se ignoran y el selector recorre los tres estados (1.1783ms)
+✔ RF-29 · Pyro ofrece una burbuja por contexto y no la repite una vez vista (1.8208ms)
+✔ RF-29 · preferencias de Pyro: voz apagada por defecto y lectura validada del navegador (1.6887ms)
+✔ RF-29 · la voz usa la síntesis del navegador solo si el usuario la activa (0.9191ms)
+✔ RNF-12 · en el inicio Pyro no abre su burbuja por iniciativa propia: el carrusel queda libre y la ayuda sigue a un toque (0.6348ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 896.1361
