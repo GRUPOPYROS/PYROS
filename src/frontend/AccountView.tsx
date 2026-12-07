@@ -72,7 +72,7 @@ export function AccountView({server}: {server: ServerVM}) {
     {!server.online && <p className="notice" role="status">{server.checking ? 'Comprobando el servidor de PYROS…' : 'Esta copia de PYROS funciona sin servidor: las cuentas no están disponibles. El cuaderno guarda tus comparaciones en este navegador.'}</p>}
     {server.online && !u && (clientId
       ? <section className="panel"><h2>Iniciar sesión</h2><p>Solo se guarda tu identificador de Google, tu nombre y tu correo. La sesión usa una cookie HttpOnly; el servidor guarda únicamente su hash.</p><GoogleButton clientId={clientId} onCredential={c => void vm.login(c)}/></section>
-      : <p className="notice">Este servidor no tiene configurado el inicio de sesión con Google (falta <code>GOOGLE_CLIENT_ID</code>).</p>)}
+      : <p className="notice" role="status">El inicio de sesión con Google no está disponible en este servidor: falta configurar <code>GOOGLE_CLIENT_ID</code> (configuración pendiente de producción). Todo PYROS funciona sin cuenta y el cuaderno guarda tus comparaciones en este navegador.</p>)}
     {u && <>
       <section className="panel"><h2>{u.name}</h2><p className="body-note">{u.email} · rol {u.role === 'admin' ? 'administrador' : 'usuario'}</p>
         {!u.consentAt ? <div className="consent"><h3>Aviso de datos</h3><p>Para guardar en el servidor, PYROS almacena lo que guardes (títulos y contenido) junto a tu cuenta. Puedes exportarlo en JSON o borrarlo todo cuando quieras. No se usa para publicidad ni se comparte.</p>

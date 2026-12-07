@@ -1,0 +1,8 @@
+
+Running 4 tests using 1 worker
+
+[1/4] [escritorio] › test\e2e\pendientes.spec.ts:4:1 › RF-29 · con la voz activada, Pyro no habla antes del primer gesto y sí después
+[2/4] [escritorio] › test\e2e\pendientes.spec.ts:21:1 › RF-26 · sin GOOGLE_CLIENT_ID, Cuenta lo explica sin botón de Google y PYROS sigue funcionando sin cuenta
+[3/4] [tablet] › test\e2e\pendientes.spec.ts:4:1 › RF-29 · con la voz activada, Pyro no habla antes del primer gesto y sí después
+[4/4] [tablet] › test\e2e\pendientes.spec.ts:21:1 › RF-26 · sin GOOGLE_CLIENT_ID, Cuenta lo explica sin botón de Google y PYROS sigue funcionando sin cuenta
+  4 passed (11.1s)
