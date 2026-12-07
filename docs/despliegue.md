@@ -33,6 +33,7 @@ Esta guía es para el equipo. El agente **no** crea cuentas, no contrata servido
    - Para dejarla así a propósito: `LLM_PROVIDER=none`.
 7. **Proxy inverso con TLS** delante de `127.0.0.1:8787`. Puede ser Caddy o nginx con Let's Encrypt.
    - Debe reenviar `Host` y `Origin` sin cambios.
+   - Debe añadir la IP del visitante al final de `X-Forwarded-For`: Caddy lo hace por defecto; en nginx, `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. Compose fija `TRUST_PROXY=true`, así que la cuota anónima y el límite de tasa se cuentan por visitante y no por la IP del proxy.
    - Debe servir solo HTTPS. Las cookies de sesión son `HttpOnly` y `SameSite=Strict`.
 8. **Comprobar:**
    - `curl -s https://<dominio>/api/health` muestra el almacén PostgreSQL y el estado de la IA.

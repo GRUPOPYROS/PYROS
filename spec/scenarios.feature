@@ -205,6 +205,12 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Cuando envío un cuerpo demasiado grande, JSON inválido o una solicitud sin encabezado CSRF
     Entonces recibo un error genérico sin trazas y no se guarda nada
 
+  Escenario: Contar la cuota de cada visitante detrás del proxy
+    Dado el servicio desplegado detrás de un proxy inverso de confianza
+    Cuando dos visitantes anónimos preguntan al AI Scientist
+    Entonces cada uno gasta su propia cuota diaria y su propio límite de tasa
+    Y una IP escrita por el visitante en X-Forwarded-For no cambia su cuota si el servicio no confía en un proxy
+
   Escenario: Consultar la salud del servicio
     Dado el servicio en marcha
     Cuando consulto /api/health

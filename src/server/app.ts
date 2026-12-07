@@ -56,6 +56,7 @@ const itemSchema = z.object({id: z.uuid().optional(), kind: z.enum(ITEM_KINDS), 
 const recommendSchema = z.object({scenarioId: z.string().max(40).optional(), scenario: z.unknown().optional(), weights: z.record(z.enum(RANKING_VARIABLES), z.number().min(0).max(10)).optional()});
 const trendSchema = z.object({psiId: z.string().regex(/^PSI-\d+$/), x: z.string().min(1).max(200), y: z.string().min(1).max(200)});
 
+const NO_ROUTE = 'Ruta no encontrada.';
 const UTF8 = new TextDecoder('utf-8', {fatal: true});
 /** El cuerpo se lee como UTF-8. Si los bytes no son UTF-8 válido (p. ej., Invoke-RestMethod de PowerShell 5.1 envía
  * Latin-1 sin declarar charset), se decodifica como Latin-1 para no perder las tildes de la pregunta. */
@@ -67,7 +68,16 @@ export function createApp(deps: Deps) {
   const now = deps.now ?? (() => new Date());
   const metrics = {started: now().toISOString(), requests: 0, errors5xx: 0, byRoute: {} as Record<string, number>, ai: {respuesta: 0, abstencion: 0, generativo: 0, evidencia: 0, cuota: 0}, latencyMsTotal: 0};
   const buckets = new Map<string, {tokens: number; at: number}>();
-  const ipKey = (req: IncomingMessage) => createHash('sha256').update(deps.config.quotaSalt + (req.socket.remoteAddress ?? '')).digest('hex').slice(0, 24);
+  /** IP del visitante. Detrás del proxy de confianza es la última de X-Forwarded-For (la que añade el proxy);
+   * sin él, la del socket, y el encabezado se ignora porque lo puede escribir el cliente. */
+  function clientIp(req: IncomingMessage): string {
+    const socket = req.socket.remoteAddress ?? '';
+    if (!deps.config.trustProxy) return socket;
+    const xff = req.headers['x-forwarded-for'];
+    const last = (Array.isArray(xff) ? xff.join(',') : xff ?? '').split(',').map(s => s.trim()).filter(Boolean).at(-1);
+    return last && last.length <= 45 ? last : socket;
+  }
+  const ipKey = (req: IncomingMessage) => createHash('sha256').update(deps.config.quotaSalt + clientIp(req)).digest('hex').slice(0, 24);
 
   function rateLimited(req: IncomingMessage): boolean {
     const key = ipKey(req), t = now().getTime();
@@ -123,7 +133,7 @@ export function createApp(deps: Deps) {
   async function quotaStatus(req: IncomingMessage, user: User | null) {
     const q = await deps.store.getQuota();
     const limit = user ? q.userPerDay : q.anonymousPerDay;
-    const subject = user ? `u:${user.id}` : `ip:${createHash('sha256').update(deps.config.quotaSalt + day() + (req.socket.remoteAddress ?? '')).digest('hex').slice(0, 32)}`;
+    const subject = user ? `u:${user.id}` : `ip:${createHash('sha256').update(deps.config.quotaSalt + day() + clientIp(req)).digest('hex').slice(0, 32)}`;
     const used = await deps.store.usage(subject, day());
     return {limit, used, remaining: Math.max(0, limit - used), resetAt: resetAt(), subject};
   }
@@ -243,7 +253,7 @@ export function createApp(deps: Deps) {
       await requireAdmin(req);
       return [200, {...metrics, usuarios: await deps.store.countUsers(), latenciaMediaMs: metrics.requests ? Math.round(metrics.latencyMsTotal / metrics.requests) : 0}];
     }
-    throw new HttpError(path.startsWith('/api/') ? 404 : 405, 'Ruta no encontrada.');
+    throw new HttpError(path.startsWith('/api/') ? 404 : 405, NO_ROUTE);
   }
 
   async function serveStatic(req: IncomingMessage, res: ServerResponse, pathname: string) {
@@ -262,9 +272,10 @@ export function createApp(deps: Deps) {
   async function handler(req: IncomingMessage, res: ServerResponse) {
     const id = randomUUID(), t0 = performance.now();
     let pathname = '/';
-    let status = 500;
+    let status = 500, known = true;
     try {
-      pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname);
+      const raw = new URL(req.url ?? '/', 'http://localhost').pathname;
+      try { pathname = decodeURIComponent(raw); } catch { known = false; throw new HttpError(400, 'Ruta mal codificada.'); }
       if (rateLimited(req)) throw new HttpError(429, 'Demasiadas solicitudes; espera un minuto.');
       if (pathname.startsWith('/api/')) {
         const [s, payload, headers = {}] = await route(req, res, pathname);
@@ -277,6 +288,7 @@ export function createApp(deps: Deps) {
     } catch (e) {
       const err = e instanceof HttpError ? e : new HttpError(500, 'Error interno.');
       status = err.status;
+      if (err.message === NO_ROUTE) known = false;
       if (!(e instanceof HttpError)) deps.log({nivel: 'error', id, ruta: pathname.slice(0, 80), error: (e as Error)?.name ?? 'Error'});
       if (!res.headersSent) {
         res.writeHead(err.status, {...SECURITY, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-request-id': id});
@@ -286,7 +298,8 @@ export function createApp(deps: Deps) {
       const ms = Math.round(performance.now() - t0);
       metrics.requests++; metrics.latencyMsTotal += ms;
       if (status >= 500) metrics.errors5xx++;
-      const group = pathname.startsWith('/api/') ? pathname.replace(/\/(PSI-\d+|[0-9a-f-]{36})$/, '/:id') : 'estatico';
+      // Las rutas desconocidas comparten una métrica: así una ruta inventada no crea una entrada nueva en memoria.
+      const group = !known ? '/api/(desconocida)' : pathname.startsWith('/api/') ? pathname.replace(/\/(PSI-\d+|[0-9a-f-]{36})$/, '/:id') : 'estatico';
       metrics.byRoute[group] = (metrics.byRoute[group] ?? 0) + 1;
       deps.log({nivel: 'info', id, metodo: req.method, ruta: group, estado: status, ms});
     }
