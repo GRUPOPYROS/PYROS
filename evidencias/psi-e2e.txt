@@ -1,0 +1,18 @@
+
+Running 14 tests using 1 worker
+
+[1/14] [escritorio] › test\e2e\centro.spec.ts:12:1 › RF-32/RF-33/RF-35 · filtrar un programa coordina tabla, gráficas, comparables, clasificaciones y resumen
+[2/14] [escritorio] › test\e2e\centro.spec.ts:35:1 › RF-32/RF-33 · un programa sin corridas grafica solo su tabla PSI publicada y muestra qué falta
+[3/14] [escritorio] › test\e2e\centro.spec.ts:49:1 › RF-32/RF-33 · desmarcar una corrida actualiza la tabla y los ensayos comparables
+[4/14] [escritorio] › test\e2e\centro.spec.ts:63:1 › RF-36 · la escena 3D compara dos corridas lado a lado, rotuladas como no validadas
+[5/14] [escritorio] › test\e2e\inicio.spec.ts:26:1 › RF-37/RF-38 · el inicio abre Modo jurado, datos, simulador y los tres módulos, y atrás vuelve al inicio
+[6/14] [escritorio] › test\e2e\inicio.spec.ts:56:1 › RF-38 · un enlace #explorar/FLEX abre el Explorador filtrado y un hash desconocido abre el inicio
+[7/14] [escritorio] › test\e2e\inicio.spec.ts:68:1 › RF-39 · el carrusel recorre los 12 programas solo y se detiene con puntero, foco, Pausar y pestaña oculta
+[8/14] [escritorio] › test\e2e\inicio.spec.ts:105:1 › RF-39 · Siguiente y Anterior encajan en el borde de una tarjeta
+[9/14] [escritorio] › test\e2e\inicio.spec.ts:118:1 › RF-37/RF-39 · con movimiento reducido el logo y el carrusel quedan quietos y los controles manuales siguen
+[10/14] [escritorio] › test\e2e\inicio.spec.ts:131:1 › RF-40 · la previsualización se abre con el foco o tras un breve hover, marca «no reportado» y se cierra con Escape
+[11/14] [escritorio] › test\e2e\inicio.spec.ts:162:1 › RF-41 · Enter abre el detalle, el foco pasa al panel, se cambia de programa y al cerrar vuelve a la tarjeta
+[12/14] [escritorio] › test\e2e\inicio.spec.ts:189:1 › RF-41 · las acciones del detalle abren el Explorador filtrado, el Centro SI y Datos PSI del programa
+[13/14] [escritorio] › test\e2e\inicio.spec.ts:212:1 › RF-37 · tema oscuro: el inicio usa los tokens oscuros y el detalle sigue legible
+[14/14] [escritorio] › test\e2e\inicio.spec.ts:223:1 › RNF-12 · en el inicio Pyro no abre su burbuja solo y, si se abre, el carrusel la cierra al aparecer
+  14 passed (1.0m)

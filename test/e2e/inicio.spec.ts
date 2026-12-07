@@ -72,7 +72,7 @@ test('RF-39 · el carrusel recorre los 12 programas solo y se detiene con punter
   await expect(page.locator('.programas-track > li[inert] button, .programas-track a[href="#"]')).toHaveCount(0);
   await expect(card(page, 'FLEX')).toContainText('2 corridas en PYROS');
   await expect(card(page, 'SAFFIRE')).toContainText('4 corridas en PYROS');
-  await expect(card(page, 'ACME')).toContainText('Inventariado · datos aún no ingeridos');
+  await expect(card(page, 'ACME')).toContainText('Integrado · tabla PSI · 742 filas');
   await expect(region(page)).toHaveAttribute('data-estado', 'en-marcha');
   const start = await offset(page);
   await expect.poll(() => offset(page)).toBeGreaterThan(start + 8);

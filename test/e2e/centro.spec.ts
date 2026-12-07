@@ -11,13 +11,13 @@ const header = (page: Page) => page.locator('section:has(#centro-tabla) thead th
 
 test('RF-32/RF-33/RF-35 · filtrar un programa coordina tabla, gráficas, comparables, clasificaciones y resumen', async ({page}) => {
   await openCentro(page);
-  await expect(page.locator('.centro-status')).toContainText('1 archivo ingerido');
-  // La tabla experimental de PSI-69 (FLEX), ingerida con su sha256, se grafica sin servidor.
-  await expect(page.getByRole('img', {name: /PSI-69: Burning rate frente a O initial ambient composition/})).toBeVisible();
-  await expect(page.locator('.centro-psi')).toContainText('Sin graficar porque la fuente mezcla números');
+  await expect(page.locator('.centro-status')).toContainText('20 archivos ingeridos');
   await expect(header(page)).toHaveCount(7);
   await page.getByLabel(/^Programa/).selectOption('FLEX');
   await expect(header(page)).toHaveText(['Variable', 'FLEX-005', 'FLEX-006']);
+  // La tabla experimental original de PSI-69 (FLEX), ingerida con su sha256, se grafica sin servidor.
+  await expect(page.getByRole('img', {name: /PSI-69: Burning rate frente a O initial ambient composition/})).toBeVisible();
+  await expect(page.locator('.centro-psi')).toContainText('Sin graficar porque la fuente mezcla números');
   const fuente = page.locator('section:has(#centro-tabla) a.cite').first();
   await expect(fuente).toHaveAttribute('href', /ntrs\.nasa\.gov/);
   await expect(page.getByRole('img', {name: /Diámetro de gota al cuadrado/})).toBeVisible();
@@ -32,14 +32,16 @@ test('RF-32/RF-33/RF-35 · filtrar un programa coordina tabla, gráficas, compar
   await expect(page.locator('.centro-si')).toContainText('Sin servidor de PYROS');
 });
 
-test('RF-32/RF-33 · un programa sin corridas ni tablas muestra su estado PSI y ningún punto de ejemplo', async ({page}) => {
+test('RF-32/RF-33 · un programa sin corridas grafica solo su tabla PSI publicada y muestra qué falta', async ({page}) => {
   await openCentro(page);
   await page.getByLabel(/^Programa/).selectOption('ACME');
   await expect(page.locator('.centro-filters')).toContainText('El programa ACME no tiene corridas');
   await expect(page.locator('section:has(#centro-graficas) .chart')).toHaveCount(0);
   const psi = page.locator('.centro-psi');
-  await expect(psi).toContainText('No se muestran puntos de ejemplo');
-  await expect(psi.getByRole('link', {name: /PSI-10/})).toHaveAttribute('href', /psi\.nasa\.gov\/physci\/repo\/data\/investigations\/PSI-10$/);
+  await expect(psi).toContainText('PSI-10 · tabla experimental');
+  await expect(psi).toContainText('DATO PUBLICADO');
+  await expect(psi.getByRole('link', {name: /PSI-10/}).first()).toHaveAttribute('href', /psi\.nasa\.gov\/physci\/repo\/data\/investigations\/PSI-10$/);
+  await expect(psi.locator('.status-integrado').first()).toBeVisible();
   await expect(psi.locator('.status-pendiente').first()).toBeVisible();
   await expect(page.locator('#rk-risk')).toContainText('no disponible');
 });
@@ -54,7 +56,7 @@ test('RF-32/RF-33 · desmarcar una corrida actualiza la tabla y los ensayos comp
   await expect(page.locator('.groups')).toContainText('SAFFIRE-I-1 · SAFFIRE-III-1');
   await expect(page.locator('.singles')).toHaveCount(0);
   await page.locator('section:has(#centro-graficas)').getByLabel('Eje Y').selectOption('maxLength');
-  await expect(page.locator('.centro-psi .chart')).toHaveCount(0);
+  await expect(page.locator('.centro-psi')).toContainText(/PSI-(98|99|100) · tabla experimental/);
   await expect(page.getByRole('img', {name: /Longitud máxima de llama frente a Velocidad de aire/})).toBeVisible();
 });
 
