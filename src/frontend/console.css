@@ -146,7 +146,7 @@ button,select{cursor:pointer}button{color:inherit}a{color:inherit}button:disable
 .metrics dt{font-size:12px;color:var(--sub)}.metrics dd{margin:2px 0 0;font:600 20px var(--display)}
 .saved-items{list-style:none;padding:0;margin:0}.gsi-slot{min-height:44px}
 .recommendation ul{line-height:1.55}.rec-held{border-left:2px solid var(--a);padding-left:12px}.rec-ok{border-left:2px solid var(--green);padding-left:12px}
-/* v2 · siete módulos: la barra nunca desborda la página; si no caben, la navegación se desplaza en horizontal. */
+/* v2 · ocho módulos: la barra nunca desborda la página; si no caben, la navegación se desplaza en horizontal. */
 .bar-inner{min-width:0}.app-bar nav{min-width:0;overflow-x:auto;scrollbar-width:none}.app-bar nav::-webkit-scrollbar{display:none}
 .app-bar nav button{flex:none;white-space:nowrap}.notebook-btn{flex:none}
 @media(max-width:1280px) and (min-width:781px){.bar-inner{gap:22px}.app-bar nav{gap:18px}.app-bar nav button{font-size:13px;gap:6px}.brand{font-size:27px}}
@@ -245,14 +245,14 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-
 .btn:active:not(:disabled),.notebook-btn:active,.chip:active,.icon-only:active,.segment button:active,.hud-btn:active,.sim-lab button:active:not(:disabled){transform:scale(.97)}
 .rank-row:active{transform:scale(.99)}
 @media(prefers-reduced-motion:reduce){.btn,.notebook-btn,.chip,.icon-only,.segment button,.hud-btn,.rank-row,.sim-lab button{transition:background-color .15s ease,border-color .15s ease,color .15s ease}.btn:active:not(:disabled),.notebook-btn:active,.chip:active,.icon-only:active,.segment button:active,.hud-btn:active,.rank-row:active,.sim-lab button:active:not(:disabled){transform:none}}
-/* Cabecera: el texto de Cuaderno cede antes que la navegación; los siete módulos caben desde 1280 px. */
+/* Cabecera: el texto de Cuaderno cede antes que la navegación. Por debajo de 1440 px queda solo su icono (con nombre accesible) para que los ocho módulos quepan desde 1280 px también con métricas de Arial o Liberation Sans, las fuentes de respaldo de Linux y macOS. */
 @media(min-width:581px){.bar-inner{gap:clamp(16px,2.2vw,40px)}.notebook-btn.prefs-btn{margin-left:calc(8px - clamp(16px,2.2vw,40px))}}
 .app-bar nav{gap:clamp(12px,1.5vw,30px);scroll-snap-type:x proximity;scroll-padding-inline:24px}
 .app-bar nav button{scroll-snap-align:center}
 .app-bar nav[data-more=end]{mask-image:linear-gradient(90deg,var(--ink) calc(100% - 40px),transparent)}
 .app-bar nav[data-more=start]{mask-image:linear-gradient(90deg,transparent,var(--ink) 40px)}
 .app-bar nav[data-more=both]{mask-image:linear-gradient(90deg,transparent,var(--ink) 40px,var(--ink) calc(100% - 40px),transparent)}
-@media(max-width:1279px){.notebook-btn:not(.prefs-btn)>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@media(max-width:1439px){.notebook-btn:not(.prefs-btn)>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 @media(max-width:580px){.notebook-btn.prefs-btn{margin-left:0}.app-bar nav{margin-inline:calc(-1 * var(--gutter));padding-inline:var(--gutter);gap:18px}}
 /* Títulos de panel con una sola voz; los paneles con relleno propio no suman el de su cabecera. */
 .scenario-panel h2,.ranking-panel h2,.explorer h2,.lab3d h2,.account h2,.recommendation h2,.psi-data h2{font:600 24px/1.15 var(--display);letter-spacing:-.01em;margin:2px 0 10px}
