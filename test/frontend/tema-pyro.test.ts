@@ -85,3 +85,10 @@ test('RF-29 · la voz usa la síntesis del navegador solo si el usuario la activ
   assert.equal(speakTip(tip, {...DEFAULT_PREFS, voice: true}, synth, Utter, false), false, 'una burbuja automática no habla antes de que la persona interactúe');
   assert.deepEqual(calls, []);
 });
+
+test('RNF-12 · en el inicio Pyro no abre su burbuja por iniciativa propia: el carrusel queda libre y la ayuda sigue a un toque', () => {
+  const tip = tipFor('inicio');
+  assert.ok(tip && /carrusel/.test(tip.text), 'hay ayuda para el inicio');
+  assert.equal(nextTip('inicio', DEFAULT_PREFS), null, 'no se ofrece sola');
+  assert.ok(nextTip('research', DEFAULT_PREFS), 'las demás pantallas siguen ofreciendo su burbuja');
+});

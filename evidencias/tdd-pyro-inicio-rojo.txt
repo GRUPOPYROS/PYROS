@@ -1,0 +1,25 @@
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 355.6575
+
+✖ failing tests:
+
+test at test\frontend\tema-pyro.test.ts:89:1
+✖ RNF-12 · en el inicio Pyro no abre su burbuja por iniciativa propia: el carrusel queda libre y la ayuda sigue a un toque (1.2777ms)
+  AssertionError [ERR_ASSERTION]: hay ayuda para el inicio
+      at TestContext.<anonymous> (file:///C:/Users/USER/Desktop/PYROS-v2/test/frontend/tema-pyro.test.ts:91:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
