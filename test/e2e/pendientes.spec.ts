@@ -8,7 +8,7 @@ test('RF-29 · con la voz activada, Pyro no habla antes del primer gesto y sí d
     Object.defineProperty(window, 'speechSynthesis', {value: {speak: (u: {text: string}) => w.__voz.push(u.text), cancel: () => {}}, configurable: true});
     localStorage.setItem('pyros-pyro', JSON.stringify({hidden: false, voice: true, still: true, seen: []}));
   });
-  await page.goto('/');
+  await page.goto('/#comparador');
   const pyro = page.getByRole('complementary', {name: 'Pyro, ayudante'});
   await expect(pyro.locator('.pyro-bubble')).toBeVisible();
   // La política de reproducción automática exige un gesto: la primera burbuja se muestra, pero no se lee.
@@ -28,7 +28,7 @@ test('RF-26 · sin GOOGLE_CLIENT_ID, Cuenta lo explica sin botón de Google y PY
     return route.fulfill({status: 404, json: {error: 'No existe en esta prueba.'}});
   });
   await page.addInitScript(() => localStorage.setItem('pyros-pyro', JSON.stringify({hidden: true, voice: false, still: true, seen: []})));
-  await page.goto('/');
+  await page.goto('/#comparador');
   await page.getByRole('navigation', {name: 'Módulos'}).getByRole('button', {name: 'Cuenta'}).click();
   await expect(page.getByRole('status').filter({hasText: 'falta configurar GOOGLE_CLIENT_ID'})).toBeVisible();
   await expect(page.getByRole('heading', {name: 'Iniciar sesión'})).toHaveCount(0);

@@ -1,0 +1,233 @@
+/** RF-37 a RF-41 · Página de inicio «Órbita» en escritorio y tableta: hero, rutas por hash, carrusel de programas,
+ * previsualización y detalle. El estado del carrusel se lee de `data-estado` y del transform real de la pista. */
+import { test, expect, type Page } from '@playwright/test';
+
+const SEEN = ['tip-inicio', 'tip-comparador', 'tip-centro', 'tip-explorador', 'tip-escenarios', 'tip-camaras', 'tip-3d', 'tip-jurado', 'tip-ia', 'tip-datos', 'tip-cuenta'];
+test.beforeEach(async ({page, context}) => {
+  await context.route(/^https?:\/\//, route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+  await page.addInitScript(seen => localStorage.setItem('pyros-pyro', JSON.stringify({hidden: false, voice: false, still: true, seen})), SEEN);
+});
+const region = (page: Page) => page.locator('.programas-region');
+const card = (page: Page, id: string) => page.locator(`.programas-track button[data-programa="${id}"]`);
+/** Desplazamiento real de la pista (px), leído del transform calculado. */
+const offset = (page: Page) => page.locator('.programas-track').evaluate(t => -new DOMMatrixReadOnly(getComputedStyle(t).transform).m41);
+/** Lleva el foco de teclado a la tarjeta n (1 = la primera) desde el botón Siguiente. */
+async function tabToCard(page: Page, n: number) {
+  await page.getByRole('button', {name: 'Programa siguiente'}).focus();
+  for (let i = 0; i < n; i++) await page.keyboard.press('Tab');
+}
+async function setHidden(page: Page, hidden: boolean) {
+  await page.evaluate(h => {
+    Object.defineProperty(document, 'visibilityState', {value: h ? 'hidden' : 'visible', configurable: true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
+}
+
+test('RF-37/RF-38 · el inicio abre Modo jurado, datos, simulador y los tres módulos, y atrás vuelve al inicio', async ({page}) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', {level: 1, name: 'PYROS'})).toBeVisible();
+  await expect(page.locator('.logo-btn')).toHaveAttribute('aria-current', 'page');
+  expect(await page.locator('.orbita-flame').evaluate(e => getComputedStyle(e).animationName)).toBe('llama-viva');
+  const jury = page.getByRole('button', {name: /Modo jurado/});
+  await expect(jury).toBeInViewport();
+  await page.getByRole('button', {name: 'Explorar datos'}).click();
+  await expect(page).toHaveURL(/#explorar$/);
+  await expect(page.getByRole('heading', {name: 'Explora y compara corridas'})).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', {level: 1, name: 'PYROS'})).toBeVisible();
+  await page.getByRole('button', {name: 'Abrir simulador'}).click();
+  await expect(page).toHaveURL(/#simulacion$/);
+  await page.goBack();
+  await page.getByRole('button', {name: 'Abrir el laboratorio 3D'}).click();
+  await expect(page).toHaveURL(/#laboratorio-3d$/);
+  await expect(page.locator('.lab3d')).toBeVisible({timeout: 20_000});
+  await page.goBack();
+  await page.getByRole('button', {name: 'Preguntar al AI Scientist'}).click();
+  await expect(page.getByRole('heading', {name: 'AI Scientist'})).toBeVisible();
+  await page.goBack();
+  await page.getByRole('button', {name: 'Abrir el Centro SI'}).click();
+  await expect(page.getByRole('heading', {name: 'Centro de inteligencia SI'})).toBeVisible();
+  await page.goBack();
+  await jury.click();
+  await expect(page).toHaveURL(/#jurado$/);
+  await expect(page.getByRole('button', {name: /Revelar comparación/})).toBeDisabled();
+});
+
+test('RF-38 · un enlace #explorar/FLEX abre el Explorador filtrado y un hash desconocido abre el inicio', async ({page}) => {
+  await page.goto('/#explorar/FLEX');
+  await expect(page.getByRole('combobox', {name: /^Investigación/})).toHaveValue('FLEX');
+  await expect(page.locator('.explorer .counter')).toContainText('2 de 6');
+  await page.goto('/#no-existe');
+  await expect(page.getByRole('heading', {level: 1, name: 'PYROS'})).toBeVisible();
+  await page.getByRole('navigation', {name: 'Módulos'}).getByRole('button', {name: 'Datos PSI'}).click();
+  await expect(page).toHaveURL(/#datos$/);
+  await page.locator('.logo-btn').click();
+  await expect(page).toHaveURL(/#inicio$/);
+});
+
+test('RF-39 · el carrusel recorre los 12 programas solo y se detiene con puntero, foco, Pausar y pestaña oculta', async ({page}) => {
+  await page.goto('/');
+  await expect(page.locator('.programas-track > li:not([inert]) button')).toHaveCount(12);
+  await expect(page.locator('.programas-track > li[inert][aria-hidden="true"]')).toHaveCount(12);
+  await expect(page.locator('.programas-track > li[inert] button, .programas-track a[href="#"]')).toHaveCount(0);
+  await expect(card(page, 'FLEX')).toContainText('2 corridas en PYROS');
+  await expect(card(page, 'SAFFIRE')).toContainText('4 corridas en PYROS');
+  await expect(card(page, 'ACME')).toContainText('Inventariado · datos aún no ingeridos');
+  await expect(region(page)).toHaveAttribute('data-estado', 'en-marcha');
+  const start = await offset(page);
+  await expect.poll(() => offset(page)).toBeGreaterThan(start + 8);
+
+  await page.locator('.programas-viewport').hover();
+  await expect(region(page)).toHaveAttribute('data-estado', 'en-pausa');
+  const held = await offset(page);
+  await page.waitForTimeout(500);
+  expect(await offset(page)).toBeCloseTo(held, 0);
+  await page.mouse.move(4, 4);
+  await expect(region(page)).toHaveAttribute('data-estado', 'en-marcha');
+
+  await page.getByRole('button', {name: 'Pausar el carrusel'}).click();
+  await expect(region(page)).toHaveAttribute('data-estado', 'en-pausa');
+  await page.getByRole('button', {name: 'Reanudar el carrusel'}).click();
+  await expect(region(page)).toHaveAttribute('data-estado', 'en-marcha');
+
+  await tabToCard(page, 1);
+  await expect(card(page, 'ACME')).toBeFocused();
+  await expect(region(page)).toHaveAttribute('data-estado', 'en-pausa');
+  await page.keyboard.press('Shift+Tab');
+  await expect(region(page)).toHaveAttribute('data-estado', 'en-marcha');
+
+  await setHidden(page, true);
+  await expect(region(page)).toHaveAttribute('data-estado', 'en-pausa');
+  await setHidden(page, false);
+  await expect(region(page)).toHaveAttribute('data-estado', 'en-marcha');
+});
+
+test('RF-39 · Siguiente y Anterior encajan en el borde de una tarjeta', async ({page}) => {
+  await page.goto('/');
+  await page.getByRole('button', {name: 'Pausar el carrusel'}).click();
+  const pitch = await page.locator('.programas-track > li').evaluateAll(li => (li[1] as HTMLElement).offsetLeft - (li[0] as HTMLElement).offsetLeft);
+  const loop = pitch * 12;
+  const before = await offset(page);
+  await page.getByRole('button', {name: 'Programa siguiente'}).click();
+  const next = (Math.floor(before / pitch + 1e-6) + 1) * pitch % loop;
+  await expect.poll(async () => Math.round(await offset(page)) + 0).toBe(Math.round(next) + 0);
+  await page.getByRole('button', {name: 'Programa anterior'}).click();
+  await expect.poll(async () => Math.round(await offset(page)) + 0).toBe(Math.round((next - pitch + loop) % loop) + 0);
+});
+
+test('RF-37/RF-39 · con movimiento reducido el logo y el carrusel quedan quietos y los controles manuales siguen', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto('/');
+  expect(await page.locator('.orbita-flame').evaluate(e => getComputedStyle(e).animationName)).toBe('none');
+  await expect(region(page)).toHaveAttribute('data-estado', 'en-pausa');
+  const still = await offset(page);
+  await page.waitForTimeout(600);
+  expect(await offset(page)).toBe(still);
+  await expect(page.getByRole('button', {name: /el carrusel$/})).toHaveCount(0);
+  await page.getByRole('button', {name: 'Programa siguiente'}).click();
+  await expect.poll(() => offset(page)).toBeGreaterThan(still + 100);
+});
+
+test('RF-40 · la previsualización se abre con el foco o tras un breve hover, marca «no reportado» y se cierra con Escape', async ({page}) => {
+  await page.goto('/');
+  await tabToCard(page, 4);
+  const flex = card(page, 'FLEX'), preview = page.locator('#programa-preview');
+  await expect(flex).toBeFocused();
+  await expect(preview).toBeVisible();
+  await expect(flex).toHaveAttribute('aria-describedby', 'programa-preview');
+  for (const text of ['Flame Extinguishment Experiment', '1 investigación PSI', 'International Space Station', '2007–2016', '2 corridas en PYROS · tabla experimental PSI ingerida'])
+    await expect(preview).toContainText(text);
+  await expect(preview.getByRole('link', {name: /PSI-69 en PSI/})).toHaveAttribute('href', 'https://psi.nasa.gov/physci/repo/data/investigations/PSI-69');
+  await expect(preview.getByRole('link', {name: /DOI 10\.60555\//})).toHaveAttribute('href', /^https:\/\/doi\.org\/10\.60555\//);
+  const [c, p] = [await flex.boundingBox(), await preview.boundingBox()];
+  expect(p!.y, 'anclada bajo la tarjeta').toBeGreaterThan(c!.y + c!.height - 1);
+  expect(p!.y).toBeLessThan(c!.y + c!.height + 30);
+  await page.keyboard.press('Escape');
+  await expect(preview).toHaveCount(0);
+
+  // SLICE no reporta fechas: el puntero abre su previsualización tras el retardo y la cierra al salir.
+  await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
+  const slice = card(page, 'SLICE');
+  await expect(slice).toBeFocused();
+  await page.keyboard.press('Escape');
+  await slice.hover();
+  await expect(preview).toHaveCount(0);
+  await expect(preview).toBeVisible();
+  await expect(preview).toContainText('SLICE');
+  await expect(preview.locator('.missing')).toContainText('no reportado');
+  await page.mouse.move(4, 4);
+  await expect(preview).toHaveCount(0);
+});
+
+test('RF-41 · Enter abre el detalle, el foco pasa al panel, se cambia de programa y al cerrar vuelve a la tarjeta', async ({page}) => {
+  await page.goto('/');
+  await tabToCard(page, 4);
+  const flex = card(page, 'FLEX'), detail = page.locator('#programa-detalle');
+  await page.keyboard.press('Enter');
+  await expect(detail).toBeFocused();
+  await expect(flex).toHaveAttribute('aria-expanded', 'true');
+  await expect(region(page)).toHaveAttribute('data-estado', 'en-pausa');
+  await expect(page.locator('.programas [aria-live="polite"]')).toHaveText('Detalle de FLEX abierto debajo del carrusel.');
+  await expect(detail.getByRole('link', {name: /PSI-69 en PSI/})).toHaveAttribute('href', 'https://psi.nasa.gov/physci/repo/data/investigations/PSI-69');
+  await expect(detail.getByRole('button', {name: 'Ver sus corridas en el Explorador'})).toBeVisible();
+  await expect(detail.getByRole('button', {name: 'Comparar sus corridas en el Centro SI'})).toBeVisible();
+
+  await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Shift+Tab');
+  await expect(card(page, 'SAFFIRE')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(detail.getByRole('heading', {level: 3})).toContainText('SAFFIRE');
+  await expect(detail.locator('.prog-invs li')).toHaveCount(3);
+  await expect(flex).toHaveAttribute('aria-expanded', 'false');
+
+  await detail.getByRole('button', {name: 'Cerrar detalle'}).click();
+  await expect(detail).toHaveCount(0);
+  await expect(card(page, 'SAFFIRE')).toBeFocused();
+  await page.mouse.move(4, 4);
+  await expect(region(page)).toHaveAttribute('data-estado', 'en-marcha');
+});
+
+test('RF-41 · las acciones del detalle abren el Explorador filtrado, el Centro SI y Datos PSI del programa', async ({page}) => {
+  await page.goto('/');
+  await tabToCard(page, 4);
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', {name: 'Ver sus corridas en el Explorador'}).click();
+  await expect(page).toHaveURL(/#explorar\/FLEX$/);
+  await expect(page.locator('.explorer .counter')).toContainText('2 de 6');
+  await page.goBack();
+  await tabToCard(page, 4);
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', {name: 'Comparar sus corridas en el Centro SI'}).click();
+  await expect(page).toHaveURL(/#centro\/FLEX$/);
+  await expect(page.getByLabel(/^Programa/)).toHaveValue('FLEX');
+  await page.goBack();
+  await tabToCard(page, 1);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', {name: 'Ver sus corridas en el Explorador'})).toHaveCount(0);
+  await expect(page.locator('#programa-detalle')).toContainText('aún no están ingeridos');
+  await page.getByRole('button', {name: 'Ver en Datos PSI'}).click();
+  await expect(page).toHaveURL(/#datos\/ACME$/);
+  await expect(page.locator('section:has(#psi-ACME)')).toBeFocused();
+});
+
+test('RF-37 · tema oscuro: el inicio usa los tokens oscuros y el detalle sigue legible', async ({page}) => {
+  await page.emulateMedia({colorScheme: 'dark'});
+  await page.goto('/');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(16, 18, 21)');
+  expect(await card(page, 'FLEX').evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(25, 28, 32)');
+  await tabToCard(page, 4);
+  await page.keyboard.press('Enter');
+  const detail = page.locator('#programa-detalle');
+  expect(await detail.evaluate(e => getComputedStyle(e).color)).toBe('rgb(245, 244, 238)');
+});
+
+test('RNF-12 · en el inicio Pyro no abre su burbuja solo y, si se abre, el carrusel la cierra al aparecer', async ({page}) => {
+  await page.addInitScript(() => localStorage.setItem('pyros-pyro', JSON.stringify({hidden: false, voice: false, still: true, seen: []})));
+  await page.setViewportSize({width: 390, height: 844});
+  await page.goto('/');
+  const pyro = page.getByRole('complementary', {name: 'Pyro, ayudante'});
+  await expect(pyro.locator('.pyro-bubble')).toHaveCount(0);
+  await pyro.getByRole('button', {name: 'Pyro: ver la ayuda de esta pantalla'}).click();
+  await expect(pyro.locator('.pyro-bubble')).toContainText('carrusel');
+  await page.locator('.programas').scrollIntoViewIfNeeded();
+  await expect(pyro.locator('.pyro-bubble')).toHaveCount(0);
+});

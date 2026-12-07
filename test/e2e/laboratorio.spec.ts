@@ -3,7 +3,7 @@ test.beforeEach(async({context})=>{
   await context.route(/^https?:\/\//,route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
 });
 test('guarda dos pares distintos, recarga y recupera el anterior desde IndexedDB',async({page})=>{
-  await page.goto('/');
+  await page.goto('/#comparador');
   const a=page.getByLabel('Registro A',{exact:true}),b=page.getByLabel('Registro B',{exact:true});
   await expect(a).toHaveValue('FLEX-005');
   await page.getByRole('button',{name:'Guardar comparación'}).click();
@@ -31,7 +31,7 @@ test('el jurado predice, revela cámaras sincronizadas, pausa y reinicia sin Web
       return Reflect.apply(original,this,[kind,...args]);
     } as typeof original;
   });
-  await page.goto('/');await page.getByRole('button',{name:/Modo jurado/}).click();
+  await page.goto('/#comparador');await page.getByRole('button',{name:/Modo jurado/}).click();
   const reveal=page.getByRole('button',{name:/Revelar comparación/});
   await expect(reveal).toBeDisabled();
   await page.getByRole('button',{name:'Más redondeada'}).click();await reveal.click();
@@ -47,7 +47,7 @@ test('el jurado predice, revela cámaras sincronizadas, pausa y reinicia sin Web
   expect(overflows).toBe(false);
 });
 test('sin oxígeno ambas cámaras muestran «Sin llama» y al restaurarlo vuelve la medida',async({page})=>{
-  await page.goto('/');await page.getByRole('button',{name:'Simulación',exact:true}).click();
+  await page.goto('/#comparador');await page.getByRole('button',{name:'Simulación',exact:true}).click();
   const oxygen=page.getByLabel('Oxígeno',{exact:true});
   await oxygen.fill('0');
   await expect(page.locator('.sim-telemetry.sim-out')).toHaveCount(2);
@@ -58,7 +58,7 @@ test('sin oxígeno ambas cámaras muestran «Sin llama» y al restaurarlo vuelve
 });
 test('accesibilidad del laboratorio: unidades leídas, atajos visibles y movimiento reducido',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/');await page.getByRole('button',{name:'Simulación',exact:true}).click();
+  await page.goto('/#comparador');await page.getByRole('button',{name:'Simulación',exact:true}).click();
   const time=page.getByLabel('Tiempo de simulación');
   const t=await time.innerText();await page.waitForTimeout(400);await expect(time).toHaveText(t);
   const toggle=page.getByRole('button',{name:'Reanudar'});
@@ -77,7 +77,7 @@ test('el jurado ve las predicciones agrupadas',async({page})=>{
   await expect(page.getByRole('group',{name:'Predicciones'})).toBeVisible();
 });
 test('consulta evidencia local y explica una medición ausente',async({page})=>{
-  await page.goto('/');await page.getByRole('button',{name:'AI Scientist',exact:true}).click();
+  await page.goto('/#comparador');await page.getByRole('button',{name:'AI Scientist',exact:true}).click();
   await page.getByRole('button',{name:'¿Qué presión se registró?'}).click();
   await expect(page.getByText(/760 mmHg/).first()).toBeVisible();
   await page.getByRole('button',{name:'FLEX-005 · Fragmento'}).click();
@@ -87,7 +87,7 @@ test('consulta evidencia local y explica una medición ausente',async({page})=>{
   await expect(page.locator('.response')).toContainText(/no hay evidencia suficiente/i);
 });
 test('RF-10/RF-12 · el ranking explica cada variable, excluye faltantes y no extrapola a la Luna',async({page})=>{
-  await page.goto('/');await page.getByRole('button',{name:'Escenarios',exact:true}).click();
+  await page.goto('/#comparador');await page.getByRole('button',{name:'Escenarios',exact:true}).click();
   const rows=page.locator('.rank-row');
   await expect(rows).toHaveCount(6);
   await expect(page.locator('.ranking-panel [data-evidence="RANKING"]')).toBeVisible();
@@ -106,13 +106,13 @@ test('RF-10/RF-12 · el ranking explica cada variable, excluye faltantes y no ex
   await expect(page.getByRole('alert')).toContainText('Al menos un peso');
 });
 test('RF-11 · cada módulo muestra su etiqueta de origen',async({page})=>{
-  await page.goto('/');
+  await page.goto('/#comparador');
   await expect(page.locator('[data-evidence="DATO PUBLICADO"]').first()).toBeVisible();
   await page.getByRole('button',{name:'Simulación',exact:true}).click();
   await expect(page.locator('[data-evidence="RESULTADO DEL MODELO"]')).toBeVisible();
 });
 test('RF-09/RF-13 · filtra, compara tres corridas, guarda la sesión con cita, recarga, recupera y exporta',async({page})=>{
-  await page.goto('/');await page.getByRole('button',{name:'Explorador',exact:true}).click();
+  await page.goto('/#comparador');await page.getByRole('button',{name:'Explorador',exact:true}).click();
   await page.getByLabel('O₂ mínimo').fill('22');
   await expect(page.locator('.run-list li')).toHaveCount(2);
   await page.getByLabel('O₂ mínimo').fill('abc');
@@ -139,7 +139,7 @@ test('RF-09/RF-13 · filtra, compara tres corridas, guarda la sesión con cita, 
   expect(json.sessions[0].citations[0].url).toMatch(/^https:\/\/ntrs\.nasa\.gov\//);
 });
 test('RF-13 · un escenario editado se guarda en el cuaderno y aparece en el explorador',async({page})=>{
-  await page.goto('/');await page.getByRole('button',{name:'Escenarios',exact:true}).click();
+  await page.goto('/#comparador');await page.getByRole('button',{name:'Escenarios',exact:true}).click();
   await page.getByLabel('Nota sobre este escenario').fill('Comparar con FM2 cuando haya datos.');
   await page.getByRole('button',{name:'Guardar en cuaderno'}).click();
   await expect(page.locator('.scenario-panel [role=status]')).toContainText('guardados en el cuaderno');
@@ -148,7 +148,7 @@ test('RF-13 · un escenario editado se guarda en el cuaderno y aparece en el exp
 });
 test('v2 · sin servidor: AI Scientist usa la recuperación local, Datos PSI muestra la cobertura y Cuenta avisa sin fallar',async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('/');
+  await page.goto('/#comparador');
   await page.getByRole('navigation',{name:'Módulos'}).getByRole('button',{name:'AI Scientist'}).click();
   await expect(page.getByText(/Modo sin servidor: recuperación local de v1/)).toBeVisible();
   await page.getByRole('button',{name:'¿Qué presión se registró?'}).click();
@@ -167,7 +167,7 @@ test('v2 · sin servidor: AI Scientist usa la recuperación local, Datos PSI mue
 test('RF-25 · el laboratorio 3D declara su modo, cambia a la Luna como escenario exploratorio y cita la gravedad',async({page})=>{
   test.slow(); // WebGL por software (SwiftShader) en paralelo puede superar 45 s bajo carga
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('/');await page.getByRole('button',{name:'Simulación',exact:true}).click();
+  await page.goto('/#comparador');await page.getByRole('button',{name:'Simulación',exact:true}).click();
   await page.getByRole('button',{name:'Laboratorio 3D'}).click();
   const lab=page.locator('.lab3d');
   // Con WebGL por software, montar la escena (compilar sombreadores) ocupa el hilo principal varios segundos.
@@ -188,7 +188,7 @@ test('RF-25 · el laboratorio 3D declara su modo, cambia a la Luna como escenari
 test('RF-30 · el laboratorio 3D dibuja un laboratorio completo con la llama en volumen, la ley d² publicada y equipo rotulado',async({page})=>{
   test.slow(); // WebGL por software (SwiftShader)
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('/');await page.getByRole('button',{name:'Simulación',exact:true}).click();
+  await page.goto('/#comparador');await page.getByRole('button',{name:'Simulación',exact:true}).click();
   await page.getByRole('button',{name:'Laboratorio 3D'}).click();
   const lab=page.locator('.lab3d');
   await expect(lab.getByRole('img',{name:/laboratorio completo.*cámara de combustión.*Llama en volumen del motor educativo/})).toBeVisible({timeout:20_000});
@@ -213,7 +213,7 @@ test('RF-30 · el laboratorio 3D dibuja un laboratorio completo con la llama en 
 test('RF-31 · los controles del laboratorio 3D están en un HUD dentro de la escena y «Cámara de vídeo» mira por el objetivo',async({page})=>{
   test.slow(); // WebGL por software (SwiftShader)
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('/');await page.getByRole('button',{name:'Simulación',exact:true}).click();
+  await page.goto('/#comparador');await page.getByRole('button',{name:'Simulación',exact:true}).click();
   await page.getByRole('button',{name:'Laboratorio 3D'}).click();
   const lab=page.locator('.lab3d');
   await expect(lab.getByRole('img',{name:/laboratorio completo/})).toBeVisible({timeout:20_000});
@@ -250,7 +250,7 @@ test('RF-25 · sin WebGL el laboratorio 3D muestra la tabla de parámetros y el 
       return Reflect.apply(original,this,[kind,...args]);
     } as typeof original;
   });
-  await page.goto('/');await page.getByRole('button',{name:'Simulación',exact:true}).click();
+  await page.goto('/#comparador');await page.getByRole('button',{name:'Simulación',exact:true}).click();
   await page.getByRole('button',{name:'Laboratorio 3D'}).click();
   await expect(page.getByRole('status').filter({hasText:'no ofrece WebGL'})).toBeVisible();
   await expect(page.locator('.lab3d canvas')).toHaveCount(0);
@@ -259,7 +259,7 @@ test('RF-25 · sin WebGL el laboratorio 3D muestra la tabla de parámetros y el 
 });
 test('RF-28 · el tema sigue al sistema, se fija a mano desde Preferencias y se conserva al recargar',async({page})=>{
   await page.emulateMedia({colorScheme:'dark'});
-  await page.goto('/');
+  await page.goto('/#comparador');
   const bg=()=>page.evaluate(()=>getComputedStyle(document.body).backgroundColor);
   expect(await bg()).toBe('rgb(16, 18, 21)');
   await page.emulateMedia({colorScheme:'light'});
@@ -281,7 +281,7 @@ test('RF-29 · Pyro ofrece la ayuda de cada pantalla una vez, habla solo si se l
     const w=window as unknown as {__voz:string[]};w.__voz=[];
     Object.defineProperty(window,'speechSynthesis',{value:{speak:(u:{text:string})=>w.__voz.push(u.text),cancel:()=>{}},configurable:true});
   });
-  await page.goto('/');
+  await page.goto('/#comparador');
   const pyro=page.getByRole('complementary',{name:'Pyro, ayudante'});
   await expect(pyro.locator('.pyro-bubble')).toContainText('Elige una corrida en A y otra en B');
   await pyro.getByRole('button',{name:'Entendido'}).click();

@@ -1,0 +1,78 @@
+
+Running 70 tests using 1 worker
+
+[1/70] [escritorio] › test\e2e\centro.spec.ts:12:1 › RF-32/RF-33/RF-35 · filtrar un programa coordina tabla, gráficas, comparables, clasificaciones y resumen
+[2/70] [escritorio] › test\e2e\centro.spec.ts:35:1 › RF-32/RF-33 · un programa sin corridas ni tablas muestra su estado PSI y ningún punto de ejemplo
+[3/70] [escritorio] › test\e2e\centro.spec.ts:47:1 › RF-32/RF-33 · desmarcar una corrida actualiza la tabla y los ensayos comparables
+[4/70] [escritorio] › test\e2e\centro.spec.ts:61:1 › RF-36 · la escena 3D compara dos corridas lado a lado, rotuladas como no validadas
+[5/70] [escritorio] › test\e2e\inicio.spec.ts:26:1 › RF-37/RF-38 · el inicio abre Modo jurado, datos, simulador y los tres módulos, y atrás vuelve al inicio
+[6/70] [escritorio] › test\e2e\inicio.spec.ts:56:1 › RF-38 · un enlace #explorar/FLEX abre el Explorador filtrado y un hash desconocido abre el inicio
+[7/70] [escritorio] › test\e2e\inicio.spec.ts:68:1 › RF-39 · el carrusel recorre los 12 programas solo y se detiene con puntero, foco, Pausar y pestaña oculta
+[8/70] [escritorio] › test\e2e\inicio.spec.ts:105:1 › RF-39 · Siguiente y Anterior encajan en el borde de una tarjeta
+[9/70] [escritorio] › test\e2e\inicio.spec.ts:118:1 › RF-37/RF-39 · con movimiento reducido el logo y el carrusel quedan quietos y los controles manuales siguen
+[10/70] [escritorio] › test\e2e\inicio.spec.ts:131:1 › RF-40 · la previsualización se abre con el foco o tras un breve hover, marca «no reportado» y se cierra con Escape
+[11/70] [escritorio] › test\e2e\inicio.spec.ts:162:1 › RF-41 · Enter abre el detalle, el foco pasa al panel, se cambia de programa y al cerrar vuelve a la tarjeta
+[12/70] [escritorio] › test\e2e\inicio.spec.ts:189:1 › RF-41 · las acciones del detalle abren el Explorador filtrado, el Centro SI y Datos PSI del programa
+[13/70] [escritorio] › test\e2e\inicio.spec.ts:212:1 › RF-37 · tema oscuro: el inicio usa los tokens oscuros y el detalle sigue legible
+[14/70] [escritorio] › test\e2e\inicio.spec.ts:223:1 › RNF-12 · en el inicio Pyro no abre su burbuja solo y, si se abre, el carrusel la cierra al aparecer
+[15/70] [escritorio] › test\e2e\laboratorio.spec.ts:5:1 › guarda dos pares distintos, recarga y recupera el anterior desde IndexedDB
+[16/70] [escritorio] › test\e2e\laboratorio.spec.ts:26:1 › el jurado predice, revela cámaras sincronizadas, pausa y reinicia sin WebGL
+[17/70] [escritorio] › test\e2e\laboratorio.spec.ts:49:1 › sin oxígeno ambas cámaras muestran «Sin llama» y al restaurarlo vuelve la medida
+[18/70] [escritorio] › test\e2e\laboratorio.spec.ts:59:1 › accesibilidad del laboratorio: unidades leídas, atajos visibles y movimiento reducido
+[19/70] [escritorio] › test\e2e\laboratorio.spec.ts:75:1 › el jurado ve las predicciones agrupadas
+[20/70] [escritorio] › test\e2e\laboratorio.spec.ts:79:1 › consulta evidencia local y explica una medición ausente
+[21/70] [escritorio] › test\e2e\laboratorio.spec.ts:89:1 › RF-10/RF-12 · el ranking explica cada variable, excluye faltantes y no extrapola a la Luna
+[22/70] [escritorio] › test\e2e\laboratorio.spec.ts:108:1 › RF-11 · cada módulo muestra su etiqueta de origen
+[23/70] [escritorio] › test\e2e\laboratorio.spec.ts:114:1 › RF-09/RF-13 · filtra, compara tres corridas, guarda la sesión con cita, recarga, recupera y exporta
+[24/70] [escritorio] › test\e2e\laboratorio.spec.ts:141:1 › RF-13 · un escenario editado se guarda en el cuaderno y aparece en el explorador
+[25/70] [escritorio] › test\e2e\laboratorio.spec.ts:149:1 › v2 · sin servidor: AI Scientist usa la recuperación local, Datos PSI muestra la cobertura y Cuenta avisa sin fallar
+[26/70] [escritorio] › test\e2e\laboratorio.spec.ts:167:1 › RF-25 · el laboratorio 3D declara su modo, cambia a la Luna como escenario exploratorio y cita la gravedad
+[27/70] [escritorio] › test\e2e\laboratorio.spec.ts:188:1 › RF-30 · el laboratorio 3D dibuja un laboratorio completo con la llama en volumen, la ley d² publicada y equipo rotulado
+[28/70] [escritorio] › test\e2e\laboratorio.spec.ts:213:1 › RF-31 · los controles del laboratorio 3D están en un HUD dentro de la escena y «Cámara de vídeo» mira por el objetivo
+[29/70] [escritorio] › test\e2e\laboratorio.spec.ts:245:1 › RF-25 · sin WebGL el laboratorio 3D muestra la tabla de parámetros y el aviso de respaldo
+[30/70] [escritorio] › test\e2e\laboratorio.spec.ts:260:1 › RF-28 · el tema sigue al sistema, se fija a mano desde Preferencias y se conserva al recargar
+[31/70] [escritorio] › test\e2e\laboratorio.spec.ts:279:1 › RF-29 · Pyro ofrece la ayuda de cada pantalla una vez, habla solo si se le pide y se oculta y recupera
+[32/70] [escritorio] › test\e2e\pendientes.spec.ts:4:1 › RF-29 · con la voz activada, Pyro no habla antes del primer gesto y sí después
+[33/70] [escritorio] › test\e2e\pendientes.spec.ts:21:1 › RF-26 · sin GOOGLE_CLIENT_ID, Cuenta lo explica sin botón de Google y PYROS sigue funcionando sin cuenta
+[34/70] [escritorio] › test\e2e\responsive.spec.ts:56:1 › RNF-12 · sin desplazamiento horizontal, cabecera sin solapes y controles táctiles de 44 px de 320 a 2560 px
+[35/70] [escritorio] › test\e2e\responsive.spec.ts:97:1 › RNF-12 · inicio de 320 a 2560 px: Pyro no abre su burbuja sobre el carrusel y usar el carrusel la cierra
+[36/70] [tablet] › test\e2e\centro.spec.ts:12:1 › RF-32/RF-33/RF-35 · filtrar un programa coordina tabla, gráficas, comparables, clasificaciones y resumen
+[37/70] [tablet] › test\e2e\centro.spec.ts:35:1 › RF-32/RF-33 · un programa sin corridas ni tablas muestra su estado PSI y ningún punto de ejemplo
+[38/70] [tablet] › test\e2e\centro.spec.ts:47:1 › RF-32/RF-33 · desmarcar una corrida actualiza la tabla y los ensayos comparables
+[39/70] [tablet] › test\e2e\centro.spec.ts:61:1 › RF-36 · la escena 3D compara dos corridas lado a lado, rotuladas como no validadas
+[40/70] [tablet] › test\e2e\inicio.spec.ts:26:1 › RF-37/RF-38 · el inicio abre Modo jurado, datos, simulador y los tres módulos, y atrás vuelve al inicio
+[41/70] [tablet] › test\e2e\inicio.spec.ts:56:1 › RF-38 · un enlace #explorar/FLEX abre el Explorador filtrado y un hash desconocido abre el inicio
+[42/70] [tablet] › test\e2e\inicio.spec.ts:68:1 › RF-39 · el carrusel recorre los 12 programas solo y se detiene con puntero, foco, Pausar y pestaña oculta
+[43/70] [tablet] › test\e2e\inicio.spec.ts:105:1 › RF-39 · Siguiente y Anterior encajan en el borde de una tarjeta
+[44/70] [tablet] › test\e2e\inicio.spec.ts:118:1 › RF-37/RF-39 · con movimiento reducido el logo y el carrusel quedan quietos y los controles manuales siguen
+[45/70] [tablet] › test\e2e\inicio.spec.ts:131:1 › RF-40 · la previsualización se abre con el foco o tras un breve hover, marca «no reportado» y se cierra con Escape
+[46/70] [tablet] › test\e2e\inicio.spec.ts:162:1 › RF-41 · Enter abre el detalle, el foco pasa al panel, se cambia de programa y al cerrar vuelve a la tarjeta
+[47/70] [tablet] › test\e2e\inicio.spec.ts:189:1 › RF-41 · las acciones del detalle abren el Explorador filtrado, el Centro SI y Datos PSI del programa
+[48/70] [tablet] › test\e2e\inicio.spec.ts:212:1 › RF-37 · tema oscuro: el inicio usa los tokens oscuros y el detalle sigue legible
+[49/70] [tablet] › test\e2e\inicio.spec.ts:223:1 › RNF-12 · en el inicio Pyro no abre su burbuja solo y, si se abre, el carrusel la cierra al aparecer
+[50/70] [tablet] › test\e2e\laboratorio.spec.ts:5:1 › guarda dos pares distintos, recarga y recupera el anterior desde IndexedDB
+[51/70] [tablet] › test\e2e\laboratorio.spec.ts:26:1 › el jurado predice, revela cámaras sincronizadas, pausa y reinicia sin WebGL
+[52/70] [tablet] › test\e2e\laboratorio.spec.ts:49:1 › sin oxígeno ambas cámaras muestran «Sin llama» y al restaurarlo vuelve la medida
+[53/70] [tablet] › test\e2e\laboratorio.spec.ts:59:1 › accesibilidad del laboratorio: unidades leídas, atajos visibles y movimiento reducido
+[54/70] [tablet] › test\e2e\laboratorio.spec.ts:75:1 › el jurado ve las predicciones agrupadas
+[55/70] [tablet] › test\e2e\laboratorio.spec.ts:79:1 › consulta evidencia local y explica una medición ausente
+[56/70] [tablet] › test\e2e\laboratorio.spec.ts:89:1 › RF-10/RF-12 · el ranking explica cada variable, excluye faltantes y no extrapola a la Luna
+[57/70] [tablet] › test\e2e\laboratorio.spec.ts:108:1 › RF-11 · cada módulo muestra su etiqueta de origen
+[58/70] [tablet] › test\e2e\laboratorio.spec.ts:114:1 › RF-09/RF-13 · filtra, compara tres corridas, guarda la sesión con cita, recarga, recupera y exporta
+[59/70] [tablet] › test\e2e\laboratorio.spec.ts:141:1 › RF-13 · un escenario editado se guarda en el cuaderno y aparece en el explorador
+[60/70] [tablet] › test\e2e\laboratorio.spec.ts:149:1 › v2 · sin servidor: AI Scientist usa la recuperación local, Datos PSI muestra la cobertura y Cuenta avisa sin fallar
+[61/70] [tablet] › test\e2e\laboratorio.spec.ts:167:1 › RF-25 · el laboratorio 3D declara su modo, cambia a la Luna como escenario exploratorio y cita la gravedad
+[62/70] [tablet] › test\e2e\laboratorio.spec.ts:188:1 › RF-30 · el laboratorio 3D dibuja un laboratorio completo con la llama en volumen, la ley d² publicada y equipo rotulado
+[63/70] [tablet] › test\e2e\laboratorio.spec.ts:213:1 › RF-31 · los controles del laboratorio 3D están en un HUD dentro de la escena y «Cámara de vídeo» mira por el objetivo
+[64/70] [tablet] › test\e2e\laboratorio.spec.ts:245:1 › RF-25 · sin WebGL el laboratorio 3D muestra la tabla de parámetros y el aviso de respaldo
+[65/70] [tablet] › test\e2e\laboratorio.spec.ts:260:1 › RF-28 · el tema sigue al sistema, se fija a mano desde Preferencias y se conserva al recargar
+[66/70] [tablet] › test\e2e\laboratorio.spec.ts:279:1 › RF-29 · Pyro ofrece la ayuda de cada pantalla una vez, habla solo si se le pide y se oculta y recupera
+[67/70] [tablet] › test\e2e\pendientes.spec.ts:4:1 › RF-29 · con la voz activada, Pyro no habla antes del primer gesto y sí después
+[68/70] [tablet] › test\e2e\pendientes.spec.ts:21:1 › RF-26 · sin GOOGLE_CLIENT_ID, Cuenta lo explica sin botón de Google y PYROS sigue funcionando sin cuenta
+[69/70] [tablet] › test\e2e\responsive.spec.ts:56:1 › RNF-12 · sin desplazamiento horizontal, cabecera sin solapes y controles táctiles de 44 px de 320 a 2560 px
+[70/70] [tablet] › test\e2e\responsive.spec.ts:97:1 › RNF-12 · inicio de 320 a 2560 px: Pyro no abre su burbuja sobre el carrusel y usar el carrusel la cierra
+  Slow test file: [tablet] › test\e2e\laboratorio.spec.ts (5.7m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  3 skipped
+  67 passed (17.5m)
+exit 0
