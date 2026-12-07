@@ -55,10 +55,10 @@ async function start(overrides: Partial<Deps> = {}, env: Record<string, string> 
   return {base: `http://127.0.0.1:${port}`, store, logs, server, close: () => new Promise<void>(r => { server.closeAllConnections(); server.close(() => r()); })};
 }
 
-type Req = {method?: string; body?: unknown; raw?: string; cookie?: string; csrf?: boolean; origin?: string | null; type?: string};
+type Req = {method?: string; body?: unknown; raw?: string; cookie?: string; csrf?: boolean; origin?: string | null; type?: string; forwardedFor?: string};
 async function call(h: Harness, path: string, r: Req = {}) {
   const method = r.method ?? (r.body !== undefined || r.raw !== undefined ? 'POST' : 'GET');
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = r.forwardedFor ? {'x-forwarded-for': r.forwardedFor} : {};
   const mutating = method !== 'GET' && method !== 'HEAD';
   if (mutating && r.csrf !== false) headers['x-pyros-csrf'] = '1';
   if (mutating && r.origin !== null) headers.origin = r.origin ?? ORIGIN;
@@ -152,6 +152,33 @@ test('RNF-08 · límite de tasa: la solicitud 121 en el mismo minuto recibe 429'
   const r = await call(h, '/api/health');
   assert.equal(r.status, 429);
   assert.match(String(r.json.error), /espera un minuto/);
+});
+
+test('RNF-08 · detrás del proxy de confianza la cuota anónima y la tasa se cuentan por la IP que añade el proxy; sin TRUST_PROXY se ignora X-Forwarded-For', async t => {
+  const q = {question: '¿Cuánto duró FLEX-005?'};
+  // Con proxy: cada visitante gasta su propia cuota. La IP que cuenta es la última, la que añade el proxy.
+  const proxied = await start({}, {TRUST_PROXY: 'true'}); t.after(proxied.close);
+  await proxied.store.setQuota({anonymousPerDay: 1, userPerDay: 1});
+  assert.equal((await call(proxied, '/api/ia/preguntar', {body: q, forwardedFor: '203.0.113.5'})).status, 200);
+  assert.equal((await call(proxied, '/api/ia/preguntar', {body: q, forwardedFor: '198.51.100.9, 203.0.113.5'})).status, 429, 'una IP inventada delante no cambia la cuota');
+  assert.equal((await call(proxied, '/api/ia/preguntar', {body: q, forwardedFor: '203.0.113.6'})).status, 200, 'otro visitante tiene su propia cuota');
+  for (let i = 0; i < 119; i++) await call(proxied, '/api/health', {forwardedFor: '203.0.113.7'});
+  assert.equal((await call(proxied, '/api/health', {forwardedFor: '203.0.113.8'})).status, 200, 'la tasa también es por visitante');
+  // Sin proxy de confianza: el encabezado lo escribe el cliente y no cuenta.
+  const direct = await start(); t.after(direct.close);
+  await direct.store.setQuota({anonymousPerDay: 1, userPerDay: 1});
+  assert.equal((await call(direct, '/api/ia/preguntar', {body: q, forwardedFor: '203.0.113.5'})).status, 200);
+  assert.equal((await call(direct, '/api/ia/preguntar', {body: q, forwardedFor: '203.0.113.6'})).status, 429);
+});
+
+test('RNF-08 · una ruta mal codificada responde 400 sin error interno y las rutas desconocidas comparten una métrica', async t => {
+  const h = await start(); t.after(h.close);
+  const bad = await call(h, '/api/%E0%A4%A');
+  assert.equal(bad.status, 400);
+  assert.equal(bad.json.error, 'Ruta mal codificada.');
+  assert.equal(h.logs.some(e => e.nivel === 'error'), false);
+  for (const p of ['/api/a1', '/api/b2', '/api/c3']) assert.equal((await call(h, p)).status, 404);
+  assert.deepEqual(h.logs.slice(-3).map(e => e.ruta), ['/api/(desconocida)', '/api/(desconocida)', '/api/(desconocida)']);
 });
 
 test('RF-26 · inicio de sesión con Google: cookie HttpOnly SameSite=Strict, /api/yo y cierre de sesión', async t => {

@@ -1,0 +1,29 @@
+# TDD RNF-08 · fase verde: suite completa de la API
+# node --experimental-strip-types --test test/backend/servidor-api.test.ts
+
+✔ RNF-09 · /api/health informa almacén, IA en modo evidencia y versión, con encabezados de seguridad (125.0888ms)
+✔ RF-26 · /api/config expone el cliente de Google y la cuota anónima sin el sujeto con hash de IP (33.7574ms)
+✔ RNF-08 · CSRF: un POST sin x-pyros-csrf o con Origin ajeno o ausente devuelve 403 (275.4555ms)
+✔ RNF-08 · cuerpo: 415 si no es JSON, 400 si el JSON es inválido o no cumple el esquema, 413 si supera el límite (25.9672ms)
+✔ RF-20 · /api/ia/preguntar entiende «¿Cuánto duró FLEX-005?» enviado en UTF-8 o en Latin-1 (PowerShell 5.1) (18.9635ms)
+✔ RNF-08 · límite de tasa: la solicitud 121 en el mismo minuto recibe 429 (244.2962ms)
+✔ RNF-08 · detrás del proxy de confianza la cuota anónima y la tasa se cuentan por la IP que añade el proxy; sin TRUST_PROXY se ignora X-Forwarded-For (322.7195ms)
+✔ RNF-08 · una ruta mal codificada responde 400 sin error interno y las rutas desconocidas comparten una métrica (22.2873ms)
+✔ RF-26 · inicio de sesión con Google: cookie HttpOnly SameSite=Strict, /api/yo y cierre de sesión (39.0836ms)
+✔ RF-26 · se rechazan tokens con otra audiencia, otro emisor, caducados o con correo sin verificar (37.1743ms)
+✔ RF-26 · sin GOOGLE_CLIENT_ID el inicio de sesión responde 503 (11.087ms)
+✔ RF-27 · guardar elementos exige sesión y consentimiento; CRUD por usuario (68.5096ms)
+✔ RF-27 · un id inexistente no crea un elemento nuevo y un elemento sin data se rechaza (25.5118ms)
+✔ RF-27 · máximo 500 elementos por usuario: el 501 devuelve 409, pero se puede actualizar uno existente (68.8555ms)
+✔ RF-27 · exportar devuelve un adjunto con los datos y borrar la cuenta elimina usuario, sesión y elementos (34.5211ms)
+✔ RF-27 · /api/admin/* responde 401 sin sesión, 403 a un usuario y 200 a un correo de ADMIN_EMAILS (53.721ms)
+✔ RF-27 · cuota diaria de IA: al agotarse devuelve 429 con resetAt y la cuota de usuario es aparte (36.6171ms)
+✔ RF-23 · /api/escenarios/recomendacion devuelve ranking, recomendación y riesgo «no disponible» (28.0426ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2612.4166
