@@ -68,7 +68,8 @@ Este documento describe lo que el código ya aplica. La fuente única de color y
 
 | Componente | Archivo | Notas |
 |---|---|---|
-| Barra de navegación (7 módulos) | `App.tsx` | `aria-current="page"`, subrayado de acento. Se desplaza en horizontal si no cabe; nunca desborda a 1024 px. |
+| Barra de navegación (8 módulos) | `App.tsx` | El logotipo lleva al inicio. `aria-current="page"`, subrayado de acento. Se desplaza en horizontal si no cabe; nunca desborda a 1024 px. Cada módulo tiene su hash (`#explorar`, `#datos/FLEX`…). |
+| Inicio «Órbita» | `InicioView.tsx`, `useCarousel.ts`, `inicio.logic.ts` | Logotipo grande animado, Modo jurado como acción principal, carrusel de los 12 programas PSI con previsualización y detalle, y tres bloques de módulo. Ver abajo. |
 | Preferencias | `Preferences.tsx` | Popover nativo con `role="dialog"`. Tema (sistema, claro, oscuro) y Pyro (mostrar, voz, sin animación). |
 | Pyro | `Pyro.tsx` | Llama astronauta plana (SVG propio): traje blanco, casco de vidrio frío y llama con los colores de la marca. Ver abajo. |
 | `EvidenceTag` | `EvidenceTag.tsx` | Texto en mayúsculas mono, borde `currentColor`, atributo `data-evidence` |
@@ -86,6 +87,16 @@ Este documento describe lo que el código ya aplica. La fuente única de color y
 - **Lectores de pantalla.** La región viva es un párrafo oculto y persistente, para que cada burbuja se anuncie sin competir con los `role="status"` de cada pantalla.
 - **Nunca bloquea.** Es un `aside` fijo sin captura de foco. Solo sus hijos reciben clics, y la página reserva 88 px abajo para que nunca tape el final del contenido.
 
+**Inicio «Órbita» (RF-37 a RF-41).**
+- **Referencia.** Boceto del equipo en `docs/diseno/orbita-referencia.png`: navegación, logotipo PYROS animado, carrusel de los programas de la NASA y bloques de módulo debajo.
+- **Hero.** Logotipo grande (la misma ruta `brand-mark`, sin cambiar la marca), una frase de producto, **Modo jurado** como botón principal (acento, 52 px de alto) y «Explorar datos» y «Abrir simulador» como botones discretos. Tres cifras reales: corridas del catálogo, programas e investigaciones del inventario. La foto NASA va dentro de una pantalla circular oscura rodeada de órbitas estáticas.
+- **Tarjeta de programa.** Sigla en `--display`, nombre (dos líneas como máximo), subárea en `--mono` y estado real: «N corridas en PYROS» en `--accent-ink` o «Inventariado · datos aún no ingeridos» en `--sub`. Un punto relleno marca los programas con corridas. Sin logotipos que imiten a la NASA.
+- **Carrusel.** Pista con `transform` movida por `requestAnimationFrame` a 24 px/s; los clones del bucle son `aria-hidden` e `inert` (un clic sobre un clon selecciona el original). Se detiene con el puntero encima, con foco de teclado, al tocar o pulsar Anterior/Siguiente (4 s), con la pestaña oculta, con el detalle abierto y con «Pausar» (WCAG 2.2.2). Bordes con máscara de 18–28 px para indicar continuidad.
+- **Previsualización.** Panel anclado bajo la tarjeta tras 200 ms de hover o al recibir foco de teclado; solo campos del inventario, «no reportado» en cursiva, enlaces a PSI y DOI. Se cierra con Escape y al salir. En táctil no hay hover: el toque abre el detalle.
+- **Detalle.** Panel debajo del carrusel; el carrusel se detiene y baja 6 px y las demás tarjetas quedan al 60 % de opacidad. Acciones reales: Explorador filtrado, Centro SI, Datos PSI y enlaces a PSI y DOI de cada investigación. El foco pasa al panel y vuelve a la tarjeta al cerrar.
+- **Bloques de módulo.** Laboratorio de simulación (abre el 3D real), AI Scientist (anillos con un punto por corrida del catálogo) y Centro SI (barras de investigaciones PSI por programa, en `--logo` los dos programas con corridas). Cada uno lleva su etiqueta de origen.
+- **Pyro en el inicio.** Su ayuda no se abre sola (`auto: false`): la burbuja fija abajo a la derecha taparía tarjetas o controles en pantallas pequeñas. Se abre al pulsarlo y se cierra cuando el carrusel entra en pantalla o se usa.
+
 ## Movimiento
 
 | Elemento | Frecuencia y propósito | Movimiento | Sin movimiento |
@@ -94,15 +105,18 @@ Este documento describe lo que el código ya aplica. La fuente única de color y
 | Burbuja de Pyro | Ocasional; evita un cambio brusco | `@starting-style`: opacidad y `translateY(4px) scale(.97)` desde Pyro, 200 ms, `--ease-out` | «Sin animación» y movimiento reducido: solo opacidad |
 | Llama de Pyro | Indica que Pyro habla | Ondula 3 ciclos (`scale(.97, 1.05)`, 0,8 s, `--ease-in-out`) | «Sin animación» o movimiento reducido: quieta |
 | Preferencias | Ocasional | Opacidad y `translateY(-4px)`, 180 ms, origen arriba a la derecha | Solo opacidad |
+| Logotipo del inicio | Identidad, solo en el inicio | La llama respira desde su base (`scale` ≤ 3,5 %) y el halo late en opacidad y escala; 3,2 s, continuo | Quieto |
+| Carrusel de programas | Recorrido de contenido | `translate3d` continuo a 24 px/s; Anterior/Siguiente encajan en una tarjeta en 0,5 s con `--ease-in-out` | Sin avance automático; los botones saltan sin transición |
+| Previsualización y detalle | Ocasional | `@starting-style`: opacidad y `translateY` de 4–8 px, 180–240 ms, `--ease-out` | Solo opacidad |
 
-Una llama ondulando siempre sería decoración continua sobre algo que está siempre a la vista. Por eso no pasa la puerta de la skill emil y solo se mueve mientras Pyro habla.
+Una llama ondulando siempre sería decoración continua sobre algo que está siempre a la vista. Por eso la de Pyro no pasa la puerta de la skill emil y solo se mueve mientras Pyro habla. El logotipo animado del inicio es una petición expresa del equipo (boceto «Órbita»): se limita a la página de inicio, usa solo `transform` y `opacity` y queda quieto con movimiento reducido; en las pantallas de trabajo la marca no se mueve.
 
 ## Accesibilidad (verificada)
 
 - **Contraste:** 80 pares AA en tema claro, oscuro y pantallas de instrumento (`scripts/auditar-contraste.mjs`, también en `test/frontend/tema-pyro.test.ts`). El texto exige 4,5:1; las marcas y el foco, 3:1.
 - **Navegación:** enlace «Saltar al contenido», foco visible (`--focus`) y atajos anunciados (`aria-keyshortcuts`).
 - **Estructura:** grupos con rol y tablas con `<caption>` y `scope`.
-- **E2E:** escritorio (1440 × 900) y tablet emulada (1180 × 820, táctil), incluidos el cambio de tema y Pyro.
+- **E2E:** escritorio (1440 × 900) y tablet emulada (1180 × 820, táctil), incluidos el cambio de tema, Pyro y el inicio (`test/e2e/inicio.spec.ts`: avance, pausas, movimiento reducido, previsualización, detalle y foco).
 
 **Pendiente:**
 - probar con un lector de pantalla real y en un iPad físico;

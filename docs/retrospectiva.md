@@ -16,6 +16,16 @@ La foto de velas respalda la tendencia de forma entre gravedad terrestre y micro
 
 Las capturas de escritorio y tableta documentan tamaños de pantalla. Una evaluación con alumnado y docentes permitiría medir comprensibilidad y uso táctil real. La demostración tiene respaldo audiovisual preparado para la presentación. [Captura de tableta](../evidencias/tablet-jurado.png) · [Vídeo del modo jurado](../evidencias/demo-jurado.webm)
 
+## Qué aprendimos en la v2
+
+| Decisión | Qué ocurrió | Qué aprendimos |
+|---|---|---|
+| Decir qué datos faltan en lugar de rellenarlos | El inventario PSI tiene 12 programas y 19 investigaciones, pero solo FLEX y Saffire tienen corridas en PYROS y solo la tabla de PSI-69 está ingerida. El inicio lo muestra tarjeta por tarjeta: «2 corridas en PYROS» o «Inventariado · datos aún no ingeridos». | Un estado honesto en la primera pantalla evita que el carrusel prometa más de lo que hay y responde directamente a «¿por qué solo dos programas?». [Inventario](inventario-datos.md) |
+| Escribir la lógica del carrusel como funciones puras | Avance, pasos, bucle y motivos de pausa se probaron sin navegador; la vista solo los aplica al DOM. El E2E comprobó después las pausas con puntero, foco, botón y pestaña oculta. | Separar el estado del movimiento convirtió WCAG 2.2.2 en una prueba concreta y no en una intención. [Pruebas del inicio](../test/e2e/inicio.spec.ts) |
+| Pyro no habla solo en el inicio | Su burbuja fija abajo a la derecha taparía tarjetas y controles en móvil. En el inicio se abre solo si se pulsa y se cierra cuando el carrusel aparece o se usa. | La ayuda contextual compite por el mismo espacio que el contenido; en una pantalla con movimiento manda el contenido. |
+
+**Preguntas abiertas de la v2.** Falta ingerir las otras 17 tablas experimentales PSI con su archivo original, probar el inicio en una tableta física y con lector de pantalla, y verificar el despliegue con Docker en un equipo con el daemon operativo y `GOOGLE_CLIENT_ID` configurado.
+
 ## Próxima iteración
 
 1. **Contrastar la evolución del contorno.** Buscar una secuencia experimental con escala espacial, intervalo temporal y condiciones documentadas. Registrar el criterio de segmentación antes de superponer perfiles y publicar los errores junto con los fotogramas. Si únicamente hay fotografía, mantener la comparación cualitativa.

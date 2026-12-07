@@ -17,8 +17,9 @@ La propuesta y el análisis preservan el diseño inicial. Para cambios en la ver
 1. Antes de programar cada funcionalidad, registra un criterio con ID `RF-xx` o `RNF-xx` en `spec/spec.md` y un escenario verificable en `spec/scenarios.feature`. Mantén la trazabilidad de requisito a escenario y prueba.
 2. Planifica cada fase. Cuando el equipo ya haya autorizado el trabajo de principio a fin, continúa las decisiones rutinarias dentro de ese alcance. Reserva para los integrantes las decisiones que requieran nueva autorización.
 3. Trabaja en ramas pequeñas con prefijos `feat/`, `fix/`, `docs/`, `test/`, `ci/`, `chore/` o `refactor/`. Haz commits atómicos con Conventional Commits. Evita el push directo a `main`. Cuando los PR dependan entre sí, indica cuál revisar primero y contra qué rama se compara cada uno.
-4. Abre un PR por fase o subfase, con la plantilla de `.github/pull_request_template.md`, instrucciones reproducibles, evidencia y revisor sugerido. La revisión cruzada corresponde a Sebastián y Paula. El agente deja la aprobación y el merge a los integrantes. La política del proyecto exige CI en verde antes de integrar.
+4. Abre un PR por fase o subfase, con la plantilla de `.github/pull_request_template.md`, instrucciones reproducibles, evidencia y revisor sugerido. La revisión cruzada corresponde a Sebastián y Paula. La política del proyecto exige CI en verde antes de integrar.
 5. Conserva la autoría real. Cada integrante debe aportar y revisar su propio trabajo. Nunca suplantes su identidad ni simules revisiones. Registra el uso de IA en `docs/bitacora_ia.md`. Omite trailers de coautoría de IA y leyendas «Generated with…» en commits y PR.
+6. **Autorización de entrega (7 de diciembre de 2026).** El equipo autorizó al agente (Claude Code) a revisar PR, fusionarlos en `main` con CI en verde, reapuntar PR apilados, cambiar la rama por defecto del repositorio, borrar ramas ya fusionadas y publicar releases. Cada revisión, merge y commit del agente se registra como trabajo del agente en el PR y en `docs/bitacora_ia.md`. El agente publica sus revisiones como comentarios propios y nunca aprueba ni firma a nombre de Paula ni de Sebastián. Se detiene a preguntar si una acción borraría trabajo que no está en GitHub o si la CI sigue en rojo tras tres intentos. Sin force push.
 
 ## Arquitectura que se mantiene
 
@@ -62,7 +63,7 @@ Ejecutar en la raíz con Node 22.17 o superior y npm. La demo estándar arranca 
 | Comprobar los archivos preparados en Git | `npm run quality` |
 | Consultar el MCP con un cliente de prueba | `npm run mcp:demo` |
 | Repetir la medición de hilo principal y worker | `node scripts/medir-motor.mjs` |
-| Preparar la carpeta de distribución `build/pyros-v1.0/` | `npm run build`, después `npm run demo:pack` |
+| Preparar la carpeta de distribución `build/pyros-v2.0/` (la versión sale de `package.json`) | `npm run build`, después `npm run demo:pack` |
 
 ## Cierre de fase
 

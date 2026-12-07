@@ -656,6 +656,48 @@ El documento pedía leer antes las skills de diseño.
 - La vista 3D lado a lado duplica el coste de dibujo; es opcional y diferida.
 - No se probó en un dispositivo físico.
 
+## v2 · Entrega final: pendientes, inicio «Órbita» e integración (7 de diciembre de 2026)
+
+**Instrucción recibida.** Sebastián entregó un prompt de cierre: dejar PYROS terminado y entregado el mismo día, con el diseño «Órbita» en la página principal. Autorizó al agente a revisar y fusionar PR en `main`, reapuntar PR apilados, cambiar la rama por defecto, borrar ramas fusionadas y publicar el release, con todo registrado como trabajo del agente y sin aprobaciones a nombre del equipo. Hitos: 15:30 rama verde y pendientes, 19:00 inicio integrado, 21:00 `main` y release v2.0.
+
+**Herramientas.** Claude Code (Opus) en un worktree; skills impeccable (piso de calidad), emil (movimiento y sensación nativa) y taste (solo reglas generales: su flujo es de webs de marketing); navegador integrado y Playwright para capturas; `gh` para PR y release.
+
+**Pendientes priorizados al empezar.**
+- P0 (impiden entregar): verificación completa en verde; Órbita integrado o entregado aparte; PR #18 y #19 fusionados; release con ZIP.
+- P1 (rúbrica): gráficas PSI con datos reales o límite documentado; prueba automática de la voz de Pyro; Google sin `GOOGLE_CLIENT_ID`; README, defensa, entrega y retrospectiva de v2.
+- P2 (mejora): Docker verificado; prueba en dispositivo físico; las otras 17 tablas PSI.
+
+**Qué hizo el agente.**
+- Verificación base con salidas en `evidencias/final-*.txt`: `npm ci`, lint, cobertura, build, instalación de Chromium, E2E, hook, cliente MCP y paquete. Docker no se pudo comprobar (daemon con error 500).
+- PSI-69: transcribió la tabla experimental desde la página pública de PSI (sin la API interna), verificó el SHA-256 en el navegador y en el archivo, la ingirió con el pipeline existente y el Centro SI la grafica sin servidor. Documentó lo que no se pudo convertir y la diferencia de tamaño con el original declarado.
+- Voz de Pyro y Google sin client ID: pruebas E2E de caracterización (el comportamiento ya existía); la de la voz se validó con una mutación que la hace fallar (`evidencias/tdd-voz-pyro-mutacion.txt`).
+- Inicio «Órbita» (rama `feat/home-orbita`):
+  - spec RF-37 a RF-41 y cinco escenarios BDD antes del código; boceto del equipo guardado en `docs/diseno/orbita-referencia.png`;
+  - TDD de la lógica pura `inicio.logic.ts` (rutas por hash, tarjetas, previsualización, carrusel): rojo `tdd-inicio-rojo.txt`, verde `tdd-inicio-verde.txt`; y de la ayuda de Pyro en el inicio: rojo `tdd-pyro-inicio-rojo.txt`, verde `tdd-pyro-inicio-verde.txt`;
+  - vista `InicioView.tsx`, hook `useCarousel.ts`, marca compartida `Brand.tsx` e iconos extraídos a `Icon.tsx`; rutas por hash en `App.tsx` con `pushState` y `popstate`;
+  - el Explorador, el Centro SI y Datos PSI aceptan un programa inicial (`#explorar/FLEX`, `#centro/FLEX`, `#datos/ACME`);
+  - `PROGRAM_IDS` pasa a `src/data/psi/programs.ts` para que las rutas no carguen Zod en el fragmento inicial;
+  - E2E `test/e2e/inicio.spec.ts` (10 casos por proyecto) y RNF-12 ampliado con el inicio de 320 a 2560 px; las pruebas que suponían que «/» era el Comparador abren ahora `/#comparador`.
+- Documentación: README v2 con capturas del inicio, `docs/release-v2.md`, `docs/entrega.md` con la tabla de la rúbrica, `docs/defensa.md` (empieza por el carrusel y conserva el recorrido v1.0 como plan B), retrospectiva, arquitectura, DESIGN.md y AGENTS.md con la autorización. Se quitó la frase que llamaba privado al repositorio.
+- Paquete: `demo:pack` toma la versión de `package.json` (2.0.0) y genera `build/pyros-v2.0/`; la CI sube ese artefacto.
+
+**Decisiones.**
+- Pyro no abre su burbuja solo en el inicio (`auto: false`): fija abajo a la derecha taparía tarjetas y controles en móvil. Se abre al pulsarlo y se cierra cuando el carrusel aparece o se usa.
+- Solo el foco de teclado detiene el carrusel: tras cerrar el detalle con el ratón, el foco vuelve a la tarjeta y el carrusel sigue; con teclado espera a que el foco salga.
+- Los clones del bucle son `aria-hidden` e `inert`; como `inert` impide hacer clic, un clic sobre un clon llega a la pista y selecciona el original.
+- El logotipo animado es una petición expresa del equipo; se limita al inicio, usa `transform` y `opacity` y queda quieto con movimiento reducido.
+
+**Comprobaciones (ejecución automatizada).**
+- `npm run lint` limpio (`evidencias/orbita-lint.txt`); `tsc` sin errores; build correcto.
+- `npm run test:coverage`: 186/186, 99,02 % de líneas y 90,15 % de ramas; `inicio.logic.ts` al 100 % de líneas (`evidencias/orbita-cobertura.txt`).
+- E2E completo en escritorio y tableta: 67 pasadas y 3 omitidas a propósito en tableta, en 17,5 min (`evidencias/orbita-e2e.txt`).
+
+**Inspección del agente.** Capturas de Chromium en escritorio, tableta, móvil, detalle, previsualización y tema oscuro (`evidencias/orbita-*.png`, regenerables con `node scripts/capturas-inicio.mjs`). La primera versión del gráfico de barras del bloque Centro SI tenía texto de unos 7 px (caso 64); se corrigió a 11,2 px medidos.
+
+**Revisión humana.** Pendiente: la revisión cruzada de Paula y Sebastián no la sustituye el agente.
+
+**Límites.** Solo PSI-69 está ingerida; Google necesita `GOOGLE_CLIENT_ID` en producción; Docker sin verificar; tableta y móvil solo emulados; sin lector de pantalla real.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso
@@ -719,3 +761,11 @@ El documento pedía leer antes las skills de diseño.
 | 55 | v2 · Centro SI | En el E2E de la escena 3D, `getByLabel('Escena B')` coincidía con el selector y con la región de la escena; con `exact: true` no encontraba nada porque el texto de la etiqueta incluye el de las opciones. | Salida del E2E rojo (`evidencias/centro-e2e-primera.txt`). | Se usa `getByRole('combobox', {name: 'Escena B', exact: true})`. |
 | 56 | v2 · Centro SI | Al elegir en la escena B la corrida de la escena A, el ViewModel rechazaba el par repetido y no pasaba nada: un fallo de uso real que el agente no había previsto. | El E2E RF-36 esperó en vano el título «Escena B · FLEX-005». | `setPair` intercambia las dos escenas; el E2E lo comprueba. |
 | 57 | v2 · Centro SI | Primera versión de las gráficas: ocupaban todo el ancho, los rótulos de los puntos del borde se cortaban y en teléfono el texto quedaba en unos 7 px. | Capturas a 1440 y 390 px. | Ancho máximo de 760 px, margen del 6 % en el dominio, rótulos anclados al final cerca del borde y desplazamiento horizontal con ancho mínimo de 500 px en teléfono. |
+| 58 | v2 · Centro SI | Al escribir la expresión regular del eje de oxígeno (`/^O\b|…/`) desde un heredoc de Python, `\b` se convirtió en un carácter de retroceso real (0x08) en `src/data/centro.ts`; la gráfica de PSI-69 tomaba «Ambient pressure» como eje X. | La prueba unitaria de `psiChartColumns` esperaba «O initial ambient composition» y falló. | Reemplazo a nivel de bytes y comprobación de que no quedan 0x08. Lección: editar secuencias con barra invertida con la herramienta de edición, no con heredocs. |
+| 59 | v2 · Centro SI | Tras ingerir PSI-69, filtrar por un material de Saffire seguía mostrando la gráfica de FLEX: el E2E falló porque «Eje Y» coincidía con dos selectores. | E2E de `centro.spec.ts` en modo estricto. | Las tablas se limitan a los programas de la selección (mejora de uso real) y el localizador de la prueba se acota a su sección. |
+| 60 | v2 · Pendientes | Las pruebas de la voz de Pyro y de Cuenta sin `GOOGLE_CLIENT_ID` pasaron a la primera: caracterizan comportamiento que ya existía y no tuvieron fase roja. | Revisión del agente antes de registrarlas como TDD. | Se registran como pruebas de caracterización; la de la voz se validó con una mutación que la hace fallar. |
+| 61 | v2 · Inicio | `App.tsx` llamaba `history.pushState`, pero `history` era el historial del cuaderno que devuelve `useComparison`, no `window.history`. | `tsc` (TS7015) antes del build. | `window.history` explícito. |
+| 62 | v2 · Inicio | Para comprobar la previsualización con el puntero, el agente usó coordenadas del panel del navegador integrado con un viewport emulado: el puntero cayó sobre el encabezado y no sobre una tarjeta, y la previsualización «no aparecía». | Inspección de `:hover` con JavaScript en la página. | Hover, foco y Escape se verifican con Playwright en `inicio.spec.ts`. |
+| 63 | v2 · Inicio | Dos fallos de la primera versión del E2E del inicio eran de la prueba: `Math.round` devolvía `-0` y `toBe(0)` lo distingue, y `getByLabel('Investigación')` coincidía también con la región del cuaderno. | Primera ejecución de `inicio.spec.ts` (16 de 20). | Comparación normalizada y localizador por rol `combobox`. |
+| 64 | v2 · Inicio | El gráfico de barras del bloque Centro SI escalaba su SVG y el texto quedaba en unos 7 px, por debajo del mínimo de 11 px de DESIGN.md. | Inspección de la captura móvil. | `viewBox` y alto ajustados; tamaño efectivo medido: 11,2 px a 390 y 1440 px. |
+| 65 | v2 · Proceso | Mientras la suite E2E saturaba la CPU, el hook que bloquea `.env` excedió su tiempo y bloqueó lecturas y comandos del agente durante varios minutos; después bloqueó un comando legítimo solo porque su texto mencionaba ese nombre de archivo. | Errores «timed out; blocking because onFailure is block» y «acceso bloqueado». | El agente esperó al final de la suite y escribió el texto desde un archivo, sin saltarse el hook. Conviene ampliar el tiempo del hook o no correr la suite y editar a la vez. |
