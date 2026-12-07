@@ -1,0 +1,51 @@
+# TDD RNF-08 · cuota y tasa detrás del proxy, ruta mal codificada y métrica de rutas desconocidas (fase roja)
+# node --experimental-strip-types --test --test-name-pattern="proxy de confianza|mal codificada" test/backend/servidor-api.test.ts
+
+✖ RNF-08 · detrás del proxy de confianza la cuota anónima y la tasa se cuentan por la IP que añade el proxy; sin TRUST_PROXY se ignora X-Forwarded-For (202.6036ms)
+✖ RNF-08 · una ruta mal codificada responde 400 sin error interno y las rutas desconocidas comparten una métrica (21.6733ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1690.2124
+
+✖ failing tests:
+
+test at test\backend\servidor-api.test.ts:157:1
+✖ RNF-08 · detrás del proxy de confianza la cuota anónima y la tasa se cuentan por la IP que añade el proxy; sin TRUST_PROXY se ignora X-Forwarded-For (202.6036ms)
+  AssertionError [ERR_ASSERTION]: otro visitante tiene su propia cuota
+  
+  429 !== 200
+  
+      at TestContext.<anonymous> (file:///C:/Users/USER/AppData/Local/Temp/claude/50f7f1ca04d6f73e/e9a6748a-8430-48f1-9327-e775ac1c3574/scratchpad/wt-producto/test/backend/servidor-api.test.ts:164:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 429,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\backend\servidor-api.test.ts:174:1
+✖ RNF-08 · una ruta mal codificada responde 400 sin error interno y las rutas desconocidas comparten una métrica (21.6733ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  500 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/Users/USER/AppData/Local/Temp/claude/50f7f1ca04d6f73e/e9a6748a-8430-48f1-9327-e775ac1c3574/scratchpad/wt-producto/test/backend/servidor-api.test.ts:177:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
