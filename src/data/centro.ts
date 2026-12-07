@@ -156,6 +156,16 @@ export function psiSeries(table: Pick<TableRecord, 'psiId' | 'archivo' | 'column
     source: {archivo: table.archivo, sha256: table.procedencia.sha256, licencia: table.procedencia.licencia}, kind: 'DATO PUBLICADO'};
 }
 
+/** Columnas de una tabla PSI ingerida que se pueden graficar. Se excluyen los contadores («#»); el eje X prefiere la
+ * fracción de oxígeno y el Y la última columna numérica. Las columnas con unidad pero de texto (la fuente mezcla números con
+ * «�» o «~») se listan como no graficables: PYROS no las convierte. */
+export function psiChartColumns(table: Pick<TableRecord, 'columnas'>) {
+  const numeric = table.columnas.filter(c => c.type === 'number' && !c.name.includes('#'));
+  const x = numeric.find(c => /^O\b|oxygen|ox[ií]geno|O₂/i.test(c.name))?.name ?? numeric[0]?.name ?? '';
+  const y = [...numeric].reverse().find(c => c.name !== x)?.name ?? '';
+  return {numeric, x, y, unplottable: table.columnas.filter(c => c.type === 'text' && c.unit)};
+}
+
 /** Tolerancias para declarar dos ensayos comparables. SUPUESTO educativo de PYROS, documentado aquí y en pantalla. */
 export const TOLERANCES = {oxygen: 1, pressure: 5, flow: 0.05} as const;
 export const COMPARABILITY_CRITERIA = [

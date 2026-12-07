@@ -11,7 +11,10 @@ const header = (page: Page) => page.locator('section:has(#centro-tabla) thead th
 
 test('RF-32/RF-33/RF-35 · filtrar un programa coordina tabla, gráficas, comparables, clasificaciones y resumen', async ({page}) => {
   await openCentro(page);
-  await expect(page.locator('.centro-status')).toContainText('0 archivos ingeridos');
+  await expect(page.locator('.centro-status')).toContainText('1 archivo ingerido');
+  // La tabla experimental de PSI-69 (FLEX), ingerida con su sha256, se grafica sin servidor.
+  await expect(page.getByRole('img', {name: /PSI-69: Burning rate frente a O initial ambient composition/})).toBeVisible();
+  await expect(page.locator('.centro-psi')).toContainText('Sin graficar porque la fuente mezcla números');
   await expect(header(page)).toHaveCount(7);
   await page.getByLabel(/^Programa/).selectOption('FLEX');
   await expect(header(page)).toHaveText(['Variable', 'FLEX-005', 'FLEX-006']);
@@ -50,7 +53,8 @@ test('RF-32/RF-33 · desmarcar una corrida actualiza la tabla y los ensayos comp
   await expect(header(page)).toHaveText(['Variable', 'SAFFIRE-I-1', 'SAFFIRE-III-1']);
   await expect(page.locator('.groups')).toContainText('SAFFIRE-I-1 · SAFFIRE-III-1');
   await expect(page.locator('.singles')).toHaveCount(0);
-  await page.getByLabel('Eje Y').selectOption('maxLength');
+  await page.locator('section:has(#centro-graficas)').getByLabel('Eje Y').selectOption('maxLength');
+  await expect(page.locator('.centro-psi .chart')).toHaveCount(0);
   await expect(page.getByRole('img', {name: /Longitud máxima de llama frente a Velocidad de aire/})).toBeVisible();
 });
 

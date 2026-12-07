@@ -1,13 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { Catalog, ScenarioSet } from '../../data/schema';
-import type { Inventory, Manifest } from '../../data/psi/inventory';
+import type { Inventory, Manifest, ProgramId } from '../../data/psi/inventory';
 import type { TableRecord } from '../../data/psi/ingest';
 import {
-  CENTRO_FILTERS, centroFacets, chartVariables, classifications, comparableGroups, d2Curves, psiStatus, selectRuns,
+  CENTRO_FILTERS, centroFacets, chartVariables, classifications, comparableGroups, d2Curves, programOf, psiStatus, selectRuns,
   selectionSummary, suggestedQuestion, type CentroFilters,
 } from '../../data/centro';
 import { compareRuns, MAX_COMPARE } from '../../data/explore';
-import type { ServerVM } from './useServer';
 
 type RangeKey = 'oxygen' | 'pressure' | 'flow';
 const parseRange = (r: [string, string]): [number, number] | null => {
@@ -18,9 +17,9 @@ const parseRange = (r: [string, string]): [number, number] | null => {
 const PREFERRED_AXES: [string, string][] = [['flow', 'steadyLength'], ['initialDiameter', 'burnTime'], ['oxygen', 'maxLength']];
 
 /** ViewModel del Centro de inteligencia SI (RF-32 a RF-36): una selección coordina tabla, gráficas, clasificaciones, resumen y 3D. */
-export function useCentro(catalog: Catalog, set: ScenarioSet, inventory: Inventory, manifest: Manifest, server: ServerVM) {
+export function useCentro(catalog: Catalog, set: ScenarioSet, inventory: Inventory, manifest: Manifest, bundledTables: TableRecord[], initialProgram: '' | ProgramId = '') {
   const {facets, fixed} = useMemo(() => centroFacets(catalog, inventory), [catalog, inventory]);
-  const [filters, setFilters] = useState<CentroFilters>(CENTRO_FILTERS);
+  const [filters, setFilters] = useState<CentroFilters>({...CENTRO_FILTERS, program: initialProgram});
   const [ranges, setRanges] = useState<Record<RangeKey, [string, string]>>({oxygen: ['', ''], pressure: ['', ''], flow: ['', '']});
   const [excluded, setExcluded] = useState<string[]>([]);
   const [axes, setAxes] = useState<[string, string] | null>(null);
@@ -49,25 +48,19 @@ export function useCentro(catalog: Catalog, set: ScenarioSet, inventory: Invento
   }), [ids, scenario, catalog]);
 
   const psi = useMemo(() => psiStatus(inventory, manifest, filters.program, filters.psiId), [inventory, manifest, filters.program, filters.psiId]);
-  // Las tablas ingeridas se leen del servidor solo si el manifiesto dice que existen; nunca se cargan volúmenes crudos.
+  // Las tablas ingeridas viajan con la app (data/psi/tablas, unos KB): se grafican sin servidor. Nunca se cargan volúmenes crudos.
   const integrated = psi.flatMap(p => p.investigaciones.filter(i => i.activos.some(a => a.tipo === 'tabla-experimental' && a.estado === 'integrado')).map(i => i.psiId));
-  const [tables, setTables] = useState<{key: string; tables: TableRecord[]; error: string}>({key: '', tables: [], error: ''});
-  const tablesKey = server.online ? integrated.join('|') : '';
-  useEffect(() => {
-    if (!tablesKey) return;
-    let live = true;
-    Promise.all(tablesKey.split('|').map(id => server.api.psiTables(id).then(r => r.tablas)))
-      .then(t => { if (live) setTables({key: tablesKey, tables: t.flat(), error: ''}); })
-      .catch(() => { if (live) setTables({key: tablesKey, tables: [], error: 'No se pudieron leer las tablas ingeridas del servidor.'}); });
-    return () => { live = false; };
-  }, [tablesKey, server.api]);
+  // Solo las tablas de los programas de la selección: filtrar por un material de Saffire no muestra la tabla de FLEX.
+  const programs = filters.program ? [filters.program] : [...new Set(runs.map(r => programOf(catalog, r)))];
+  const tables = useMemo(() => bundledTables.filter(t => integrated.includes(t.psiId)
+    && programs.includes(inventory.investigaciones.find(i => i.psiId === t.psiId)?.programa ?? null)), [bundledTables, integrated.join('|'), programs.join('|'), inventory]);
 
   const pair: [string, string] | null = runs.length >= 2
     ? (pair3d && runs.some(r => r.id === pair3d[0]) && runs.some(r => r.id === pair3d[1]) && pair3d[0] !== pair3d[1] ? pair3d : [runs[0].id, runs[1].id]) : null;
 
   return {
     facets, fixed, filters, ranges, runs, filtered, excluded, variables, axes: chosenAxes, scenario, scenarios: set.scenarios, psi,
-    tables: tables.key === tablesKey ? tables : {key: tablesKey, tables: [], error: ''}, integrated, view3d, pair, ...derived,
+    tables, integrated, view3d, pair, ...derived,
     setFilter: <K extends keyof CentroFilters>(k: K, v: CentroFilters[K]) => { setFilters(f => ({...f, [k]: v, ...(k === 'program' ? {psiId: ''} : {})})); setExcluded([]); },
     setRange: (k: RangeKey, i: 0 | 1, v: string) => { setRanges(r => ({...r, [k]: (i ? [r[k][0], v] : [v, r[k][1]]) as [string, string]})); setExcluded([]); },
     toggle: (id: string) => setExcluded(x => x.includes(id) ? x.filter(y => y !== id) : [...x, id]),

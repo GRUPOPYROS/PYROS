@@ -4,8 +4,8 @@
 import { lazy, Suspense, useState } from 'react';
 import inventoryData from '../../data/psi/inventario.json';
 import manifestData from '../../data/psi/manifest.json';
-import { manifestSchema, parseInventory } from '../data/psi/inventory';
-import { psiSeries, scatter, type Ref, type Statement } from '../data/centro';
+import { manifestSchema, parseInventory, type ProgramId } from '../data/psi/inventory';
+import { psiChartColumns, psiSeries, psiUrl, scatter, type Ref, type Statement } from '../data/centro';
 import type { TableRecord } from '../data/psi/ingest';
 import type { Catalog, Measurement, Run, ScenarioSet } from '../data/schema';
 import { DEFAULT_WEIGHTS } from '../data/ranking';
@@ -20,6 +20,9 @@ import type { ServerVM } from './viewmodels/useServer';
 const Lab3D = lazy(() => import('../sim-engine/Scene3D'));
 const inventory = parseInventory(inventoryData);
 const manifest = manifestSchema.parse(manifestData);
+// Tablas experimentales ingeridas (data/psi/tablas/*.json, generadas por `npm run psi:ingest`): pocos KB, viajan en este fragmento.
+const bundledTables: TableRecord[] = Object.values(import.meta.glob<{tablas: TableRecord[]}>('../../data/psi/tablas/*.json', {eager: true, import: 'default'})).flatMap(f => f.tablas);
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const STATUS: Record<string, string> = {integrado: 'Integrado', parcial: 'Parcial', pendiente: 'Pendiente', inaccesible: 'Inaccesible', 'requiere-registro': 'Requiere registro'};
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 const fmt = (x: number) => x.toLocaleString('es-EC', {maximumFractionDigits: 3});
@@ -111,29 +114,31 @@ function D2Panel({vm, catalog}: {vm: CentroVM; catalog: Catalog}) {
 }
 
 function PsiTableChart({table}: {table: TableRecord}) {
-  const numeric = table.columnas.filter(c => c.type === 'number');
-  const [cols, setCols] = useState<[string, string]>([numeric[0]?.name ?? '', numeric[1]?.name ?? '']);
+  const {numeric, x, y, unplottable} = psiChartColumns(table);
+  const [cols, setCols] = useState<[string, string]>([x, y]);
   if (numeric.length < 2) return <p className="body-note">{table.psiId}: la tabla ingerida tiene {numeric.length} columna(s) numérica(s); no hay par que graficar.</p>;
   const s = psiSeries(table, cols[0], cols[1]);
+  const label = (c: {name: string; unit: string | null}) => c.name + (c.unit ? ` (${c.unit})` : '');
   return <div className="psi-table-chart">
+    <h3>{table.psiId} · tabla experimental <EvidenceTag kind="DATO PUBLICADO"/></h3>
     <div className="axis-pick">{([0, 1] as const).map(i => <label className="label" key={i}>{i ? 'Eje Y' : 'Eje X'}<select value={cols[i]} onChange={e => setCols(c => (i ? [c[0], e.target.value] : [e.target.value, c[1]]) as [string, string])}>
-      {numeric.map(c => <option key={c.name} value={c.name} disabled={c.name === cols[1 - i]}>{c.name}{c.unit ? ` (${c.unit})` : ''} · {c.missing} ausentes</option>)}</select></label>)}</div>
+      {numeric.map(c => <option key={c.name} value={c.name} disabled={c.name === cols[1 - i]}>{label(c)} · {c.missing} ausentes</option>)}</select></label>)}</div>
     <Chart title={`${table.psiId}: ${s.y.name} frente a ${s.x.name}`} x={{label: s.x.name, unit: s.x.unit}} y={{label: s.y.name, unit: s.y.unit}}
-      series={[{id: table.psiId, label: `${table.psiId} · tabla experimental ingerida`, tone: 'data', points: s.points.map(p => ({x: p.x, y: p.y, label: `fila ${p.row}`}))}]}
+      series={[{id: table.psiId, label: `${table.psiId} · ${s.n} filas de la tabla experimental`, tone: 'data', points: s.points.map(p => ({x: p.x, y: p.y, label: `fila ${p.row}`}))}]}
       summary={`${s.n} filas con ambos valores; ${s.missingRows.length} filas con un valor ausente.`}/>
-    <p className="body-note"><EvidenceTag kind="DATO PUBLICADO"/> n = {s.n} filas{s.missingRows.length ? `; filas sin uno de los valores (no imputadas): ${s.missingRows.slice(0, 12).join(', ')}${s.missingRows.length > 12 ? '…' : ''}` : ''}. Archivo <code>{s.source.archivo}</code> · sha256 <code>{s.source.sha256.slice(0, 12)}…</code> · licencia {s.source.licencia ?? 'no reportada'}.</p>
+    <p className="body-note">n = {s.n} filas{s.missingRows.length ? `; filas sin uno de los valores (no imputadas): ${s.missingRows.slice(0, 12).join(', ')}${s.missingRows.length > 12 ? '…' : ''}` : ''}. Archivo <code>{s.source.archivo}</code> · sha256 <code>{s.source.sha256.slice(0, 12)}…</code> · licencia {s.source.licencia ?? 'no reportada'} · <a href={psiUrl(table.psiId)} target="_blank" rel="noreferrer">página PSI ↗</a>.</p>
+    <p className="body-note">Nombres y unidades tal como los publica la tabla de PSI, que no muestra subíndices ni superíndices. Cada punto es una fila: PYROS no ajusta curvas ni promedia.{unplottable.length ? ` Sin graficar porque la fuente mezcla números con otros símbolos («�», «~»): ${unplottable.map(label).join(', ')}.` : ''}</p>
   </div>;
 }
 
-function PsiPanel({vm, server}: {vm: CentroVM; server: ServerVM}) {
+function PsiPanel({vm}: {vm: CentroVM}) {
   const invs = vm.psi.flatMap(p => p.investigaciones.map(i => ({...i, programa: p.programa, estado: p.estado})));
   const scoped = !!(vm.filters.program || vm.filters.psiId);
   const integratedPrograms = vm.psi.filter(p => p.estado === 'integrado').length;
   return <section className="panel centro-psi" aria-labelledby="centro-psi">
-    <div className="panel-top"><h2 id="centro-psi">Datos PSI de la selección</h2><span className="counter">{manifest.files.length} archivos ingeridos · {integratedPrograms} de {vm.psi.length} programas integrados</span></div>
-    {vm.tables.error && <p className="notice" role="alert">{vm.tables.error}</p>}
-    {vm.tables.tables.map(t => <PsiTableChart key={t.psiId + t.archivo} table={t}/>)}
-    {!vm.tables.tables.length && <p className="body-note">Ninguna serie PSI se grafica todavía: {vm.integrated.length ? (server.online ? 'leyendo las tablas ingeridas…' : 'las tablas ingeridas se leen del servidor de PYROS, que no está disponible.') : 'no hay tablas experimentales ingeridas en el manifiesto.'} No se muestran puntos de ejemplo.</p>}
+    <div className="panel-top"><h2 id="centro-psi">Datos PSI de la selección</h2><span className="counter">{plural(manifest.files.length, 'archivo ingerido', 'archivos ingeridos')} · {integratedPrograms} de {vm.psi.length} programas integrados</span></div>
+    {vm.tables.map(t => <PsiTableChart key={t.psiId + t.archivo} table={t}/>)}
+    {!vm.tables.length && <p className="body-note">Ninguna serie PSI de esta selección se grafica: no hay tablas experimentales ingeridas para ella en el manifiesto. No se muestran puntos de ejemplo.</p>}
     {scoped ? <div className="table-scroll"><table className="many">
       <caption className="sr">Estado de las investigaciones PSI de la selección</caption>
       <thead><tr><th scope="col">Investigación</th><th scope="col">Tabla experimental</th><th scope="col">Datos completos</th><th scope="col">Licencia</th></tr></thead>
@@ -220,15 +225,15 @@ function Scene({vm, catalog, scenarios}: {vm: CentroVM; catalog: Catalog; scenar
   </section>;
 }
 
-export default function CentroView({catalog, scenarios, server}: {catalog: Catalog; scenarios: ScenarioSet; server: ServerVM}) {
-  const vm = useCentro(catalog, scenarios, inventory, manifest, server);
+export default function CentroView({catalog, scenarios, server, program = ''}: {catalog: Catalog; scenarios: ScenarioSet; server: ServerVM; program?: '' | ProgramId}) {
+  const vm = useCentro(catalog, scenarios, inventory, manifest, bundledTables, program);
   const chat = useScientistChat(server);
   const ia = server.config?.ia;
   return <main id="main" className="wrap centro">
     <div className="page-title"><div><span className="eyebrow">NASA Space Apps · Flame in Freefall · SI = inteligencia artificial</span><h1>Centro de inteligencia SI</h1>
       <p>Elige evidencia y todo el panel se actualiza a la vez: valores con fuente, gráficas, ensayos comparables, tres clasificaciones separadas, la interpretación verificada y la escena 3D. Lo que no está publicado o ingerido aparece como pendiente, nunca como dato.</p></div></div>
     <p className="centro-status" role="status">
-      <span>{catalog.runs.length} corridas publicadas</span><span>{inventory.investigaciones.length} investigaciones PSI · {manifest.files.length} archivos ingeridos</span>
+      <span>{catalog.runs.length} corridas publicadas</span><span>{inventory.investigaciones.length} investigaciones PSI · {plural(manifest.files.length, 'archivo ingerido', 'archivos ingeridos')}</span>
       <span>SI: {server.checking ? 'comprobando el servidor…' : server.online ? `servidor de PYROS · ${ia?.proveedor ?? 'modo evidencia, sin modelo configurado'}` : 'sin servidor · resumen determinista con fuentes'}</span>
     </p>
     <div className="centro-grid">
@@ -237,7 +242,7 @@ export default function CentroView({catalog, scenarios, server}: {catalog: Catal
         <section className="panel" aria-labelledby="centro-tabla"><div className="panel-top"><h2 id="centro-tabla">Valores publicados</h2><EvidenceTag kind="DATO PUBLICADO"/></div><EvidenceTable vm={vm} catalog={catalog}/></section>
         <section className="panel" aria-labelledby="centro-graficas"><div className="panel-top"><h2 id="centro-graficas">Gráficas</h2></div>
           {vm.runs.length ? <><ScatterPanel vm={vm} catalog={catalog}/><D2Panel vm={vm} catalog={catalog}/></> : <p className="body-note">Sin corridas seleccionadas: no hay nada que graficar.</p>}</section>
-        <PsiPanel vm={vm} server={server}/>
+        <PsiPanel vm={vm}/>
         <section className="panel" aria-labelledby="centro-comparables"><div className="panel-top"><h2 id="centro-comparables">Ensayos comparables</h2></div><ComparablePanel vm={vm}/></section>
         <section className="panel" aria-labelledby="centro-clasif"><div className="panel-top"><h2 id="centro-clasif">Clasificaciones</h2><small className="counter">similitud ≠ cobertura ≠ riesgo</small></div><RankingPanels vm={vm}/></section>
         <section className="panel centro-si" aria-labelledby="centro-si"><div className="panel-top"><h2 id="centro-si">Interpretación SI</h2></div>
