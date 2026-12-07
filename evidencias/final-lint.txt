@@ -1,0 +1,6 @@
+### 2026-12-07 14:22:22 · npm run lint
+
+> pyros-microgravity-lab@1.0.0 lint
+> eslint src test scripts playwright.config.ts vite.config.ts eslint.config.js
+
+### código de salida: 0

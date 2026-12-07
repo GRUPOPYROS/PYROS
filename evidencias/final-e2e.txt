@@ -1,0 +1,52 @@
+### 2026-12-07 14:24:09 · npx playwright test --reporter=list --workers=1
+
+Running 44 tests using 1 worker
+
+  ok  1 [escritorio] › test\e2e\centro.spec.ts:12:1 › RF-32/RF-33/RF-35 · filtrar un programa coordina tabla, gráficas, comparables, clasificaciones y resumen (3.9s)
+  ok  2 [escritorio] › test\e2e\centro.spec.ts:32:1 › RF-32/RF-33 · un programa sin corridas ni tablas muestra su estado PSI y ningún punto de ejemplo (1.7s)
+  ok  3 [escritorio] › test\e2e\centro.spec.ts:44:1 › RF-32/RF-33 · desmarcar una corrida actualiza la tabla y los ensayos comparables (1.8s)
+  ok  4 [escritorio] › test\e2e\centro.spec.ts:57:1 › RF-36 · la escena 3D compara dos corridas lado a lado, rotuladas como no validadas (9.0s)
+  ok  5 [escritorio] › test\e2e\laboratorio.spec.ts:5:1 › guarda dos pares distintos, recarga y recupera el anterior desde IndexedDB (3.5s)
+  ok  6 [escritorio] › test\e2e\laboratorio.spec.ts:26:1 › el jurado predice, revela cámaras sincronizadas, pausa y reinicia sin WebGL (5.2s)
+  ok  7 [escritorio] › test\e2e\laboratorio.spec.ts:49:1 › sin oxígeno ambas cámaras muestran «Sin llama» y al restaurarlo vuelve la medida (3.1s)
+  ok  8 [escritorio] › test\e2e\laboratorio.spec.ts:59:1 › accesibilidad del laboratorio: unidades leídas, atajos visibles y movimiento reducido (2.9s)
+  ok  9 [escritorio] › test\e2e\laboratorio.spec.ts:75:1 › el jurado ve las predicciones agrupadas (1.1s)
+  ok 10 [escritorio] › test\e2e\laboratorio.spec.ts:79:1 › consulta evidencia local y explica una medición ausente (2.0s)
+  ok 11 [escritorio] › test\e2e\laboratorio.spec.ts:89:1 › RF-10/RF-12 · el ranking explica cada variable, excluye faltantes y no extrapola a la Luna (1.8s)
+  ok 12 [escritorio] › test\e2e\laboratorio.spec.ts:108:1 › RF-11 · cada módulo muestra su etiqueta de origen (1.5s)
+  ok 13 [escritorio] › test\e2e\laboratorio.spec.ts:114:1 › RF-09/RF-13 · filtra, compara tres corridas, guarda la sesión con cita, recarga, recupera y exporta (4.8s)
+  ok 14 [escritorio] › test\e2e\laboratorio.spec.ts:141:1 › RF-13 · un escenario editado se guarda en el cuaderno y aparece en el explorador (1.8s)
+  ok 15 [escritorio] › test\e2e\laboratorio.spec.ts:149:1 › v2 · sin servidor: AI Scientist usa la recuperación local, Datos PSI muestra la cobertura y Cuenta avisa sin fallar (2.3s)
+  ok 16 [escritorio] › test\e2e\laboratorio.spec.ts:167:1 › RF-25 · el laboratorio 3D declara su modo, cambia a la Luna como escenario exploratorio y cita la gravedad (25.3s)
+  ok 17 [escritorio] › test\e2e\laboratorio.spec.ts:188:1 › RF-30 · el laboratorio 3D dibuja un laboratorio completo con la llama en volumen, la ley d² publicada y equipo rotulado (23.3s)
+  ok 18 [escritorio] › test\e2e\laboratorio.spec.ts:213:1 › RF-31 · los controles del laboratorio 3D están en un HUD dentro de la escena y «Cámara de vídeo» mira por el objetivo (40.6s)
+  ok 19 [escritorio] › test\e2e\laboratorio.spec.ts:245:1 › RF-25 · sin WebGL el laboratorio 3D muestra la tabla de parámetros y el aviso de respaldo (2.2s)
+  ok 20 [escritorio] › test\e2e\laboratorio.spec.ts:260:1 › RF-28 · el tema sigue al sistema, se fija a mano desde Preferencias y se conserva al recargar (2.8s)
+  ok 21 [escritorio] › test\e2e\laboratorio.spec.ts:279:1 › RF-29 · Pyro ofrece la ayuda de cada pantalla una vez, habla solo si se le pide y se oculta y recupera (3.6s)
+  ok 22 [escritorio] › test\e2e\responsive.spec.ts:56:1 › RNF-12 · sin desplazamiento horizontal, cabecera sin solapes y controles táctiles de 44 px de 320 a 2560 px (36.2s)
+  ok 23 [tablet] › test\e2e\centro.spec.ts:12:1 › RF-32/RF-33/RF-35 · filtrar un programa coordina tabla, gráficas, comparables, clasificaciones y resumen (2.2s)
+  ok 24 [tablet] › test\e2e\centro.spec.ts:32:1 › RF-32/RF-33 · un programa sin corridas ni tablas muestra su estado PSI y ningún punto de ejemplo (2.1s)
+  ok 25 [tablet] › test\e2e\centro.spec.ts:44:1 › RF-32/RF-33 · desmarcar una corrida actualiza la tabla y los ensayos comparables (3.3s)
+  -  26 [tablet] › test\e2e\centro.spec.ts:57:1 › RF-36 · la escena 3D compara dos corridas lado a lado, rotuladas como no validadas
+  ok 27 [tablet] › test\e2e\laboratorio.spec.ts:5:1 › guarda dos pares distintos, recarga y recupera el anterior desde IndexedDB (2.9s)
+  ok 28 [tablet] › test\e2e\laboratorio.spec.ts:26:1 › el jurado predice, revela cámaras sincronizadas, pausa y reinicia sin WebGL (4.9s)
+  ok 29 [tablet] › test\e2e\laboratorio.spec.ts:49:1 › sin oxígeno ambas cámaras muestran «Sin llama» y al restaurarlo vuelve la medida (2.6s)
+  ok 30 [tablet] › test\e2e\laboratorio.spec.ts:59:1 › accesibilidad del laboratorio: unidades leídas, atajos visibles y movimiento reducido (2.6s)
+  ok 31 [tablet] › test\e2e\laboratorio.spec.ts:75:1 › el jurado ve las predicciones agrupadas (1.2s)
+  ok 32 [tablet] › test\e2e\laboratorio.spec.ts:79:1 › consulta evidencia local y explica una medición ausente (1.8s)
+  ok 33 [tablet] › test\e2e\laboratorio.spec.ts:89:1 › RF-10/RF-12 · el ranking explica cada variable, excluye faltantes y no extrapola a la Luna (2.1s)
+  ok 34 [tablet] › test\e2e\laboratorio.spec.ts:108:1 › RF-11 · cada módulo muestra su etiqueta de origen (2.0s)
+  ok 35 [tablet] › test\e2e\laboratorio.spec.ts:114:1 › RF-09/RF-13 · filtra, compara tres corridas, guarda la sesión con cita, recarga, recupera y exporta (4.6s)
+  ok 36 [tablet] › test\e2e\laboratorio.spec.ts:141:1 › RF-13 · un escenario editado se guarda en el cuaderno y aparece en el explorador (2.0s)
+  ok 37 [tablet] › test\e2e\laboratorio.spec.ts:149:1 › v2 · sin servidor: AI Scientist usa la recuperación local, Datos PSI muestra la cobertura y Cuenta avisa sin fallar (2.4s)
+  ok 38 [tablet] › test\e2e\laboratorio.spec.ts:167:1 › RF-25 · el laboratorio 3D declara su modo, cambia a la Luna como escenario exploratorio y cita la gravedad (23.4s)
+  ok 39 [tablet] › test\e2e\laboratorio.spec.ts:188:1 › RF-30 · el laboratorio 3D dibuja un laboratorio completo con la llama en volumen, la ley d² publicada y equipo rotulado (19.8s)
+  ok 40 [tablet] › test\e2e\laboratorio.spec.ts:213:1 › RF-31 · los controles del laboratorio 3D están en un HUD dentro de la escena y «Cámara de vídeo» mira por el objetivo (34.9s)
+  ok 41 [tablet] › test\e2e\laboratorio.spec.ts:245:1 › RF-25 · sin WebGL el laboratorio 3D muestra la tabla de parámetros y el aviso de respaldo (3.9s)
+  ok 42 [tablet] › test\e2e\laboratorio.spec.ts:260:1 › RF-28 · el tema sigue al sistema, se fija a mano desde Preferencias y se conserva al recargar (3.6s)
+  ok 43 [tablet] › test\e2e\laboratorio.spec.ts:279:1 › RF-29 · Pyro ofrece la ayuda de cada pantalla una vez, habla solo si se le pide y se oculta y recupera (3.7s)
+  -  44 [tablet] › test\e2e\responsive.spec.ts:56:1 › RNF-12 · sin desplazamiento horizontal, cabecera sin solapes y controles táctiles de 44 px de 320 a 2560 px
+
+  2 skipped
+  42 passed (5.3m)
+### código de salida: 0

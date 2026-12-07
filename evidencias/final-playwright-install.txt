@@ -1,0 +1,2 @@
+### 2026-12-07 14:23:45 · npx playwright install chromium
+### código de salida: 0

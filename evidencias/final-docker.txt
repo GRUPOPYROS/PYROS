@@ -1,0 +1,9 @@
+### 2026-12-07 14:29:54 · docker info / docker compose build
+Server:
+ERROR: request returned 500 Internal Server Error for API route and version http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/v1.56/info, check if the server supports the requested API version
+errors pretty printing info
+time="2026-12-07T14:30:45-05:00" level=warning msg="The \"POSTGRES_PASSWORD\" variable is not set. Defaulting to a blank string."
+error while interpolating services.api.environment.PUBLIC_ORIGIN: required variable PUBLIC_ORIGIN is missing a value: Define PUBLIC_ORIGIN en .env
+error while interpolating services.api.environment.QUOTA_SALT: required variable QUOTA_SALT is missing a value: Define QUOTA_SALT en .env (16+ caracteres aleatorios)
+error while interpolating services.postgres.environment.POSTGRES_PASSWORD: required variable POSTGRES_PASSWORD is missing a value: Define POSTGRES_PASSWORD en .env
+### Docker Desktop no responde: no se pudo construir la imagen en esta máquina.
