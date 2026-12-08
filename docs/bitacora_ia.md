@@ -1125,17 +1125,17 @@ Verificación: lint y build correctos; 188/188 pruebas unitarias. Inicio y Centr
 - **Limpieza.** El agente borró la rama local y remota, detuvo el servidor temporal del puerto 4177 y quitó el worktree temporal.
 - **Autorización.** AGENTS.md, punto 6, del 7 de diciembre de 2026.
 
-## 2026-12-08 · Codex · Cuenta y cuaderno (RF-55)
+## 2026-12-08 · Codex · Cuenta y cuaderno (RF-60)
 
 Paula encargó verificar el acceso con Google y conectar la cuenta con el cuaderno de pares. Codex registró el criterio y el escenario antes de modificar la interfaz. La prueba en rojo esperaba un acceso a Cuenta en la cabecera. La interfaz muestra el nombre de la sesión y pide el consentimiento antes de enviar el par. La cuenta permite recuperar el orden A/B, y el cuaderno local sigue disponible después de cerrar sesión.
 
-La primera prueba simulada de Google quedó bloqueada por la CSP del servidor estático. Se aisló la simulación en Playwright y se cubrió la política de referencia de localhost con una prueba separada del servidor. Se verificaron la ruta sin cliente y el acceso simulado, el consentimiento, el reintento de guardado, la recuperación y el cierre de sesión en escritorio y tablet. [Prueba en rojo](../evidencias/rf55-rojo.txt) · [extracto en verde](../evidencias/rf55-verde.txt).
+La primera prueba simulada de Google quedó bloqueada por la CSP del servidor estático. Se aisló la simulación en Playwright y se cubrió la política de referencia de localhost con una prueba separada del servidor. Se verificaron la ruta sin cliente y el acceso simulado, el consentimiento, el reintento de guardado, la recuperación y el cierre de sesión en escritorio y tablet. [Prueba en rojo](../evidencias/rf60-rojo.txt) · [extracto en verde](../evidencias/rf60-verde.txt).
 
 Rama `feat/google-login-real`. Trabajo realizado por Codex a petición de Paula. Revisor sugerido Sebastián Rosero. La prueba real del proveedor queda pendiente hasta que exista un cliente OAuth web del equipo. La guía de despliegue incluye la comprobación con una cuenta de prueba.
 
-## 2026-12-08 · Codex · Recorrido y revisión visual (RF-56)
+## 2026-12-08 · Codex · Recorrido y revisión visual (RF-61)
 
-Paula pidió una contribución adicional para la presentación. Codex añadió la ruta `#pitch`, el acceso en Inicio y cinco pasos con el catálogo FLEX, el motor 2D y el mismo Pyro que usa la aplicación. Se guardó el fallo por ausencia del acceso y después se probó la navegación con teclado, el foco, las fuentes y el reinicio en escritorio y tablet. La primera captura dejaba «Siguiente» bajo el borde de la tablet. Se redujo el alto de la vista de cámaras y se comprobó que el control cabe en 1180 × 820. [Prueba en rojo](../evidencias/rf56-rojo.txt) · [extracto en verde](../evidencias/rf56-verde.txt) · [captura de tablet](../evidencias/paula-pitch-tablet.png).
+Paula pidió una contribución adicional para la presentación. Codex añadió la ruta `#pitch`, el acceso en Inicio y cinco pasos con el catálogo FLEX, el motor 2D y el mismo Pyro que usa la aplicación. Se guardó el fallo por ausencia del acceso y después se probó la navegación con teclado, el foco, las fuentes y el reinicio en escritorio y tablet. La primera captura dejaba «Siguiente» bajo el borde de la tablet. Se redujo el alto de la vista de cámaras y se comprobó que el control cabe en 1180 × 820. [Prueba en rojo](../evidencias/rf61-rojo.txt) · [extracto en verde](../evidencias/rf61-verde.txt) · [captura de tablet](../evidencias/paula-pitch-tablet.png).
 
 **Paleta.** `git diff v2.1 -- src/frontend/tokens.css` no muestra cambios. El cambio a Glaciar está en `1fd9616`: el fondo claro pasó de papel (`#f3f1eb`) a azul pálido (`#f4f8fa`), y el botón primario claro de cobre (`#b8481a`) a petróleo (`#176e7a`). `DESIGN.md` aún lista parte de los valores previos. Si el equipo quiere recuperar el aspecto de papel, la propuesta es probar primero `--page`, `--bar`, `--panel` y `--panel-alt` en claro, y conservar primarios y canales con los valores actuales. Antes de aplicar, repetir la auditoría de contraste y revisar con proyector. La revisión actual no cambia los tokens y su auditoría pasa los 86 pares definidos. [Informe de contraste](../evidencias/paula-contraste.txt).
 
@@ -1149,24 +1149,24 @@ Codex preparó GitHub Pages sobre la rama del recorrido a petición de Paula. El
 
 Se ejecutaron `npm run lint`, `npm test`, `npm run build` y `npm run test:e2e`. La suite completa registró 249 pruebas de Node en verde y 89 de navegador en verde con 3 omisiones definidas en la suite. Después del ajuste de foco y altura de las cámaras se repitieron los casos de Cuenta y Pitch en ambas resoluciones, con 6 de 6 en verde. Los hooks de Claude Code se comprobaron dentro de la suite de Node. Los resultados y capturas están en [evidencias](../evidencias/README.md).
 
-Revisor sugerido Sebastián Rosero. La configuración de Pages en GitHub indica origen por workflow y la rama `main` está protegida con el check requerido `verificar`. La publicación queda ligada a la integración por PR en `main`. [Cuenta #36](https://github.com/GRUPOPYROS/PYROS/pull/36) · [Pitch #37](https://github.com/GRUPOPYROS/PYROS/pull/37) · [Pages #38](https://github.com/GRUPOPYROS/PYROS/pull/38).
+Revisor sugerido Sebastián Rosero. La configuración de Pages en GitHub indica origen por workflow y la rama `main` está protegida con el check requerido `verificar`. La publicación definitiva queda a cargo del [PR #43](https://github.com/GRUPOPYROS/PYROS/pull/43). El PR #38 conserva la documentación y las evidencias de la vista previa del workflow inicial. [Cuenta #36](https://github.com/GRUPOPYROS/PYROS/pull/36) · [Pitch #37](https://github.com/GRUPOPYROS/PYROS/pull/37) · [Pages #38](https://github.com/GRUPOPYROS/PYROS/pull/38).
 
-## 2026-12-08 · Paula Gallardo con asistencia de Codex · Comparaciones compartibles (RF-57)
+## 2026-12-08 · Paula Gallardo con asistencia de Codex · Comparaciones compartibles (RF-62)
 
-Paula pidió ampliar sus contribuciones a PYROS y autorizó los cambios y los commits desde su identidad Git. Codex propuso e implementó el enlace del comparador y preparó pruebas y documentación. Se definieron primero el requisito y el escenario. La prueba de rutas falló antes de añadir el par y pasó tras implementar la navegación. Se comprobó que el enlace contiene solamente dos IDs públicos, que abre el par en un navegador nuevo y con un cuaderno previo, y que se puede copiar manualmente si el portapapeles está bloqueado. Pasa en escritorio y tablet emulados. [Rojo](../evidencias/rf57-rojo.txt) · [Verde](../evidencias/rf57-verde.txt).
+Paula pidió ampliar sus contribuciones a PYROS y autorizó los cambios y los commits desde su identidad Git. Codex propuso e implementó el enlace del comparador y preparó pruebas y documentación. Se definieron primero el requisito y el escenario. La prueba de rutas falló antes de añadir el par y pasó tras implementar la navegación. Se comprobó que el enlace contiene solamente dos IDs públicos, que abre el par en un navegador nuevo y con un cuaderno previo, y que se puede copiar manualmente si el portapapeles está bloqueado. Pasa en escritorio y tablet emulados. [Rojo](../evidencias/rf62-rojo.txt) · [Verde](../evidencias/rf62-verde.txt).
 
 Rama `feat/compartir-comparacion`. Revisor sugerido Sebastián Rosero. La revisión humana corresponde al equipo.
 
-## 2026-12-08 · Paula Gallardo con asistencia de Codex · CSV con fuentes (RF-58)
+## 2026-12-08 · Paula Gallardo con asistencia de Codex · CSV con fuentes (RF-63)
 
-Paula pidió ampliar sus aportes y autorizó los commits desde su identidad Git. Codex implementó la descarga de condiciones y observaciones del par actual con valores, unidades, URL y localizador por corrida. Reutilizó el escritor CSV de PSI. Una prueba unitaria cubrió celdas vacías, valores negativos, comillas y texto que una hoja de cálculo podría interpretar como fórmula. Las cinco pruebas de PSI se mantuvieron en verde. Chromium descargó y leyó el CSV con FLEX-006 en A y FLEX-005 en B en ambos tamaños. [Rojo](../evidencias/rf58-rojo.txt) · [Verde](../evidencias/rf58-verde.txt).
+Paula pidió ampliar sus aportes y autorizó los commits desde su identidad Git. Codex implementó la descarga de condiciones y observaciones del par actual con valores, unidades, URL y localizador por corrida. Reutilizó el escritor CSV de PSI. Una prueba unitaria cubrió celdas vacías, valores negativos, comillas y texto que una hoja de cálculo podría interpretar como fórmula. Las cinco pruebas de PSI se mantuvieron en verde. Chromium descargó y leyó el CSV con FLEX-006 en A y FLEX-005 en B en ambos tamaños. [Rojo](../evidencias/rf63-rojo.txt) · [Verde](../evidencias/rf63-verde.txt).
 
 Rama `feat/exportar-comparacion`, sobre `feat/compartir-comparacion`. Revisor sugerido Sebastián Rosero. El equipo conserva la revisión humana.
 
-## 2026-12-08 · Paula Gallardo con asistencia de Codex · Recuperación de escenarios (RF-59)
+## 2026-12-08 · Paula Gallardo con asistencia de Codex · Recuperación de escenarios (RF-64)
 
 Paula autorizó esta fase y los commits con su identidad Git. Codex retomó el límite documentado de RF-13: un escenario guardado se podía ver y exportar desde el Explorador. La recuperación abre Escenarios con la plantilla, los parámetros, los pesos y la nota de IndexedDB. El ranking usa de nuevo ese estado. La sesión mantiene los supuestos, y la fuente de un dato se conserva cuando coincide con la plantilla vigente.
 
-Las pruebas cubrieron datos guardados incompatibles, valores editados y fuentes. El primer E2E local consultó todos los elementos con rol de estado, incluidos cuatro indicadores de pesos. Al delimitar el aviso de guardado, el recorrido pasó en ambos tamaños. La compilación, lint, 253 pruebas de Node y los seis recorridos nuevos en Chromium pasaron localmente. [Rojo](../evidencias/rf59-rojo.txt) · [Verde](../evidencias/rf59-verde.txt).
+Las pruebas cubrieron datos guardados incompatibles, valores editados y fuentes. El primer E2E local consultó todos los elementos con rol de estado, incluidos cuatro indicadores de pesos. Al delimitar el aviso de guardado, el recorrido pasó en ambos tamaños. La compilación, lint, 253 pruebas de Node y los seis recorridos nuevos en Chromium pasaron localmente. [Rojo](../evidencias/rf64-rojo.txt) · [Verde](../evidencias/rf64-verde.txt).
 
 Rama `feat/recuperar-escenario`, sobre `feat/exportar-comparacion`. Revisor sugerido Sebastián Rosero.

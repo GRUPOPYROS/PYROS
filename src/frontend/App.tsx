@@ -67,7 +67,7 @@ function Modal({title,onClose,children}:{title:string;onClose:()=>void;children:
 function SourceView({record,source}:{record:Experiment;source:Citation}){
   return <div className="padded source-view"><span className="eyebrow"><EvidenceTag kind="DATO PUBLICADO"/> {record.id}</span><h3>{source.title}</h3><p className="source-locator">{source.locator}</p>
     <h4>Lectura del fragmento</h4><p>{source.excerpt}</p><h4>Alcance de la evidencia</h4><p>{record.limitation}</p>
-    <div className="row-actions">{source.localUrl && <a className="btn primary" target="_blank" rel="noreferrer" href={import.meta.env.BASE_URL + source.localUrl.slice(1)}><Icon name="source"/>Ver página local</a>}<a className="btn quiet" target="_blank" rel="noreferrer" href={source.url}>Original NASA <Icon name="out" size={14}/></a></div></div>;
+    <div className="row-actions">{source.localUrl && <a className="btn primary" target="_blank" rel="noreferrer" href={source.localUrl}><Icon name="source"/>Ver página local</a>}<a className="btn quiet" target="_blank" rel="noreferrer" href={source.url}>Original NASA <Icon name="out" size={14}/></a></div></div>;
 }
 type OpenRef = (rec:Experiment,id?:string)=>void;
 function Selector({slot,record,change,open}:{slot:'A'|'B';record:Experiment;change:(id:string)=>void;open:OpenRef}) {

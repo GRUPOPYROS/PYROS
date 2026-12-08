@@ -19,7 +19,7 @@ Proyecto final de **Programación Asistida de Aplicaciones, USFQ**, de Paula Gal
 
 ## Abrir la demo
 
-**En línea.** La [demo de GitHub Pages](https://grupopyros.github.io/PYROS/) queda disponible tras la primera ejecución del [workflow de publicación](.github/workflows/pages.yml). La [guía de despliegue](docs/despliegue.md#demo-estática-en-github-pages) explica las funciones de esta versión y cómo activarla.
+**En línea.** La [demo de GitHub Pages](https://grupopyros.github.io/PYROS/) queda disponible después de integrar y ejecutar el [workflow de publicación del PR #43](https://github.com/GRUPOPYROS/PYROS/pull/43). La [guía de despliegue](docs/despliegue.md#demo-estática-en-github-pages) explica las funciones de esta versión y cómo activarla.
 
 **Con el ZIP de la entrega.** Instala Node.js 22.17 o posterior, extrae todo el ZIP y abre `ABRIR-PYROS.cmd` en Windows. En otros sistemas, ejecuta `node scripts/servir.mjs` desde la carpeta extraída. Con el servidor en marcha, abre la dirección local. Los datos, imágenes, tipografía y páginas de evidencia vienen en el paquete. [Inicio](http://127.0.0.1:4173/) · [Análisis SI](http://127.0.0.1:4173/#centro) · [Comparador](http://127.0.0.1:4173/#comparador)
 
@@ -75,16 +75,16 @@ La navegación principal tiene tres secciones (RF-42): **Investigaciones** (Expl
 
 | Módulo | Qué permite | Requisitos |
 | --- | --- | --- |
-| **Inicio** | Entrada a investigaciones, simulación y recorrido guiado; carrusel de los programas PSI con previsualización y detalle. | RF-37 a RF-41, RF-56 |
-| **Comparador** | Contrastar dos corridas con sus fuentes, compartir el orden A/B por enlace y descargar sus mediciones en CSV. | RF-01, RF-02, RF-57, RF-58 |
+| **Inicio** | Entrada a investigaciones, simulación y recorrido guiado; carrusel de los programas PSI con previsualización y detalle. | RF-37 a RF-41, RF-61 |
+| **Comparador** | Contrastar dos corridas con sus fuentes, compartir el orden A/B por enlace y descargar sus mediciones en CSV. | RF-01, RF-02, RF-62, RF-63 |
 | **Análisis SI** (antes Centro SI) | Panel de inteligencia de evidencia en cinco pestañas que se recorren con el teclado: **Resumen** abre con «Lo esencial» (qué estás viendo, qué cambió entre ensayos comparables y qué no se puede concluir), la interpretación de la IA en tarjetas con su advertencia y la evidencia completa plegada por tipo; **Datos y gráficas** (valores publicados con fuente, dispersión, ley d² y tablas PSI); **Comparar y clasificar** (ensayos comparables y tres clasificaciones separadas); **Hábitats y seguridad** (las 5 investigaciones más relevantes por hábitat, ampliables a 19, y el mapa de controles del reto) y **Escena 3D** de una corrida o dos lado a lado. Los filtros quedan siempre a la vista. | RF-32 a RF-36, RF-44 a RF-49, RF-53 |
 | **Explorador** | Filtrar por texto, investigación, combustible, tipo, eje de seguridad y rangos de O₂, presión y flujo; comparar de 2 a 6 corridas; guardar sesiones con nota y citas, y exportarlas en JSON. | RF-08, RF-09, RF-13 |
-| **Escenarios** | Editar una plantilla con parámetros y pesos, ordenar las corridas por similitud y recuperar escenarios guardados desde el cuaderno. | RF-10, RF-11, RF-12, RF-59 |
+| **Escenarios** | Editar una plantilla con parámetros y pesos, ordenar las corridas por similitud y recuperar escenarios guardados desde el cuaderno. | RF-10, RF-11, RF-12, RF-64 |
 | **Simulador** | Dos cámaras sincronizadas con un modelo educativo en un Web Worker, con WebGL 2 (o Canvas 2D como respaldo), pausa y reinicio comunes. El enlace antiguo `#jurado` abre este simulador (el modo jurado se retiró en RF-42). **Laboratorio 3D** con modo declarado y respaldo sin WebGL. | RF-04, RF-07, RF-25, RF-42, RNF-06 |
 | **AI Scientist** | Sin servidor: preguntas sobre el par activo con citas, o abstención con «no hay evidencia suficiente». Con el servidor v2: conversación con memoria, verificación y un informe descargable (Markdown y HTML). | RF-05, RF-14, RF-20, RF-21, RF-24 |
 | **Datos PSI** | Cobertura de los 12 programas y las 19 investigaciones PSI del reto, con lo que falta por ingerir. | RF-17, RF-18 |
 | **Pyro** | Llama astronauta abajo a la derecha. Sus burbujas de ayuda desaparecen a los 4 s y su chat responde en el navegador con los datos citados: corridas, programas, investigaciones y tablas PSI, comparaciones, superlativos («¿cuál ardió más tiempo?»), materiales, el mapa de seguridad del reto y un glosario (microgravedad, llama de difusión, PSI, ley d²) marcado como explicación de PYROS. Ante causas, riesgos o hipótesis responde «no hay evidencia suficiente» y dice qué falta. Se oculta o se detiene desde Preferencias. | RF-29, RF-43, RF-51, RF-52, RF-54 |
-| **Cuenta** | Inicio de sesión con Google. Guardado y recuperación de pares del Cuaderno con consentimiento, exportación, borrado y administración de cuotas. | RF-26, RF-27, RF-55 |
+| **Cuenta** | Inicio de sesión con Google. Guardado y recuperación de pares del Cuaderno con consentimiento, exportación, borrado y administración de cuotas. | RF-26, RF-27, RF-60 |
 
 ## Investigar una comparación
 

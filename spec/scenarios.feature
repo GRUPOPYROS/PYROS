@@ -413,8 +413,8 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Y nombra FLEX-006 con 9.6 s como la corrida que ardió más tiempo
     Y «gracias» recibe una respuesta corta sin datos de la pregunta anterior
 
-  @RF-55
-  Escenario: RF-55 Guardar una comparación en mi cuenta
+  @RF-60
+  Escenario: RF-60 Guardar una comparación en mi cuenta
     Dado un par guardado en el cuaderno local
     Cuando inicio sesión con Google
     Entonces la cabecera muestra mi nombre y el cuaderno me pide aceptar el aviso antes de guardar en el servidor
@@ -422,31 +422,31 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Entonces el par aparece en Cuenta y puedo recuperar A y B en el comparador
     Y al cerrar sesión el par sigue en el cuaderno local
 
-  @RF-56
-  Escenario: RF-56 Recorrer una demostración de PYROS con teclado
+  @RF-61
+  Escenario: RF-61 Recorrer una demostración de PYROS con teclado
     Dado el inicio de PYROS y una copia estática sin servidor
     Cuando abro el recorrido de 90 segundos y avanzo con el teclado
     Entonces veo un dato NASA con su fuente, un par A/B y las dos cámaras del modelo
     Y puedo leer una respuesta de Pyro con su fuente y los límites del modelo
     Y puedo retroceder o empezar de nuevo sin esperar un temporizador
 
-  @RF-57
-  Escenario: RF-57 Compartir un par en su orden original
+  @RF-62
+  Escenario: RF-62 Compartir un par en su orden original
     Dado un par A/B visible en el comparador
     Cuando abro Compartir comparación y envío el enlace
     Entonces al abrirlo en otro navegador se muestran los mismos registros en el mismo orden
     Y el enlace no contiene datos de mi cuenta ni del cuaderno
     Y si el portapapeles no está disponible puedo copiarlo manualmente
 
-  @RF-58
-  Escenario: RF-58 Descargar las mediciones con fuentes
+  @RF-63
+  Escenario: RF-63 Descargar las mediciones con fuentes
     Dado que seleccioné dos corridas en el comparador
     Cuando descargo el CSV de la comparación
     Entonces el archivo conserva el orden A/B, las unidades y el localizador de la fuente
     Y cualquier valor ausente queda como celda vacía
 
-  @RF-59
-  Escenario: RF-59 Continuar un escenario que guardé
+  @RF-64
+  Escenario: RF-64 Continuar un escenario que guardé
     Dado que guardé un escenario con condiciones editadas, pesos y una nota
     Cuando recargo PYROS y pulso «Abrir escenario» en su tarjeta del Cuaderno
     Entonces vuelvo a Escenarios y recupero los valores, los pesos y la nota

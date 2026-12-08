@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('RF-57 · un enlace restaura el orden A/B incluso con otro par local', async ({page, browser}) => {
+test('RF-62 · un enlace restaura el orden A/B incluso con otro par local', async ({page, browser}) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {value: {writeText: () => Promise.reject(new Error('sin permiso'))}});
   });

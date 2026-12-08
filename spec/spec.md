@@ -84,7 +84,7 @@ Archivos: `model` = `test/sim-engine/model.test.ts`, `catalog` = `test/frontend/
 | RF-11 | Distinguir el origen de la información | e2e: «RF-11 · cada módulo muestra su etiqueta de origen»; `EvidenceTag` y `EVIDENCE_KINDS` |
 | RF-12 | Ordenar por similitud | ranking: 7 pruebas (determinismo, faltantes, unidades, pesos, gravedad parcial, límites); e2e: «RF-10/RF-12…» |
 | RF-09 | Comparar varias corridas | explore (`test/frontend/explore.test.ts`): 7 pruebas (filtros categóricos, rangos normalizados y abiertos, faltantes, relaciones, conversión mmHg/kPa, avisos, límites 2–6); e2e: «RF-09/RF-13 · filtra, compara tres corridas…» |
-| RF-13 | Guardar una sesión de investigación | sessions (`test/frontend/sessions.test.ts`): creación determinista, rechazo de datos inexistentes, validación al leer y exportación con citas. E2E: «RF-09/RF-13…» y «RF-13 · un escenario editado se guarda…». La recuperación de escenarios se comprueba en RF-59. |
+| RF-13 | Guardar una sesión de investigación | sessions (`test/frontend/sessions.test.ts`): creación determinista, rechazo de datos inexistentes, validación al leer y exportación con citas. E2E: «RF-09/RF-13…» y «RF-13 · un escenario editado se guarda…». La recuperación de escenarios se comprueba en RF-64. |
 | RF-08 (comparador) | Validar el catálogo versionado | adapter (`test/frontend/adapter.test.ts`): el comparador lee v2 y obtiene exactamente los registros v1 |
 | RNF-01 | Presentar en tablet · Usar el laboratorio con teclado y lector de pantalla | e2e (proyectos escritorio y tablet): «accesibilidad del laboratorio…», «el simulador conserva cámaras sincronizadas, pausa y reinicio sin WebGL»; `scripts/auditar-contraste.mjs` |
 | RNF-02 | Desconectar red externa | e2e: todas las pruebas bloquean dominios externos en `beforeEach` |
@@ -191,32 +191,32 @@ Sebastián pidió que Pyro responda mejor. Una batería de 31 preguntas mostró 
 | --- | --- | --- |
 | RF-54 | Pyro responde sin datos inventados a: qué es PYROS y qué se puede hacer en cada módulo; cómo funciona el simulador (modelo educativo, con su límite); de dónde salen los datos (cada origen con su fuente); y un glosario de microgravedad, llama de difusión, PSI y ley d². Cada definición se marca como explicación de PYROS, no como dato de un ensayo, y se acompaña de los datos citados que la respaldan. «¿Cuál ardió más tiempo?» y «¿cuál fue la llama más larga en Saffire?» nombran la corrida y su valor. «¿Qué experimento tiene más ensayos?» ordena las tablas ingeridas por filas. «¿Qué material se quemó en Saffire?» nombra el material de cada corrida. «Diferencia entre FLEX y FLEX-2» explica los dos programas por separado, sin comparar corridas. Las preguntas sobre humo o sobre cómo se apaga un incendio usan el mapa de seguridad del reto. «¿Qué pasó con la llama en microgravedad?» resume lo observado en cada corrida. Un agradecimiento recibe una respuesta corta. Una pregunta larga sin nada nombrado no hereda las entidades de la respuesta anterior; las preguntas cortas de seguimiento («¿y su presión?») sí. | `test/frontend/pyro-chat.test.ts`: «RF-54 · …» |
 
-## RF-55 · Comparaciones en la cuenta de Google
+## RF-60 · Comparaciones en la cuenta de Google
 
 | ID | Criterio verificable | Pruebas |
 | --- | --- | --- |
-| RF-55 | La cabecera enlaza a Cuenta y muestra el nombre devuelto por la sesión. En el Cuaderno, una persona con consentimiento puede guardar explícitamente cada par local en su cuenta. Cuenta muestra el par guardado y permite volver al comparador con los mismos registros A/B. Sin sesión, sin consentimiento o sin servidor, el cuaderno conserva su flujo local. Un fallo de guardado remoto deja intacto el par local y permite reintentar. | `test/e2e/cuenta.spec.ts`, `test/backend/servidor-api.test.ts` |
+| RF-60 | La cabecera enlaza a Cuenta y muestra el nombre devuelto por la sesión. En el Cuaderno, una persona con consentimiento puede guardar explícitamente cada par local en su cuenta. Cuenta muestra el par guardado y permite volver al comparador con los mismos registros A/B. Sin sesión, sin consentimiento o sin servidor, el cuaderno conserva su flujo local. Un fallo de guardado remoto deja intacto el par local y permite reintentar. | `test/e2e/cuenta.spec.ts`, `test/backend/servidor-api.test.ts` |
 
-## RF-56 · Recorrido de 90 segundos
-
-| ID | Criterio verificable | Pruebas |
-| --- | --- | --- |
-| RF-56 | Desde Inicio y el enlace directo `#pitch` se abre una guía de cinco pasos: dato NASA, comparación A/B, simulación de Tierra y microgravedad, respuesta de Pyro con fuente y límites. Usa el catálogo, el motor y Pyro locales. La persona controla el avance por botones o flechas sin límite de tiempo. Cada paso anuncia el progreso y enfoca su título. | `test/e2e/pitch.spec.ts` en escritorio y tablet |
-
-## RF-57 · Compartir una comparación
+## RF-61 · Recorrido de 90 segundos
 
 | ID | Criterio verificable | Pruebas |
 | --- | --- | --- |
-| RF-57 | El comparador genera un enlace que contiene únicamente los identificadores de los registros A y B y conserva su orden. Se puede copiar o seleccionar a mano. Al abrir el enlace, un par válido tiene prioridad sobre el último guardado en el navegador. Un identificador desconocido o un par repetido muestra un aviso y conserva disponible el comparador. Funciona sin cuenta y en la demo estática. | `test/frontend/inicio.test.ts` y `test/e2e/compartir.spec.ts` |
+| RF-61 | Desde Inicio y el enlace directo `#pitch` se abre una guía de cinco pasos: dato NASA, comparación A/B, simulación de Tierra y microgravedad, respuesta de Pyro con fuente y límites. Usa el catálogo, el motor y Pyro locales. La persona controla el avance por botones o flechas sin límite de tiempo. Cada paso anuncia el progreso y enfoca su título. | `test/e2e/pitch.spec.ts` en escritorio y tablet |
 
-## RF-58 · Descargar la evidencia de una comparación
-
-| ID | Criterio verificable | Pruebas |
-| --- | --- | --- |
-| RF-58 | El comparador descarga un CSV del par actual A/B. Incluye condiciones y observaciones, valores y unidades originales, relación de cada variable y, cuando la medición la tiene, su URL y localizador. Los datos ausentes se muestran como celdas vacías. El archivo se genera en el navegador y funciona en la demo estática. | `test/frontend/research.test.ts` y `test/e2e/comparacion-csv.spec.ts` |
-
-## RF-59 · Recuperar escenarios del cuaderno
+## RF-62 · Compartir una comparación
 
 | ID | Criterio verificable | Pruebas |
 | --- | --- | --- |
-| RF-59 | Tras recargar PYROS, el cuaderno del Explorador permite abrir una sesión de escenario en Escenarios con su plantilla, valores, pesos y nota. El ranking se vuelve a calcular. Una medición editada conserva la etiqueta SUPUESTO, y un dato publicado conserva su fuente cuando coincide con la plantilla vigente. Si la sesión está dañada o su plantilla ya no es compatible, el cuaderno la conserva y avisa. | `test/frontend/sessions.test.ts` y `test/e2e/recuperar-escenario.spec.ts` |
+| RF-62 | El comparador genera un enlace que contiene únicamente los identificadores de los registros A y B y conserva su orden. Se puede copiar o seleccionar a mano. Al abrir el enlace, un par válido tiene prioridad sobre el último guardado en el navegador. Un identificador desconocido o un par repetido muestra un aviso y conserva disponible el comparador. Funciona sin cuenta y en la demo estática. | `test/frontend/inicio.test.ts` y `test/e2e/compartir.spec.ts` |
+
+## RF-63 · Descargar la evidencia de una comparación
+
+| ID | Criterio verificable | Pruebas |
+| --- | --- | --- |
+| RF-63 | El comparador descarga un CSV del par actual A/B. Incluye condiciones y observaciones, valores y unidades originales, relación de cada variable y, cuando la medición la tiene, su URL y localizador. Los datos ausentes se muestran como celdas vacías. El archivo se genera en el navegador y funciona en la demo estática. | `test/frontend/research.test.ts` y `test/e2e/comparacion-csv.spec.ts` |
+
+## RF-64 · Recuperar escenarios del cuaderno
+
+| ID | Criterio verificable | Pruebas |
+| --- | --- | --- |
+| RF-64 | Tras recargar PYROS, el cuaderno del Explorador permite abrir una sesión de escenario en Escenarios con su plantilla, valores, pesos y nota. El ranking se vuelve a calcular. Una medición editada conserva la etiqueta SUPUESTO, y un dato publicado conserva su fuente cuando coincide con la plantilla vigente. Si la sesión está dañada o su plantilla ya no es compatible, el cuaderno la conserva y avisa. | `test/frontend/sessions.test.ts` y `test/e2e/recuperar-escenario.spec.ts` |

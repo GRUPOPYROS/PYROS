@@ -50,7 +50,7 @@ test('RF-13 · la exportación JSON incluye cada cita con su fuente completa', (
   assert.match(out.notice, /DATO PUBLICADO/);
 });
 
-test('RF-59 · recuperar una sesión conserva valores, pesos y nota y valida la procedencia', () => {
+test('RF-64 · recuperar una sesión conserva valores, pesos y nota y valida la procedencia', () => {
   const template = scenarios.scenarios.find(s => s.id === 'LUNA-EXPLORACION')!;
   const session = createSession(catalog, {
     ...base, kind: 'scenario', note: 'Prueba del escenario lunar', filters: null,
@@ -66,7 +66,7 @@ test('RF-59 · recuperar una sesión conserva valores, pesos y nota y valida la 
   assert.equal(restored.note, session.note);
 });
 
-test('RF-59 · recuperar un escenario dañado devuelve null', () => {
+test('RF-64 · recuperar un escenario dañado devuelve null', () => {
   const template = scenarios.scenarios[0];
   const weights = {oxygen: 3, pressure: 2, flow: 2, gravity: 3};
   const saved = createSession(catalog, {...base, kind: 'scenario', scenario: template, weights}, 1);

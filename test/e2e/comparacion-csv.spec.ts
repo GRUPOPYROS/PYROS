@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
-test('RF-58 · el CSV guarda los IDs A/B, las unidades y las fuentes del comparador', async ({page}) => {
+test('RF-63 · el CSV guarda los IDs A/B, las unidades y las fuentes del comparador', async ({page}) => {
   await page.goto('/#comparador');
   await page.getByRole('combobox', {name: 'Registro A'}).selectOption('FLEX-006');
   const [download] = await Promise.all([

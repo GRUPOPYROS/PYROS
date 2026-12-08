@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('RF-59 · el cuaderno recupera la plantilla, los valores, la nota y el ranking tras recargar', async ({page}) => {
+test('RF-64 · el cuaderno recupera la plantilla, los valores, la nota y el ranking tras recargar', async ({page}) => {
   await page.goto('/#escenarios');
   const template = page.getByRole('combobox', {name: 'Plantilla'});
   const pressure = page.getByRole('spinbutton', {name: 'Presión (kPa)'});
