@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('RF-56 · guía de cinco pasos con teclado, datos, simulación y fuentes', async ({page}) => {
+test('RF-61 · guía de cinco pasos con teclado, datos, simulación y fuentes', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.goto('/');
   const start = page.getByRole('button', {name: 'Recorrido de 90 segundos'});

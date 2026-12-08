@@ -9,13 +9,13 @@ Running 6 tests using 1 worker
 
 (node:31040) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ok 1 [escritorio] › test\e2e\cuenta.spec.ts:7:1 › RF-55 · de Google al cuaderno de la cuenta con consentimiento (2.5s)
+  ok 1 [escritorio] › test\e2e\cuenta.spec.ts:7:1 › RF-60 · de Google al cuaderno de la cuenta con consentimiento (2.5s)
   ok 2 [escritorio] › test\e2e\pendientes.spec.ts:4:1 › RF-26 · sin GOOGLE_CLIENT_ID, Cuenta lo explica sin botón de Google y PYROS sigue funcionando sin cuenta (2.2s)
-  ok 3 [escritorio] › test\e2e\pitch.spec.ts:3:1 › RF-56 · guía de cinco pasos con teclado, datos, simulación y fuentes (3.3s)
+  ok 3 [escritorio] › test\e2e\pitch.spec.ts:3:1 › RF-61 · guía de cinco pasos con teclado, datos, simulación y fuentes (3.3s)
 (node:23160) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ok 4 [tablet] › test\e2e\cuenta.spec.ts:7:1 › RF-55 · de Google al cuaderno de la cuenta con consentimiento (3.4s)
+  ok 4 [tablet] › test\e2e\cuenta.spec.ts:7:1 › RF-60 · de Google al cuaderno de la cuenta con consentimiento (3.4s)
   ok 5 [tablet] › test\e2e\pendientes.spec.ts:4:1 › RF-26 · sin GOOGLE_CLIENT_ID, Cuenta lo explica sin botón de Google y PYROS sigue funcionando sin cuenta (808ms)
-  ok 6 [tablet] › test\e2e\pitch.spec.ts:3:1 › RF-56 · guía de cinco pasos con teclado, datos, simulación y fuentes (2.7s)
+  ok 6 [tablet] › test\e2e\pitch.spec.ts:3:1 › RF-61 · guía de cinco pasos con teclado, datos, simulación y fuentes (2.7s)
 
   6 passed (20.3s)
