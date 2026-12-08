@@ -102,8 +102,9 @@ export function coverage(inventory: Inventory, manifest: Manifest): ProgramCover
       const activos: AssetCoverage[] = [];
       if (inv.filasTablaExperimental !== null) {
         const tables = files.filter(f => f.asset === 'tabla-experimental' && f.parse?.ok);
+        const rows = tables.reduce((s, f) => s + f.parse!.rows, 0);
         activos.push(tables.length
-          ? {tipo: 'tabla-experimental', estado: 'integrado', motivo: `Tabla ingerida (${tables[0].parse!.rows} de ${inv.filasTablaExperimental} filas declaradas).`, archivos: tables.length}
+          ? {tipo: 'tabla-experimental', estado: 'integrado', motivo: `Tabla ingerida: ${rows} filas de datos en ${tables.length} ${tables.length === 1 ? 'archivo' : 'archivos'}; PSI declara ${inv.filasTablaExperimental} filas contando la cabecera.`, archivos: tables.length}
           : {tipo: 'tabla-experimental', estado: 'pendiente', motivo: `Descarga pública disponible en PSI; falta ingerirla (${inv.filasTablaExperimental} filas declaradas).`, archivos: 0});
       }
       const raw = files.filter(f => f.asset !== 'tabla-experimental');

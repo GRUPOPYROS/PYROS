@@ -1,0 +1,137 @@
+# TDD RF-17/RF-18/RF-39 · tablas PSI originales (fase roja)
+# node --experimental-strip-types --test test/backend/psi-inventario.test.ts test/frontend/inicio.test.ts
+
+✔ RF-17 · el inventario cubre los 12 programas del reto y cada investigación pertenece a su programa (7.0105ms)
+✔ RF-17 · el esquema rechaza una investigación huérfana o un programa sin investigaciones (10.2152ms)
+✔ RF-17 · los tamaños declarados se convierten en base binaria, como los muestra PSI (0.8749ms)
+✔ RF-17 · sin archivos ingeridos ningún programa figura como integrado (2.3817ms)
+✔ RF-17 · integrar solo la tabla de FLEX deja el programa como parcial, no como completo (1.7992ms)
+✔ RF-18 · la cabecera conserva nombre y unidad original en sus tres formas (1.1443ms)
+✔ RF-18 · la tabla de FLEX se analiza con unidades, tipos y la celda vacía como null (4.2559ms)
+✔ RF-18 · BOM, CRLF, comillas y filas irregulares se registran sin inventar valores (2.8626ms)
+✔ RF-18 · el formato se detecta por la firma del archivo, no solo por la extensión (1.4888ms)
+✔ RF-18 · la ingesta registra SHA-256, tamaño, procesador y la discrepancia de filas esperadas (7.7043ms)
+✖ RF-18 · Windows-1252: el guion largo 0x96 queda como null y el texto conserva sus tildes (5.2877ms)
+✖ RF-18 · las filas que solo tienen separadores se omiten y se cuentan (2.039ms)
+✖ RF-17 · la cobertura de una tabla suma las filas de datos de sus archivos y explica que PSI cuenta la cabecera (0.9889ms)
+✔ RF-38 · cada módulo tiene un hash que se lee y se escribe igual; un hash desconocido abre el inicio (4.2691ms)
+✔ RF-39 · una tarjeta por programa del inventario, con su estado real en PYROS (2.4676ms)
+✔ RF-40 · la previsualización usa solo campos del inventario y marca «no reportado» lo que falta (2.1282ms)
+✔ RF-39 · el carrusel avanza de forma continua, da la vuelta sin saltos y los pasos encajan en una tarjeta (2.628ms)
+✔ RF-39 · el carrusel solo se mueve sin motivos de pausa y sin movimiento reducido (0.7652ms)
+✖ RF-39 · un programa sin corridas pero con su tabla PSI ingerida figura como integrado, con sus filas de datos (5.7314ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 15
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 988.0472
+
+✖ failing tests:
+
+test at test\backend\psi-inventario.test.ts:119:1
+✖ RF-18 · Windows-1252: el guion largo 0x96 queda como null y el texto conserva sus tildes (5.2877ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'text' !== 'number'
+  
+      at TestContext.<anonymous> (file:///C:/Users/USER/AppData/Local/Temp/claude/50f7f1ca04d6f73e/e9a6748a-8430-48f1-9327-e775ac1c3574/scratchpad/wt-psi/test/backend/psi-inventario.test.ts:123:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'text',
+    expected: 'number',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\backend\psi-inventario.test.ts:131:1
+✖ RF-18 · las filas que solo tienen separadores se omiten y se cuentan (2.039ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        1,
+        2
+      ],
+      [
+  +     null,
+  +     null
+  +   ],
+  +   [
+  +     null,
+  +     null
+  +   ],
+  +   [
+        3,
+        4
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/USER/AppData/Local/Temp/claude/50f7f1ca04d6f73e/e9a6748a-8430-48f1-9327-e775ac1c3574/scratchpad/wt-psi/test/backend/psi-inventario.test.ts:133:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 1, 2 ], [ null, null ], [ null, null ], [ 3, 4 ] ],
+    expected: [ [ 1, 2 ], [ 3, 4 ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\backend\psi-inventario.test.ts:137:1
+✖ RF-17 · la cobertura de una tabla suma las filas de datos de sus archivos y explica que PSI cuenta la cabecera (0.9889ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /327 filas de datos en 2 archivos/. Input:
+  
+  'Tabla ingerida (207 de 208 filas declaradas).'
+  
+      at TestContext.<anonymous> (file:///C:/Users/USER/AppData/Local/Temp/claude/50f7f1ca04d6f73e/e9a6748a-8430-48f1-9327-e775ac1c3574/scratchpad/wt-psi/test/backend/psi-inventario.test.ts:144:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Tabla ingerida (207 de 208 filas declaradas).',
+    expected: /327 filas de datos en 2 archivos/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test\frontend\inicio.test.ts:86:1
+✖ RF-39 · un programa sin corridas pero con su tabla PSI ingerida figura como integrado, con sus filas de datos (5.7314ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Inventariado · datos aún no ingeridos'
+  - 'Integrado · tabla PSI · 351 filas'
+       ^
+  
+      at TestContext.<anonymous> (file:///C:/Users/USER/AppData/Local/Temp/claude/50f7f1ca04d6f73e/e9a6748a-8430-48f1-9327-e775ac1c3574/scratchpad/wt-psi/test/frontend/inicio.test.ts:92:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Inventariado · datos aún no ingeridos',
+    expected: 'Integrado · tabla PSI · 351 filas',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

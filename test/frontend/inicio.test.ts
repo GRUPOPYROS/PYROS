@@ -32,7 +32,8 @@ test('RF-38 · cada módulo tiene un hash que se lee y se escribe igual; un hash
 });
 
 test('RF-39 · una tarjeta por programa del inventario, con su estado real en PYROS', () => {
-  const cards = programCards(inventory, catalog, manifest);
+  // Manifiesto con solo la tabla de FLEX: el estado de cada tarjeta no depende de qué más se haya ingerido.
+  const cards = programCards(inventory, catalog, {...manifest, files: manifest.files.filter(f => f.psiId === 'PSI-69')});
   assert.equal(cards.length, inventory.programas.length);
   assert.deepEqual(cards.map(c => c.id), inventory.programas.map(p => p.id));
   const flex = cards.find(c => c.id === 'FLEX')!, saffire = cards.find(c => c.id === 'SAFFIRE')!, acme = cards.find(c => c.id === 'ACME')!;
@@ -82,4 +83,15 @@ test('RF-39 · el carrusel solo se mueve sin motivos de pausa y sin movimiento r
   assert.equal(carouselRunning(new Set(), true), false, 'movimiento reducido: sin avance automático');
   for (const r of pauseReasons) assert.equal(carouselRunning(new Set([r]), false), false, r);
   assert.deepEqual([...pauseReasons].sort(), ['detalle', 'foco', 'interaccion', 'oculta', 'puntero', 'usuario']);
+});
+
+test('RF-39 · un programa sin corridas pero con su tabla PSI ingerida figura como integrado, con sus filas de datos', () => {
+  const entry = (psiId: string, rows: number) => ({psiId, asset: 'tabla-experimental' as const, path: `${psiId}/t.csv`, bytes: 10, sha256: 'c'.repeat(64),
+    format: 'csv' as const, license: null, ingestedAt: '2026-12-07', parse: {ok: true, rows, columns: 4, issues: []}});
+  const cards = programCards(inventory, catalog, {...manifest, files: [entry('PSI-20', 18), entry('PSI-159', 154), entry('PSI-159', 179)]});
+  const acme = cards.find(c => c.id === 'ACME')!, daft = cards.find(c => c.id === 'DAFT')!;
+  assert.equal(acme.psiTable, true);
+  assert.equal(acme.status, 'Integrado · tabla PSI · 351 filas');
+  assert.equal(daft.status, 'Inventariado · datos aún no ingeridos');
+  assert.equal(previewOf(acme).data, 'Integrado · tabla PSI · 351 filas');
 });

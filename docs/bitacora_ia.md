@@ -734,6 +734,55 @@ El documento pedía leer antes las skills de diseño.
 
 **Límites.** Solo PSI-69 está ingerida; Google necesita `GOOGLE_CLIENT_ID` en producción; Docker sin verificar; tableta y móvil solo emulados; sin lector de pantalla real.
 
+## v2 · Ingesta de las tablas experimentales originales de PSI (7 de diciembre de 2026, rama `feat/psi-tablas`)
+
+**Instrucción recibida.** Sebastián descargó las tablas experimentales de PSI en `Downloads/PSI-tablas` y pidió:
+- copiarlas a `data/psi/raw/` (sin subirlas a Git) y ejecutar `npm run psi:ingest`;
+- tratar el carácter 0x96 de PSI-69, que está en Windows-1252, como «sin dato»;
+- revisar el inventario de PSI-159 (333 filas frente a 1016 declaradas), sabiendo que el conteo del inventario incluye la cabecera;
+- hacer commit de `data/psi/manifest.json` y `data/psi/tablas/`;
+- comprobar que Datos PSI y el carrusel muestran esos programas como «Integrado».
+
+**Qué hizo el agente.**
+- Perfiló los 20 CSV antes de ingerir: codificación, BOM, registros con un lector CSV real y celdas no numéricas.
+- Encontró tres defectos del pipeline:
+  - solo decodificaba UTF-8;
+  - contaba como datos las filas que solo tienen comas;
+  - comparaba las filas declaradas sin descontar la cabecera.
+- Registró los criterios en RF-18 y RF-39 y el escenario «Ingerir las tablas originales de PSI». Escribió cinco pruebas en rojo (`evidencias/tdd-psi-tablas-rojo.txt`) y las corrigió:
+  - `decodeText`: UTF-8 o Windows-1252, y la transformación queda registrada;
+  - «–» → `null`;
+  - las filas vacías se omiten y se cuentan;
+  - la comparación descuenta la cabecera;
+  - la cobertura suma las filas de todas las tablas de una investigación;
+  - la tarjeta del carrusel muestra «Integrado · tabla PSI · N filas».
+- `npm run psi:ingest`:
+  - 20 archivos y 18 investigaciones con tabla, 1 983 filas de datos (`evidencias/psi-ingesta.txt`);
+  - PSI-69 ya es el original: 24 776 B y sha256 `37c88ce8…`, en lugar de la transcripción de 24 584 B.
+- Actualizó las pruebas que describían el estado anterior. Lo nuevo que comprueban:
+  - cobertura: hay 18 tablas integradas;
+  - PSI-69 tiene 274 filas de datos;
+  - ACME y SAFFIRE tienen gráfica PSI;
+  - la tarjeta de ACME muestra «742 filas».
+
+**Decisiones.**
+- **«Integrado» se aplica a la tabla, no al programa.** RF-17 exige que un programa solo sea «integrado» si lo están todos sus archivos. Los volúmenes completos (de GB a TB) siguen pendientes, así que los 12 programas quedan «parcial»: 0 de 12 integrados. La tabla de cada investigación sí figura «Integrado» en Datos PSI, y la tarjeta del carrusel dice «Integrado · tabla PSI · N filas». Así el texto no promete más de lo que hay.
+- **PSI-159: el inventario conserva 1016.** Es el valor que declara PSI. La revisión mostró de dónde sale: el CSV de llama inversa tiene 154 registros, 861 filas con solo comas y la cabecera. La tabla de llama normal (179) no entra en esa cifra. Queda documentado en `docs/inventario-datos.md` y anotado en el manifiesto.
+- **PSI-10.** Sus 208 filas declaradas corresponden a la tabla de llama normal. La tabla de llama inversa queda con su diferencia anotada.
+- **Solo «–» se trata como dato ausente.** Es la marca documentada de PSI-69. Otras tablas usan «n/a», «-» o «~ 0»: se conservan como texto y se anotan, porque convertirlas sería interpretar.
+
+**Comprobaciones (ejecución automatizada).**
+- Lint limpio.
+- `npm run test:coverage`: todas las pruebas pasan; 99,03 % de líneas y 90,22 % de ramas.
+- `npm run build`: correcto. El fragmento diferido del Centro SI pasa a 296 kB (75 kB con gzip) porque incluye las 20 tablas; el fragmento inicial no cambia.
+- E2E de inicio y Centro SI en escritorio: 14/14 (`evidencias/psi-e2e.txt`).
+
+**Inspección del agente.** Se revisaron con Chromium el carrusel (ACME, 742 filas; DAFT, 2 filas) y Datos PSI (tablas «Integrado», programas «Parcial»).
+
+**Errores detectados.** La primera versión de `docs/inventario-datos.md` decía 2 694 filas de datos. El total real del manifiesto es 1 983, y se corrigió antes del commit (caso 68).
+
+**Revisión e integración (trabajo del agente).** El agente abrió el [PR #22](https://github.com/paugallardo-collab/PYROS/pull/22), publicó su revisión como comentario propio (no es una aprobación de Paula ni de Sebastián) y lo fusionó en `main` (d843381) con la CI en verde (run 47948716709), según la autorización de entrega. Pendientes que anotó la revisión: otras marcas de ausencia («n/a», «-»), carga diferida de las tablas por archivo y validación con Zod de `data/psi/tablas/*.json` en el servidor. La revisión cruzada humana sigue a cargo del equipo.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso
@@ -807,8 +856,11 @@ El documento pedía leer antes las skills de diseño.
 | 65 | v2 · Proceso | Mientras la suite E2E saturaba la CPU, el hook que bloquea `.env` excedió su tiempo y bloqueó lecturas y comandos del agente durante varios minutos; después bloqueó un comando legítimo solo porque su texto mencionaba ese nombre de archivo. | Errores «timed out; blocking because onFailure is block» y «acceso bloqueado». | El agente esperó al final de la suite y escribió el texto desde un archivo, sin saltarse el hook. Conviene ampliar el tiempo del hook o no correr la suite y editar a la vez. |
 | 66 | v2 · Entrega | El agente dio por buena la cabecera de ocho módulos con el E2E local de Windows (Segoe UI); en la CI de Linux, con otra fuente de respaldo, «Cuenta» no cabía a 1280 px. | CI del PR #19 en rojo (RNF-12). | Medición con métricas de Arial y DejaVu antes de corregir; el texto de Cuaderno cede antes. Lección: los anchos ajustados a una fuente del sistema necesitan margen o medirse con las fuentes de la CI. |
 | 67 | v2 · Servicio | El límite de tasa y la cuota anónima se escribieron contando con la IP del socket, mientras la guía de despliegue del mismo agente ponía un proxy inverso delante: en producción todos los visitantes habrían compartido una cuota. El `/code-review` del pendiente 8 no lo vio porque esos commits quedaban fuera de su rango. | Revisión de seguridad del agente antes de fusionar el PR #18. | `TRUST_PROXY` con la última IP de `X-Forwarded-For`, prueba en rojo y en verde, compose y guía actualizados. |
+| 68 | v2 · Datos PSI | Al documentar la ingesta, el agente escribió «2 694 filas de datos» sin calcularlo; el manifiesto suma 1 983. | Comprobación del agente contra `data/psi/manifest.json` antes del commit. | Cifra corregida; las cifras de la documentación se calculan del manifiesto. |
+
 
 ## 2026-12-07 · Codex · Experiencia NASA (RF-42)
 Solicitud: retirar extras del reto y mejorar presentación usando el inicio previo, preservando la arquitectura. Rama feat/nasa-experience desde origin/main. Se agrupan herramientas en Investigaciones, Análisis SI y Simulador; se retiran entradas a jurado y se conservan contratos, servicios, datos y motor. Cuenta mantiene enlace profundo por compatibilidad. Se adapta paleta Glaciar y resumen SI prioritario. No se incorporan dependencias. Revisión manual del diff y pruebas de navegación. Las skills Emil/Taste/Impeccable no estaban disponibles en las rutas locales consultadas; no se afirma haberlas ejecutado. La ingesta adicional PSI y la validación científica no forman parte de esta modificación visual.
 
 Verificación: lint y build correctos; 188/188 pruebas unitarias. Inicio y Centro SI: 14 E2E aprobadas. Laboratorio y preferencias: 17 aprobadas inicialmente; dos fallos por selector duplicado y expectativa de color resueltos y sus dos casos reejecutados correctamente. Se mantiene la advertencia de tamaño del fragmento Three.js. Arquitectura revisada por diff: sin cambios en servidor, motor, esquema, dependencias o infraestructura.
+

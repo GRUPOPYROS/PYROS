@@ -45,11 +45,14 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 /** Una tarjeta por programa, en el orden del inventario. Las corridas se cuentan en el catálogo; nada se estima. */
 export function programCards(inventory: Inventory, catalog: Catalog, manifest: Manifest): ProgramCard[] {
   const programOfRun = (investigationId: string) => catalog.investigations.find(i => i.id === investigationId)?.program.toUpperCase();
-  const tables = new Set(manifest.files.filter(f => f.asset === 'tabla-experimental' && f.parse?.ok).map(f => f.psiId));
+  const tableRows = new Map<string, number>();
+  for (const f of manifest.files) if (f.asset === 'tabla-experimental' && f.parse?.ok) tableRows.set(f.psiId, (tableRows.get(f.psiId) ?? 0) + f.parse.rows);
   return inventory.programas.map(p => {
     const invs = inventory.investigaciones.filter(i => i.programa === p.id);
     const dates = (k: 'inicio' | 'fin') => invs.map(i => i[k]).filter((d): d is string => !!d).sort();
     const runs = catalog.runs.filter(r => programOfRun(r.investigationId) === p.id).length;
+    const rows = invs.reduce((s, i) => s + (tableRows.get(i.psiId) ?? 0), 0);
+    const psiTable = invs.some(i => tableRows.has(i.psiId));
     return {
       id: p.id, name: p.nombre,
       investigations: invs.map(i => ({psiId: i.psiId, title: i.titulo, doi: i.doi})),
@@ -57,8 +60,8 @@ export function programCards(inventory: Inventory, catalog: Catalog, manifest: M
       platforms: [...new Set(invs.map(i => i.plataforma).filter((x): x is string => !!x))],
       start: dates('inicio')[0] ?? null, end: dates('fin').at(-1) ?? null,
       objective: invs.find(i => i.objetivoExtracto)?.objetivoExtracto ?? null,
-      runs, psiTable: invs.some(i => tables.has(i.psiId)),
-      status: runs ? plural(runs, 'corrida en PYROS', 'corridas en PYROS') : 'Inventariado · datos aún no ingeridos',
+      runs, psiTable,
+      status: runs ? plural(runs, 'corrida en PYROS', 'corridas en PYROS') : psiTable ? `Integrado · tabla PSI · ${plural(rows, 'fila', 'filas')}` : 'Inventariado · datos aún no ingeridos',
     };
   });
 }
@@ -75,7 +78,7 @@ export function previewOf(c: ProgramCard): Preview {
     platform: c.platforms.length ? c.platforms.join(' · ') : NOT_REPORTED,
     dates: a && b ? (a === b ? a : `${a}–${b}`) : a ?? b ?? NOT_REPORTED,
     objective: c.objective ?? NOT_REPORTED,
-    data: c.status + (c.psiTable ? ' · tabla experimental PSI ingerida' : ''),
+    data: c.status + (c.runs && c.psiTable ? ' · tabla experimental PSI ingerida' : ''),
     links: first ? [{label: `${first.psiId} en PSI`, href: psiUrl(first.psiId)}, {label: `DOI ${first.doi}`, href: `https://doi.org/${first.doi}`}] : [],
   };
 }

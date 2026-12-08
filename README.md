@@ -16,7 +16,7 @@ Proyecto final de **Programación Asistida de Aplicaciones, USFQ**, de Paula Gal
 
 ## Abrir la demo
 
-**Con el ZIP de la entrega.** Instala Node.js 22.17 o posterior, extrae todo el ZIP y abre `ABRIR-PYROS.cmd` en Windows. En otros sistemas, ejecuta `node scripts/servir.mjs` desde la carpeta extraída. Con el servidor en marcha, abre la dirección local. Los datos, imágenes, tipografía y páginas de evidencia vienen en el paquete. [Inicio](http://127.0.0.1:4173/) · [Entrar directamente al modo jurado](http://127.0.0.1:4173/#jurado) · [Comparador](http://127.0.0.1:4173/#comparador)
+**Con el ZIP de la entrega.** Instala Node.js 22.17 o posterior, extrae todo el ZIP y abre `ABRIR-PYROS.cmd` en Windows. En otros sistemas, ejecuta `node scripts/servir.mjs` desde la carpeta extraída. Con el servidor en marcha, abre la dirección local. Los datos, imágenes, tipografía y páginas de evidencia vienen en el paquete. [Inicio](http://127.0.0.1:4173/) · [Análisis SI](http://127.0.0.1:4173/#centro) · [Comparador](http://127.0.0.1:4173/#comparador)
 
 **Desde GitHub.** Con Node.js 22.17 o posterior, abre una terminal y ejecuta estos comandos. La rama `main` contiene la versión integrada. [Estado de publicación y revisión](docs/entrega.md)
 
@@ -28,7 +28,7 @@ npm run build
 node scripts/servir.mjs
 ```
 
-Abre **http://127.0.0.1:4173/**: verás el inicio con el carrusel de programas. Pulsa **Modo jurado** para el reto. Cada módulo tiene su enlace (`#comparador`, `#explorar`, `#centro`, `#simulacion`, `#laboratorio-3d`, `#ia`, `#datos`, `#cuenta`), y un programa se puede indicar después de una barra: `#explorar/FLEX`. La primera instalación con `npm ci` necesita acceso al registro de paquetes. Una vez compilada la aplicación, el servidor solo requiere Node. Para editar con recarga automática, ejecuta `npm run dev` y abre la dirección que Vite imprima en la terminal.
+Abre **http://127.0.0.1:4173/**: verás el inicio con el carrusel de programas. Pulsa **Analizar evidencia** para consultar resúmenes, clasificaciones y fuentes. Cada módulo tiene su enlace (`#comparador`, `#explorar`, `#centro`, `#simulacion`, `#laboratorio-3d`, `#ia`, `#datos`, `#cuenta`), y un programa se puede indicar después de una barra: `#explorar/FLEX`. La primera instalación con `npm ci` necesita acceso al registro de paquetes. Una vez compilada la aplicación, el servidor solo requiere Node. Para editar con recarga automática, ejecuta `npm run dev` y abre la dirección que Vite imprima en la terminal.
 
 ## Presentación de 90 segundos
 
@@ -129,5 +129,5 @@ La investigación midió el tiempo de espera de una tarea de la interfaz durante
 - **Diseño y proceso.** [Especificación con requisitos](spec/spec.md) · [Escenarios BDD](spec/scenarios.feature) · [Arquitectura](docs/arquitectura.md) · [Contratos de datos](docs/api.md) · [Modelo de datos](docs/modelo-datos.md) · [ADR](docs/adr/) · [Sistema visual](DESIGN.md) · [Bitácora de IA](docs/bitacora_ia.md) · [Retrospectiva](docs/retrospectiva.md).
 - **Verificación.** [Configuración de CI](.github/workflows/ci.yml) · [Servidor MCP y cliente](docs/mcp.md) · [Consulta MCP registrada](evidencias/consulta-mcp.json) · [Salida del hook](evidencias/prueba-hook.txt).
 - **Ciencia y materiales gráficos.** Mediciones de FLEX y Saffire, fotografía de dos velas de NASA Glenn y fotografía de portada del experimento Flame Design. [Procedencia científica](docs/fuentes-nasa.md) · [Imagen Flame Design de NASA](https://www.nasa.gov/image-article/studying-flames-microgravity/).
-- **Límites de los datos PSI.** Solo la tabla experimental de PSI-69 (FLEX) está ingerida, transcrita de la página pública de PSI; las demás tablas y los volúmenes completos siguen pendientes. Sin `GOOGLE_CLIENT_ID` no hay inicio de sesión con Google (configuración pendiente de producción); todo PYROS funciona sin cuenta. [Inventario](docs/inventario-datos.md)
+- **Límites de los datos PSI.** Están ingeridas las 20 tablas experimentales originales de las 18 investigaciones que publican una (CC0-1.0). Los volúmenes completos (vídeo, imágenes y datos crudos, de GB a TB) siguen pendientes, por eso cada programa figura como «parcial». Sin `GOOGLE_CLIENT_ID` no hay inicio de sesión con Google (configuración pendiente de producción); todo PYROS funciona sin cuenta. [Inventario](docs/inventario-datos.md)
 - **Licencias.** [Código del proyecto](LICENSE) · [Tipografía Barlow Semi Condensed](public/fonts/OFL.txt).

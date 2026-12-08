@@ -121,6 +121,13 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Y cada columna conserva su nombre y su unidad original
     Y una celda vacía queda como dato ausente, nunca como cero
 
+  Escenario: Ingerir las tablas originales de PSI
+    Dadas las tablas experimentales originales descargadas de PSI, alguna en Windows-1252
+    Cuando ejecuto la ingesta
+    Entonces el texto conserva sus caracteres y el guion largo «–» queda como dato ausente
+    Y las filas que solo tienen separadores se omiten y se cuentan
+    Y el número de filas declarado por PSI se compara contando la cabecera
+
   Escenario: Calcular una tendencia reproducible
     Dados los ensayos ingeridos con una variable de entrada y una de salida en la misma unidad
     Cuando pido la tendencia
@@ -273,7 +280,7 @@ Característica: Laboratorio PYROS para demostración con evidencia
   Escenario: Recorrer los programas en el carrusel
     Dado el inventario de 12 programas
     Cuando el carrusel avanza solo
-    Entonces cada tarjeta dice cuántas corridas hay en PYROS o que los datos aún no están ingeridos
+    Entonces cada tarjeta dice cuántas corridas hay en PYROS, si su tabla PSI está integrada o que los datos aún no están ingeridos
     Y se detiene al pasar el puntero, al enfocar una tarjeta, al pulsar «Pausar» o al ocultar la pestaña
 
   Escenario: Previsualizar un programa

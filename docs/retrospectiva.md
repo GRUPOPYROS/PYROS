@@ -24,7 +24,7 @@ Las capturas de escritorio y tableta documentan tamaños de pantalla. Una evalua
 | Escribir la lógica del carrusel como funciones puras | Avance, pasos, bucle y motivos de pausa se probaron sin navegador; la vista solo los aplica al DOM. El E2E comprobó después las pausas con puntero, foco, botón y pestaña oculta. | Separar el estado del movimiento convirtió WCAG 2.2.2 en una prueba concreta y no en una intención. [Pruebas del inicio](../test/e2e/inicio.spec.ts) |
 | Pyro no habla solo en el inicio | Su burbuja fija abajo a la derecha taparía tarjetas y controles en móvil. En el inicio se abre solo si se pulsa y se cierra cuando el carrusel aparece o se usa. | La ayuda contextual compite por el mismo espacio que el contenido; en una pantalla con movimiento manda el contenido. |
 
-**Preguntas abiertas de la v2.** Falta ingerir las otras 17 tablas experimentales PSI con su archivo original, probar el inicio en una tableta física y con lector de pantalla, y verificar el despliegue con Docker en un equipo con el daemon operativo y `GOOGLE_CLIENT_ID` configurado.
+**Preguntas abiertas de la v2.** Las 20 tablas experimentales originales de PSI ya están ingeridas; faltan los volúmenes completos (vídeo, imágenes y datos crudos). Falta también probar el inicio en una tableta física y con lector de pantalla, y verificar el despliegue con Docker en un equipo con el daemon operativo y `GOOGLE_CLIENT_ID` configurado.
 
 ## Próxima iteración
 

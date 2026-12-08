@@ -46,10 +46,13 @@ test('RF-32 · filtrar por programa, combustible o rango de O₂ cambia la selec
   assert.throws(() => selectRuns(catalog, {...CENTRO_FILTERS, oxygen: [30, 20]}), RangeError);
 });
 
-test('RF-32 · la cobertura PSI de un programa sale del manifiesto real: solo FLEX tiene su tabla y queda parcial', () => {
+test('RF-32 · la cobertura PSI sale del manifiesto real: las tablas experimentales están integradas y cada programa queda parcial', () => {
   const all = psiStatus(inventory, manifest, '');
   assert.equal(all.length, 12);
-  assert.deepEqual(all.filter(p => p.estado !== 'pendiente').map(p => [p.programa, p.estado]), [['FLEX', 'parcial']], 'solo la tabla de PSI-69 está ingerida');
+  assert.deepEqual(all.map(p => p.estado), Array(12).fill('parcial'), 'los volúmenes completos de varios TB siguen pendientes (RF-17)');
+  const tablas = all.flatMap(p => p.investigaciones).flatMap(i => i.activos.filter(a => a.tipo === 'tabla-experimental').map(a => [i.psiId, a.estado]));
+  assert.equal(tablas.length, 18, '18 investigaciones publican tabla experimental (PSI-23 no)');
+  assert.ok(tablas.every(([, estado]) => estado === 'integrado'), JSON.stringify(tablas));
   const flex = psiStatus(inventory, manifest, 'FLEX');
   assert.deepEqual(flex.map(p => p.programa), ['FLEX']);
   assert.equal(flex[0].investigaciones[0].psiId, 'PSI-69');
@@ -108,7 +111,8 @@ test('RF-33 · la tabla PSI-69 ingerida conserva fila, unidad y fuente, y coinci
   const [table] = (await read('data/psi/tablas/PSI-69.json')).tablas;
   const entry = manifest.files.find(f => f.psiId === 'PSI-69' && f.asset === 'tabla-experimental')!;
   assert.equal(table.procedencia.sha256, entry.sha256, 'la tabla versionada es la del manifiesto');
-  assert.equal(table.filas.length, inventory.investigaciones.find(i => i.psiId === 'PSI-69')!.filasTablaExperimental);
+  assert.equal(table.filas.length, inventory.investigaciones.find(i => i.psiId === 'PSI-69')!.filasTablaExperimental! - 1, 'PSI cuenta la cabecera');
+  assert.equal(entry.bytes, 24_776, 'archivo original de PSI, en Windows-1252');
   const col = (name: string) => table.columnas.findIndex((c: {name: string}) => c.name === name);
   const row = table.filas.find((r: unknown[]) => r[col('FLEX Identifier')] === '30CAL03');
   const flex005 = runs('FLEX-005')[0];
@@ -120,9 +124,9 @@ test('RF-33 · la tabla PSI-69 ingerida conserva fila, unidad y fuente, y coinci
   assert.ok(numeric.every(c => !c.name.includes('#')), 'el contador de ensayos no se grafica');
   assert.equal(x, 'O initial ambient composition');
   assert.equal(y, 'Burning rate');
-  assert.deepEqual(unplottable.map(c => c.name), ['Droplet initial diameter', 'Visible flame extinction diameter', 'Burn time'], 'la fuente mezcla números con «�» o «~»: no se convierten');
+  assert.deepEqual(unplottable.map(c => c.name), ['Burn time'], 'la fuente mezcla números con «~»: no se convierten; «–» ya es dato ausente');
   const s = psiSeries(table, x, y);
-  assert.equal(s.n + s.missingRows.length, 275);
+  assert.equal(s.n + s.missingRows.length, 274);
   assert.ok(s.n > 240 && s.points.every(p => p.x > 0 && p.x < 1), 'fracción molar de O₂ tal como se publica');
 });
 
