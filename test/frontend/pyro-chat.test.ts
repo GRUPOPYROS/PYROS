@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
-import { parseCatalog } from '../../src/data/schema.ts';
+import { parseCatalog, parseScenarioSet } from '../../src/data/schema.ts';
 import { parseInventory } from '../../src/data/psi/inventory.ts';
 import type { TableRecord } from '../../src/data/psi/ingest.ts';
 import { answerPyro, pyroData, PYRO_SUGGESTIONS, type PyroAnswer } from '../../src/frontend/viewmodels/pyroChat.logic.ts';
@@ -13,7 +13,8 @@ const catalog = parseCatalog(await read('src/data/catalog.v2.json'));
 const inventory = parseInventory(await read('data/psi/inventario.json'));
 const tableFiles = (await readdir(new URL('data/psi/tablas/', root))).filter(f => f.endsWith('.json'));
 const tables: TableRecord[] = (await Promise.all(tableFiles.map(f => read('data/psi/tablas/' + f)))).flatMap((f: {tablas: TableRecord[]}) => f.tablas);
-const data = pyroData(catalog, inventory, tables);
+const scenarios = parseScenarioSet(await read('src/data/scenarios.json'));
+const data = pyroData(catalog, inventory, tables, scenarios);
 const NONE = {pair: null, memory: []};
 const ask = (q: string, ctx: {pair: [string, string] | null; memory: string[]} = NONE) => answerPyro(data, q, ctx);
 const all = (a: PyroAnswer) => [a.text, ...a.items.map(i => i.text), ...a.missing].join('\n');
@@ -142,4 +143,46 @@ test('RF-43 · las filas declaradas por PSI cuentan la cabecera y se distinguen 
   const t = all(ask('¿Cuántos ensayos tiene PSI-69?'));
   assert.match(t, /figura en PSI con 275 filas, contando la cabecera \(274 ensayos\)/);
   assert.match(t, /PSI-69 · tabla ingerida «PSI-69_Experimental table_FLEX\.csv»: 274 filas de datos/);
+});
+
+test('RF-49 · la comparación añade una interpretación etiquetada, prudente y con advertencia', () => {
+  const a = ask('¿Qué pasó en la comparación?', {pair: ['FLEX-005', 'FLEX-006'], memory: []});
+  const ia = a.items.filter(i => i.kind === 'INTERPRETACIÓN DE IA');
+  assert.ok(ia.length >= 1);
+  assert.match(ia.map(i => i.text).join(' '), /covariación.*Advertencia:/s);
+  assert.match(ia[0].text, /sin modelo/);
+  assert.doesNotMatch(all(a), REINTERPRETA);
+});
+
+test('RF-49 · «¿qué investigaciones sirven para la base lunar?» ordena la evidencia y señala el vacío de sólidos', () => {
+  const a = ask('¿Qué investigaciones sirven para la base lunar?');
+  assert.equal(a.status, 'respuesta');
+  assert.ok(a.items.filter(i => i.kind === 'RANKING').length >= 3);
+  const t = all(a);
+  assert.match(t, /Base lunar/i);
+  assert.match(t, /no (es )?(un )?riesgo/);
+  assert.match(t, /sólidos.*30 %/s);
+  assert.doesNotMatch(t, REINTERPRETA);
+  assert.equal(ask('¿Qué pasaría con FLEX-005 en Marte?').status, 'abstencion', 'una hipótesis sigue sin respuesta');
+  assert.equal(ask('¿Es peligroso un incendio en la base lunar?').status, 'abstencion', 'un riesgo sigue sin respuesta');
+});
+
+test('RF-47 · «¿qué investigación sirve para detectar humo?» responde con los vínculos del reto y la clasificación PYROS aparte', () => {
+  const a = ask('¿Qué investigación sirve para detectar humo?');
+  assert.equal(a.status, 'respuesta');
+  const t = all(a);
+  assert.match(t, /PSI-102.*PSI-101/s);
+  assert.match(t, /PSI-47/);
+  assert.match(t, /Clasificación de PYROS/);
+  assert.ok(a.items.some(i => i.kind === 'DATO PUBLICADO' && /spaceappschallenge/.test(i.source?.url ?? '')));
+  const sup = all(ask('¿Qué investigaciones respaldan los extintores y la supresión?'));
+  assert.match(sup, /PSI-69/);
+});
+
+test('RF-48 · «¿qué aplicaciones hay en la Tierra?» cita las tres del reto sin inventar vínculos', () => {
+  const a = ask('¿Qué aplicaciones tiene esto en la Tierra?');
+  assert.equal(a.status, 'respuesta');
+  const t = all(a);
+  for (const re of [/niebla de agua/i, /detección de humo/i, /bomberos/i]) assert.match(t, re);
+  assert.match(t, /no vincula/);
 });

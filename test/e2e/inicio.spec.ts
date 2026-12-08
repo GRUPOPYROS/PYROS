@@ -271,3 +271,21 @@ test('RF-45 · Datos PSI descarga la tabla de PSI-69 en CSV y en JSON con su pro
   expect(data.fuente.sha256).toMatch(/^[a-f0-9]{64}$/);
   expect(data.filas).toHaveLength(274);
 });
+
+test('RF-47 y RF-49 · Pyro responde sobre hábitats y controles de seguridad con fuentes e interpretación etiquetada', async ({page}) => {
+  await page.addInitScript(() => localStorage.setItem('pyros-pyro', JSON.stringify({hidden: false, voice: false, still: true, seen: ['tip-comparador']})));
+  await page.goto('/#comparador');
+  const pyro = page.getByRole('complementary', {name: 'Pyro, ayudante'});
+  await pyro.getByRole('button', {name: 'Abrir el chat de Pyro'}).click();
+  const chat = pyro.getByRole('dialog', {name: 'Pyro'});
+  const log = chat.getByRole('log', {name: 'Conversación con Pyro'});
+  await chat.getByLabel('Pregunta a Pyro').fill('¿Qué investigaciones sirven para la base lunar?');
+  await chat.getByLabel('Pregunta a Pyro').press('Enter');
+  await expect(log).toContainText('RANKING, no es un riesgo');
+  await expect(log.locator('[data-evidence="INTERPRETACIÓN DE IA"]').first()).toBeVisible();
+  await expect(log).toContainText('Ninguna tabla ingerida de materiales sólidos llega a 30 %');
+  await chat.getByLabel('Pregunta a Pyro').fill('¿Qué investigación sirve para detectar humo?');
+  await chat.getByLabel('Pregunta a Pyro').press('Enter');
+  await expect(log).toContainText('PSI-102 (SAME), PSI-101 (SAME-R)');
+  await expect(log.getByRole('link', {name: /^Fuente: Flame in Freefall/}).first()).toHaveAttribute('href', /spaceappschallenge\.org/);
+});

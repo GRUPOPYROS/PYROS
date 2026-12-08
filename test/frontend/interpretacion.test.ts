@@ -15,7 +15,7 @@ const inventory = parseInventory(await read('data/psi/inventario.json'));
 const scenarios = parseScenarioSet(await read('src/data/scenarios.json'));
 const files = (await readdir(new URL('data/psi/tablas/', root))).filter(f => f.endsWith('.json'));
 const tables: TableRecord[] = (await Promise.all(files.map(f => read('data/psi/tablas/' + f)))).flatMap((f: {tablas: TableRecord[]}) => f.tablas);
-const habitat = (id: string) => habitatInsights(rankHabitat(HABITAT_PROFILES.find(p => p.id === id)!, inventory, tables, scenarios), inventory);
+const habitat = (id: string) => habitatInsights(rankHabitat(HABITAT_PROFILES.find(p => p.id === id)!, inventory, tables, scenarios), inventory, tables);
 /** Mismo criterio que Pyro: la interpretación no atribuye causas, no predice ni valora la seguridad. */
 const CAUSAL = /\bporque\b|debido a|se debe|sugiere|implica|probablemente|significa que|demuestra|recomiend|es seguro|peligros|provoca|causa/i;
 const text = (xs: Insight[]) => xs.map(i => `${i.text} ${i.caveat}`).join('\n');
