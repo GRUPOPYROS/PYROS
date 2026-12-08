@@ -1,7 +1,7 @@
 /** RF-29 y RF-52 · Pyro, la llama astronauta. Burbujas contextuales que no se repiten y desaparecen solas, sin voz,
  * animación activa por defecto y preferencias validadas al leerlas del navegador. Pyro ayuda; nunca bloquea una tarea
  * ni afirma datos nuevos: cada texto describe una función de la interfaz que ya existe. */
-export type PyroContext = 'inicio' | 'research' | 'centro' | 'explorer' | 'ranking' | 'simulation' | 'simulation-3d' | 'scientist' | 'datos' | 'cuenta';
+export type PyroContext = 'inicio' | 'research' | 'centro' | 'explorer' | 'ranking' | 'simulation' | 'simulation-3d' | 'scientist' | 'datos' | 'cuenta' | 'pitch';
 /** `auto: false`: la burbuja solo se abre al pulsar a Pyro (en el inicio no tapa el carrusel ni sus controles, RNF-12). */
 export interface Tip { id: string; context: PyroContext; text: string; auto?: false }
 export interface PyroPrefs { hidden: boolean; still: boolean; seen: string[] }

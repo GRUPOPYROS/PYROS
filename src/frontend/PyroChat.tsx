@@ -16,7 +16,7 @@ const MAX_LOG = 40;
 
 type Msg = {id: number; role: 'user'; text: string} | {id: number; role: 'pyro'; answer: PyroAnswer};
 
-function Answer({a}: {a: PyroAnswer}) {
+export function PyroAnswerView({a}: {a: PyroAnswer}) {
   return <div className={'pyro-msg from-pyro' + (a.status === 'abstencion' ? ' is-abstention' : '')}>
     <p className="pyro-head">{a.text}</p>
     {a.items.length > 0 && <ul className="pyro-items">{a.items.map((it, i) => <li key={i}>
@@ -27,11 +27,15 @@ function Answer({a}: {a: PyroAnswer}) {
   </div>;
 }
 
+export function usePyroData(catalog: Catalog) {
+  return useMemo(() => pyroData(catalog, inventory, tables, scenarios), [catalog]);
+}
+
 export default function PyroChat({catalog, pair, tip, inputRef}: {
   catalog: Catalog; pair: [string, string] | null; tip: string | null;
   inputRef: RefObject<HTMLInputElement | null>;
 }) {
-  const data = useMemo(() => pyroData(catalog, inventory, tables, scenarios), [catalog]);
+  const data = usePyroData(catalog);
   const [log, setLog] = useState<Msg[]>([]);
   const [question, setQuestion] = useState('');
   const memory = useRef<string[]>([]);
@@ -58,7 +62,7 @@ export default function PyroChat({catalog, pair, tip, inputRef}: {
       <div className="pyro-msg from-pyro"><p>Pregúntame por las corridas, programas, investigaciones y tablas de la NASA. Solo te digo lo que muestran los datos, con su fuente; no interpreto causas ni riesgos.</p></div>
       {log.map(m => m.role === 'user'
         ? <div key={m.id} className="pyro-msg from-user"><p>{m.text}</p></div>
-        : <Answer key={m.id} a={m.answer}/>)}
+        : <PyroAnswerView key={m.id} a={m.answer}/>)}
     </div>
     <div className="pyro-suggest" role="group" aria-label="Preguntas sugeridas">
       {PYRO_SUGGESTIONS.map(s => <button key={s} type="button" className="chip" onClick={() => send(s)}>{s}</button>)}
