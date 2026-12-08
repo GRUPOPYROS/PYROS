@@ -127,3 +127,6 @@ Archivos: `model` = `test/sim-engine/model.test.ts`, `catalog` = `test/frontend/
 | RNF-12 | Usar PYROS en cualquier pantalla | e2e: «RNF-12 · sin desplazamiento horizontal, cabecera sin solapes y controles táctiles de 44 px de 320 a 2560 px» (incluye el inicio) y «RNF-12 · inicio de 320 a 2560 px: Pyro no abre su burbuja sobre el carrusel…»; unitaria: `test/frontend/tema-pyro.test.ts` (ayuda del inicio sin apertura automática) |
 | RNF-09 | Consultar la salud del servicio | api: «/api/health informa almacén, IA… con encabezados de seguridad» (log con ruta y estado, sin correo ni token) |
 
+
+## RF-42 · Experiencia centrada en NASA
+Navegación principal: Investigaciones, Análisis SI y Simulador. El modo jurado se retira del producto; sus enlaces antiguos abren el simulador normal. Las herramientas de consulta se agrupan bajo su sección. El inicio explica explorar, resumir, clasificar e interpretar con fuentes. Diseño Glaciar accesible, adaptable y con movimiento reducido.

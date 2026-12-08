@@ -3,7 +3,7 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 
 const TIPS = ['tip-inicio', 'tip-comparador', 'tip-centro', 'tip-explorador', 'tip-escenarios', 'tip-camaras', 'tip-3d', 'tip-jurado', 'tip-ia', 'tip-datos', 'tip-cuenta'];
-const MODULES = ['Comparador', 'Centro SI', 'Explorador', 'Escenarios', 'Simulación', 'AI Scientist', 'Datos PSI', 'Cuenta'] as const;
+const MODULES = ['Investigaciones', 'Análisis SI', 'Simulador'] as const;
 
 async function open(browser: Browser, width: number, touch: boolean): Promise<Page> {
   const ctx = await browser.newContext({viewport: {width, height: 900}, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce', baseURL: 'http://127.0.0.1:4173'});
@@ -69,7 +69,7 @@ test('RNF-12 · sin desplazamiento horizontal, cabecera sin solapes y controles 
       if (width >= 1280) expect.soft(l.hidden, `${width} px: módulos fuera de la navegación`).toEqual([]);
     }
     // En pantallas menores la navegación se desplaza y deja a la vista el módulo activo.
-    await go(page, 'Cuenta');
+    await go(page, 'Análisis SI');
     const active = await page.locator('.app-bar nav button[aria-current]').boundingBox();
     const nav = await page.locator('.app-bar nav').boundingBox();
     expect.soft(active && nav && active.x >= nav.x - 1 && active.x + active.width <= nav.x + nav.width + 1, `${width} px: módulo activo visible`).toBe(true);
@@ -85,7 +85,7 @@ test('RNF-12 · sin desplazamiento horizontal, cabecera sin solapes y controles 
     const t = await smallTargets(phone);
     report.push(...t.small.map(s => `${m}: ${s}`), ...t.zoom.map(z => `${m}: campo de menos de 16 px «${z}»`));
   }
-  await go(phone, 'Simulación');
+  await go(phone, 'Simulador');
   await phone.getByRole('button', {name: 'Laboratorio 3D'}).click();
   await expect(phone.locator('.lab3d .modes')).toBeVisible({timeout: 20_000});
   const t3 = await smallTargets(phone);

@@ -16,7 +16,7 @@ Proyecto final de **Programación Asistida de Aplicaciones, USFQ**, de Paula Gal
 
 ## Abrir la demo
 
-**Con el ZIP de la entrega.** Instala Node.js 22.17 o posterior, extrae todo el ZIP y abre `ABRIR-PYROS.cmd` en Windows. En otros sistemas, ejecuta `node scripts/servir.mjs` desde la carpeta extraída. Con el servidor en marcha, abre la dirección local. Los datos, imágenes, tipografía y páginas de evidencia vienen en el paquete. [Inicio](http://127.0.0.1:4173/) · [Entrar directamente al modo jurado](http://127.0.0.1:4173/#jurado) · [Comparador](http://127.0.0.1:4173/#comparador)
+**Con el ZIP de la entrega.** Instala Node.js 22.17 o posterior, extrae todo el ZIP y abre `ABRIR-PYROS.cmd` en Windows. En otros sistemas, ejecuta `node scripts/servir.mjs` desde la carpeta extraída. Con el servidor en marcha, abre la dirección local. Los datos, imágenes, tipografía y páginas de evidencia vienen en el paquete. [Inicio](http://127.0.0.1:4173/) · [Análisis SI](http://127.0.0.1:4173/#centro) · [Comparador](http://127.0.0.1:4173/#comparador)
 
 **Desde GitHub.** Con Node.js 22.17 o posterior, abre una terminal y ejecuta estos comandos. La rama `main` contiene la versión integrada. [Estado de publicación y revisión](docs/entrega.md)
 
@@ -28,7 +28,7 @@ npm run build
 node scripts/servir.mjs
 ```
 
-Abre **http://127.0.0.1:4173/**: verás el inicio con el carrusel de programas. Pulsa **Modo jurado** para el reto. Cada módulo tiene su enlace (`#comparador`, `#explorar`, `#centro`, `#simulacion`, `#laboratorio-3d`, `#ia`, `#datos`, `#cuenta`), y un programa se puede indicar después de una barra: `#explorar/FLEX`. La primera instalación con `npm ci` necesita acceso al registro de paquetes. Una vez compilada la aplicación, el servidor solo requiere Node. Para editar con recarga automática, ejecuta `npm run dev` y abre la dirección que Vite imprima en la terminal.
+Abre **http://127.0.0.1:4173/**: verás el inicio con el carrusel de programas. Pulsa **Analizar evidencia** para consultar resúmenes, clasificaciones y fuentes. Cada módulo tiene su enlace (`#comparador`, `#explorar`, `#centro`, `#simulacion`, `#laboratorio-3d`, `#ia`, `#datos`, `#cuenta`), y un programa se puede indicar después de una barra: `#explorar/FLEX`. La primera instalación con `npm ci` necesita acceso al registro de paquetes. Una vez compilada la aplicación, el servidor solo requiere Node. Para editar con recarga automática, ejecuta `npm run dev` y abre la dirección que Vite imprima en la terminal.
 
 ## Presentación de 90 segundos
 

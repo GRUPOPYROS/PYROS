@@ -13,9 +13,10 @@ test('RF-29 · con la voz activada, Pyro no habla antes del primer gesto y sí d
   await expect(pyro.locator('.pyro-bubble')).toBeVisible();
   // La política de reproducción automática exige un gesto: la primera burbuja se muestra, pero no se lee.
   expect(await page.evaluate(() => (window as unknown as {__voz: string[]}).__voz)).toEqual([]);
-  await page.getByRole('navigation', {name: 'Módulos'}).getByRole('button', {name: 'Escenarios'}).click();
+  await page.getByRole('navigation', {name: 'Módulos'}).getByRole('button', {name: 'Análisis SI', exact: true}).click();
+  await page.getByRole('button', {name: 'Clasificar evidencia', exact: true}).click();
   await expect(pyro.locator('.pyro-bubble')).toContainText('no riesgo');
-  await expect.poll(() => page.evaluate(() => (window as unknown as {__voz: string[]}).__voz)).toEqual([expect.stringContaining('no riesgo')]);
+  await expect.poll(() => page.evaluate(() => (window as unknown as {__voz: string[]}).__voz)).toEqual(expect.arrayContaining([expect.stringContaining('no riesgo')]));
 });
 
 test('RF-26 · sin GOOGLE_CLIENT_ID, Cuenta lo explica sin botón de Google y PYROS sigue funcionando sin cuenta', async ({page}) => {
@@ -29,10 +30,10 @@ test('RF-26 · sin GOOGLE_CLIENT_ID, Cuenta lo explica sin botón de Google y PY
   });
   await page.addInitScript(() => localStorage.setItem('pyros-pyro', JSON.stringify({hidden: true, voice: false, still: true, seen: []})));
   await page.goto('/#comparador');
-  await page.getByRole('navigation', {name: 'Módulos'}).getByRole('button', {name: 'Cuenta'}).click();
+  await page.goto('/#cuenta');
   await expect(page.getByRole('status').filter({hasText: 'falta configurar GOOGLE_CLIENT_ID'})).toBeVisible();
   await expect(page.getByRole('heading', {name: 'Iniciar sesión'})).toHaveCount(0);
   expect(google, 'no se carga Google Identity Services').toEqual([]);
-  await page.getByRole('navigation', {name: 'Módulos'}).getByRole('button', {name: 'Comparador'}).click();
+  await page.goto('/#comparador');
   await expect(page.getByRole('heading', {name: 'Comparador de corridas'})).toBeVisible();
 });

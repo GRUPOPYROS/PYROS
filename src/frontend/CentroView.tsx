@@ -230,8 +230,8 @@ export default function CentroView({catalog, scenarios, server, program = ''}: {
   const chat = useScientistChat(server);
   const ia = server.config?.ia;
   return <main id="main" className="wrap centro">
-    <div className="page-title"><div><span className="eyebrow">NASA Space Apps · Flame in Freefall · SI = inteligencia artificial</span><h1>Centro de inteligencia SI</h1>
-      <p>Elige evidencia y todo el panel se actualiza a la vez: valores con fuente, gráficas, ensayos comparables, tres clasificaciones separadas, la interpretación verificada y la escena 3D. Lo que no está publicado o ingerido aparece como pendiente, nunca como dato.</p></div></div>
+    <div className="page-title"><div><span className="eyebrow">Evidencia de combustión · Inteligencia artificial</span><h1>Comprende los hallazgos</h1>
+      <p>Selecciona un programa para leer su resumen, comparar ensayos y consultar sus fuentes. Las gráficas y clasificaciones se actualizan con tu selección.</p></div></div>
     <p className="centro-status" role="status">
       <span>{catalog.runs.length} corridas publicadas</span><span>{inventory.investigaciones.length} investigaciones PSI · {plural(manifest.files.length, 'archivo ingerido', 'archivos ingeridos')}</span>
       <span>SI: {server.checking ? 'comprobando el servidor…' : server.online ? `servidor de PYROS · ${ia?.proveedor ?? 'modo evidencia, sin modelo configurado'}` : 'sin servidor · resumen determinista con fuentes'}</span>
@@ -239,21 +239,21 @@ export default function CentroView({catalog, scenarios, server, program = ''}: {
     <div className="centro-grid">
       <Filters vm={vm} catalog={catalog}/>
       <div className="centro-main">
+        <section className="panel centro-si" aria-labelledby="centro-si"><div className="panel-top"><h2 id="centro-si">Interpretación SI</h2></div>
+          <h3 className="centro-sub">Resumen de la selección</h3>
+          <Summary items={vm.summary}/>
+          <h3 className="centro-sub">Pregunta sobre estos hallazgos <EvidenceTag kind="INTERPRETACIÓN DE IA"/></h3>
+          {server.online ? <ScientistConversation server={server} vm={chat} label="Conversación del Centro SI"
+            suggestions={[...(vm.question ? [vm.question] : []), '¿Qué riesgo de incendio hay en la ISS?']}/>
+            : <p className="notice" role="status">{server.checking ? 'Comprobando el servidor de PYROS…' : 'Sin servidor de PYROS: la interpretación con recuperación, modelo abierto propio y verificación no está disponible en esta copia. El resumen anterior es determinista y cita cada fuente; «AI Scientist» ofrece la consulta local.'}</p>}
+          <p className="body-note">La SI interpreta la evidencia recuperada; si no basta, se abstiene y dice qué falta. Una respuesta verificada automáticamente no es una certificación ni una garantía de seguridad.</p>
+        </section>
         <section className="panel" aria-labelledby="centro-tabla"><div className="panel-top"><h2 id="centro-tabla">Valores publicados</h2><EvidenceTag kind="DATO PUBLICADO"/></div><EvidenceTable vm={vm} catalog={catalog}/></section>
         <section className="panel" aria-labelledby="centro-graficas"><div className="panel-top"><h2 id="centro-graficas">Gráficas</h2></div>
           {vm.runs.length ? <><ScatterPanel vm={vm} catalog={catalog}/><D2Panel vm={vm} catalog={catalog}/></> : <p className="body-note">Sin corridas seleccionadas: no hay nada que graficar.</p>}</section>
         <PsiPanel vm={vm}/>
         <section className="panel" aria-labelledby="centro-comparables"><div className="panel-top"><h2 id="centro-comparables">Ensayos comparables</h2></div><ComparablePanel vm={vm}/></section>
         <section className="panel" aria-labelledby="centro-clasif"><div className="panel-top"><h2 id="centro-clasif">Clasificaciones</h2><small className="counter">similitud ≠ cobertura ≠ riesgo</small></div><RankingPanels vm={vm}/></section>
-        <section className="panel centro-si" aria-labelledby="centro-si"><div className="panel-top"><h2 id="centro-si">Interpretación SI</h2></div>
-          <h3 className="centro-sub">Resumen de la selección</h3>
-          <Summary items={vm.summary}/>
-          <h3 className="centro-sub">Preguntar a AI Scientist <EvidenceTag kind="INTERPRETACIÓN DE IA"/></h3>
-          {server.online ? <ScientistConversation server={server} vm={chat} label="Conversación del Centro SI"
-            suggestions={[...(vm.question ? [vm.question] : []), '¿Qué riesgo de incendio hay en la ISS?']}/>
-            : <p className="notice" role="status">{server.checking ? 'Comprobando el servidor de PYROS…' : 'Sin servidor de PYROS: la interpretación con recuperación, modelo abierto propio y verificación no está disponible en esta copia. El resumen anterior es determinista y cita cada fuente; «AI Scientist» ofrece la consulta local.'}</p>}
-          <p className="body-note">La SI interpreta la evidencia recuperada; si no basta, se abstiene y dice qué falta. Una respuesta verificada automáticamente no es una certificación ni una garantía de seguridad.</p>
-        </section>
         <RecommendationPanel server={server} scenario={vm.scenario} weights={DEFAULT_WEIGHTS}/>
         <Scene vm={vm} catalog={catalog} scenarios={scenarios}/>
       </div>

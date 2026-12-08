@@ -21,7 +21,7 @@ export function parseHash(hash: string): Route {
   let text: string;
   try { text = decodeURIComponent(hash.replace(/^#/, '')); } catch { return HOME; }
   const [slug = '', rawProgram = ''] = text.split('/');
-  if (slug === 'jurado') return {...HOME, page: 'simulation', jury: true};
+  if (slug === 'jurado') return {...HOME, page: 'simulation', jury: false};
   if (slug === 'laboratorio-3d') return {...HOME, page: 'simulation', view3d: true};
   const page = BY_SLUG.get(slug);
   if (!page) return HOME;
@@ -29,7 +29,7 @@ export function parseHash(hash: string): Route {
   return {page, program, jury: false, view3d: false};
 }
 export function toHash(r: Route): string {
-  if (r.jury) return '#jurado';
+  if (r.jury) return '#simulacion';
   if (r.page === 'simulation' && r.view3d) return '#laboratorio-3d';
   return '#' + SLUGS[r.page] + (r.program ? '/' + r.program : '');
 }

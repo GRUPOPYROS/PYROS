@@ -14,8 +14,9 @@ import { RankingView } from './RankingView';
 import { ExplorerView } from './ExplorerView';
 import { runsAsExperiments } from '../data/adapter';
 import { useServer } from './viewmodels/useServer';
-import { ScientistChat } from './ScientistChat';
 import { AccountView } from './AccountView';
+import { ScientistChat } from './ScientistChat';
+
 import { Icon } from './Icon';
 import { BrandMark } from './Brand';
 const PsiDataView = lazy(() => import('./PsiDataView'));
@@ -41,9 +42,9 @@ const heroSource = 'https://www.nasa.gov/image-article/studying-flames-micrograv
 /** RF-38 · La ruta vive en el hash (#explorar, #datos/FLEX, #jurado…); ?jurado se mantiene por compatibilidad. */
 function initialRoute(): Route {
   const route = parseHash(location.hash);
-  return new URLSearchParams(location.search).has('jurado') ? {...route, page: 'simulation', jury: true} : route;
+  return new URLSearchParams(location.search).has('jurado') ? {...route, page: 'simulation', jury: false} : route;
 }
-const names = {research:'Comparador', centro:'Centro SI', explorer:'Explorador', ranking:'Escenarios', simulation:'Simulación', scientist:'AI Scientist', datos:'Datos PSI', cuenta:'Cuenta'};
+const names = {research:'Comparar ensayos', centro:'Análisis SI', explorer:'Investigaciones', ranking:'Clasificar evidencia', simulation:'Simulador', scientist:'Consultar IA', datos:'Archivos PSI', cuenta:'Cuenta'};
 function Logo() {
   return <span className="brand"><BrandMark/>PYROS</span>;
 }
@@ -139,8 +140,8 @@ export default function App() {
   const pyroContext:PyroContext=jury?'jury':page==='simulation'&&simView==='3d'?'simulation-3d':page;
   /** Cambia de ruta y la deja en el hash: atrás y adelante del navegador, y los enlaces compartidos, abren el mismo módulo. */
   function show(next:Route,replace=false){const hash=toHash(next);if(location.hash!==hash)window.history[replace?'replaceState':'pushState'](null,'',hash);setRoute(next);}
-  const go:Go=(dest,opts={})=>{show({page:dest,jury:!!opts.jury,program:opts.program??'',view3d:!!opts.view3d});setOverlay(null);window.scrollTo({top:0});};
-  const navigate=(dest:Page,isJury=false)=>go(dest,{jury:isJury});
+  const go:Go=(dest,opts={})=>{show({page:dest,jury:false,program:opts.program??'',view3d:!!opts.view3d});setOverlay(null);window.scrollTo({top:0});};
+  const navigate=(dest:Page)=>go(dest);
   const setSimView=(v:'2d'|'3d')=>show({...route,view3d:v==='3d'},true);
   useEffect(()=>{
     const sync=()=>{const next=parseHash(location.hash);setRoute(r=>toHash(r)===toHash(next)?r:next);setOverlay(null);};
@@ -150,9 +151,11 @@ export default function App() {
   function open(rec:Experiment,sourceId=rec.sources[0]?.id){if(sourceId)setOverlay({recordId:rec.id,sourceId})}
   const sourceRecord=typeof overlay==='object' && overlay ? records.find(r=>r.id===overlay.recordId) : undefined;
   const citation=sourceRecord && typeof overlay==='object' && overlay ? sourceRecord.sources.find(s=>s.id===overlay.sourceId) : undefined;
-  return <div className="pyros" data-page={page}><a className="skip" href="#main">Saltar al contenido</a><header className="app-bar"><div className="bar-inner wrap"><button className="logo-btn" aria-label="PYROS, inicio" aria-current={page==='inicio'?'page':undefined} onClick={()=>navigate('inicio')}><Logo/></button><nav ref={navRef} aria-label="Módulos">{(['research','centro','explorer','ranking','simulation','scientist','datos','cuenta'] as const).map((dest,i)=><button key={dest} aria-current={page===dest?'page':undefined} onClick={()=>navigate(dest)}><Icon name={(['chart','grid','layers','filter','orbit','spark','data','user'] as const)[i]}/>{names[dest]}</button>)}</nav><button className="notebook-btn" title="Cuaderno" onClick={()=>setOverlay('notebook')}><Icon name="book"/><span>Cuaderno</span>{history.length>0&&<small>{history.length}</small>}</button><button className="notebook-btn prefs-btn" popoverTarget="preferencias" aria-label="Preferencias: tema y Pyro" title="Preferencias"><Icon name="sliders"/></button></div></header>
+  return <div className="pyros" data-page={page}><a className="skip" href="#main">Saltar al contenido</a><header className="app-bar"><div className="bar-inner wrap"><button className="logo-btn" aria-label="PYROS, inicio" aria-current={page==='inicio'?'page':undefined} onClick={()=>navigate('inicio')}><Logo/></button><nav ref={navRef} aria-label="Módulos">{(['explorer','centro','simulation'] as const).map((dest,i)=><button key={dest} aria-current={(page===dest || dest==='explorer'&&['datos','research'].includes(page) || dest==='centro'&&['ranking','scientist'].includes(page))?'page':undefined} onClick={()=>navigate(dest)}><Icon name={(['layers','spark','orbit'] as const)[i]}/>{names[dest]}</button>)}</nav><button className="notebook-btn" title="Cuaderno" onClick={()=>setOverlay('notebook')}><Icon name="book"/><span>Cuaderno</span>{history.length>0&&<small>{history.length}</small>}</button><button className="notebook-btn prefs-btn" popoverTarget="preferencias" aria-label="Preferencias: tema y Pyro" title="Preferencias"><Icon name="sliders"/></button></div></header>
+    {['explorer','datos','research'].includes(page)&&<nav className="section-nav wrap" aria-label="Herramientas de investigación">{(['explorer','datos','research'] as const).map(dest=><button key={dest} className="btn quiet" aria-current={page===dest?'page':undefined} onClick={()=>navigate(dest)}>{dest==='explorer'?'Ensayos':names[dest]}</button>)}</nav>}
+    {['centro','ranking','scientist'].includes(page)&&<nav className="section-nav wrap" aria-label="Herramientas de análisis">{(['centro','ranking','scientist'] as const).map(dest=><button key={dest} className="btn quiet" aria-current={page===dest?'page':undefined} onClick={()=>navigate(dest)}>{names[dest]}</button>)}</nav>}
     {page==='inicio'&&<InicioView catalog={catalog} go={go}/>}
-    {page==='research'&&<main id="main" className="wrap research"><section className="research-hero"><div className="hero-copy"><span className="eyebrow"><span className="pulse"/> Laboratorio de combustión</span><h1>Fuego en <em>microgravedad.</em></h1><p>Compara experimentos de la NASA y descubre qué sucede con una llama cuando cambia la gravedad.</p><button className="btn primary jury" onClick={()=>navigate('simulation',true)}><Icon name="play" size={13}/> Modo jurado <span aria-hidden="true">/</span><small>Predice y comprueba</small></button></div><div className="hero-visual"><img src="./media/flame-design.png" alt="Llama esférica con puntos brillantes de hollín en el experimento Flame Design de la ISS."/><i className="reticle r1"/><i className="reticle r2"/><a href={heroSource} target="_blank" rel="noreferrer">Flame Design · ISS, 2020 · NASA <Icon name="out" size={11}/></a></div></section>
+    {page==='research'&&<main id="main" className="wrap research"><section className="research-hero"><div className="hero-copy"><span className="eyebrow"><span className="pulse"/> Laboratorio de combustión</span><h1>Fuego en <em>microgravedad.</em></h1><p>Compara experimentos de la NASA y descubre qué sucede con una llama cuando cambia la gravedad.</p><button className="btn primary" onClick={()=>navigate('centro')}>Analizar esta evidencia <Icon name="arrow"/></button></div><div className="hero-visual"><img src="./media/flame-design.png" alt="Llama esférica con puntos brillantes de hollín en el experimento Flame Design de la ISS."/><i className="reticle r1"/><i className="reticle r2"/><a href={heroSource} target="_blank" rel="noreferrer">Flame Design · ISS, 2020 · NASA <Icon name="out" size={11}/></a></div></section>
       <div className="section-heading"><div><span className="eyebrow"><span className="micro-rule"/> NASA Research Center</span><h2>Comparador de corridas</h2></div><div className="row-actions"><button className="btn quiet" onClick={()=>setOverlay('catalog')}><Icon name="filter"/> Catálogo <span className="n-count">{records.length}</span></button><button className="btn outline" disabled={loading||saving} onClick={save}><Icon name="save"/>{saving?'Guardando…':'Guardar comparación'}</button></div></div>
       {(notice||loading)&&<p className="notice" role="status">{notice||(loading?'Abriendo cuaderno…':'')}</p>}
       <div className="pair-grid"><Selector slot="A" record={a} change={id=>choose(id,'A')} open={open}/><Selector slot="B" record={b} change={id=>choose(id,'B')} open={open}/></div>
@@ -164,6 +167,7 @@ export default function App() {
     {page==='ranking'&&<RankingView catalog={catalog} set={scenarios} server={server}/>}
     {page==='scientist'&&(server.online?<ScientistChat server={server}/>:<Scientist a={a} b={b} openRef={setOverlay} checking={server.checking}/>)}
     {page==='datos'&&<Suspense fallback={<main id="main" className="wrap"><p role="status">Cargando el inventario PSI…</p></main>}><PsiDataView program={program}/></Suspense>}
+
     {page==='cuenta'&&<AccountView server={server}/>}
     {page==='simulation'&&<main id="main" className="sim-host wrap">
       {!jury&&<div className="segment sim-switch" role="group" aria-label="Vista de simulación"><button aria-pressed={simView==='2d'} onClick={()=>setSimView('2d')}>Cámaras 2D</button><button aria-pressed={simView==='3d'} onClick={()=>setSimView('3d')}>Laboratorio 3D</button></div>}

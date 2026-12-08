@@ -461,3 +461,15 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-
 @media(max-width:860px){.orbita-hero{grid-template-columns:1fr}.orbita-visual{width:min(72%,340px)}.modulos-grid{grid-template-columns:1fr}}
 @media(max-width:580px){.orbita-word{font-size:clamp(54px,16vw,80px)}.orbita-lead{margin:16px 0 20px;font-size:16px}.orbita-actions .btn{flex:1 1 auto}.btn.orbita-jury{flex-basis:100%}.orbita-facts dd{font-size:28px}.programas-ctrl{width:100%}.programas-ctrl .btn{flex:1}.prog-detail{padding:16px}}
 @media(pointer:coarse){.pyros .programas-ctrl .icon-only{width:44px;height:44px}.pyros .programas-ctrl .btn{min-height:44px}}
+
+/* RF-42 · Glaciar: jerarquía tranquila compartida por todas las vistas. */
+:root{--display:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--body:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.wrap{max-width:1280px}.bar-inner{gap:28px}.brand{font-size:25px}.app-bar nav{gap:28px}
+.section-nav{display:flex;gap:8px;flex-wrap:wrap;padding-block:16px;border-bottom:1px solid var(--line-soft)}
+.section-nav [aria-current]{background:var(--panel-alt);color:var(--link)}
+.btn{border-radius:12px}.panel{border-radius:18px}.page-title h1{letter-spacing:-.035em}
+.orbita-hero{grid-template-columns:1fr;text-align:center;padding-block:56px 28px}.orbita-copy{max-width:760px;margin:auto}.orbita-word{justify-content:center;font-size:clamp(64px,9vw,108px);letter-spacing:.025em;align-items:center}.orbita-lead{max-width:660px;margin:24px auto;font-size:19px;line-height:1.6}.orbita-actions{justify-content:center}.orbita-visual{display:none}.orbita-facts{justify-content:center;margin-top:28px}.orbita-facts dd{font-size:28px}
+.research-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;padding:24px 0 32px}.research-steps p{margin:0;display:grid;gap:8px;font-size:14px;color:var(--sub)}.research-steps strong{color:var(--ink);font-weight:600}.research-steps span{line-height:1.6}
+.programas-head h2,.orbita-modulos>h2{font-size:clamp(24px,3vw,32px);line-height:1.25;letter-spacing:-.035em}.prog-card{border-radius:18px;padding:22px;background:var(--panel);min-height:195px}.prog-id{font-family:var(--body);letter-spacing:-.025em}.prog-preview{border-radius:18px;box-shadow:0 16px 40px var(--shadow)}.prog-detail{border-radius:20px}.orbita-modulos{margin-top:48px;padding-bottom:64px}.modulo{padding:26px}.modulo h3{font-size:22px}.modulo p{line-height:1.7}.modulo-visual{height:140px}.modulos-grid>.modulo:nth-child(3){order:-2}.modulos-grid>.modulo:nth-child(2){order:-1}
+@media(max-width:680px){.research-steps{grid-template-columns:1fr;gap:16px}.orbita-hero{padding-top:30px}.orbita-lead{font-size:17px}.bar-inner{gap:12px}.app-bar nav{gap:18px}.orbita-facts{flex-wrap:wrap}.section-nav .btn{font-size:13px}.modulos-grid{grid-template-columns:1fr}}
+.notebook-btn.prefs-btn{margin-left:0}

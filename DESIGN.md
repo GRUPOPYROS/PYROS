@@ -121,3 +121,6 @@ Una llama ondulando siempre sería decoración continua sobre algo que está sie
 **Pendiente:**
 - probar con un lector de pantalla real y en un iPad físico;
 - escuchar la voz de Pyro en un navegador real (en el E2E, `speechSynthesis` está simulado).
+
+## Revisión NASA · RF-42
+La experiencia usa la propuesta Glaciar: neutros claros (60), superficies y enlaces fríos (30), acentos cálidos (10). El tema oscuro conserva sus tokens originales. Tipografía de sistema, tarjetas de 18 px y contenido con mayor separación. Navegación principal de tres secciones; las herramientas secundarias tienen navegación contextual. Inicio conserva logo animado, carrusel continuo, vista previa y detalle accesibles. Análisis SI presenta el resumen antes de tablas y gráficas. El modo jurado ya no se ofrece; sus enlaces antiguos abren el simulador normal. Cuenta conserva su ruta para no romper integraciones de persistencia pero sale de la navegación principal.
