@@ -195,6 +195,8 @@ test('RF-30 · el laboratorio 3D dibuja un laboratorio completo con la llama en 
   await expect(lab.locator('.legend3d')).toContainText('ley d² con la tasa publicada de 0,48 mm²/s');
   await expect(lab.locator('.legend3d')).toContainText('el catálogo publica 6,34 s');
   await expect(lab.locator('.legend3d')).toContainText('el catálogo no reporta el tamaño de la llama');
+  // RF-25 · La tabla de FLEX (PSI-69) está ingerida: el aviso remite a sus gráficas en Análisis SI.
+  await expect(lab).toContainText('tablas experimentales PSI ingeridas de FLEX (PSI-69) se grafican en Análisis SI');
   await lab.getByText(/Equipo y sensores \(\d+\)/).click();
   await expect(lab.getByText(/Cámara de combustión con ventanas\./)).toBeVisible();
   await lab.getByRole('button',{name:'Pausar'}).click();

@@ -14,8 +14,15 @@ import { STEPS_PER_SECOND, sampleField } from './model';
 import { BODIES, MODE_LABELS, RANGES, editScene, flowArrow, fmt, measurementNumber, gravityArrow, sceneFromRun, sceneFromScenario, toEngineConditions, type BodyId, type EditableKey, type Param, type SceneState } from './scene3d.logic';
 import { frameDelta, dropletBurn, flameExtent, flamePalette, labEquipment, labViews } from './lab3d.logic';
 import { buildLab, type LabScene, type ViewId } from './lab3d.scene';
+import inventoryData from '../../data/psi/inventario.json';
+import manifestData from '../../data/psi/manifest.json';
 
 const SNAPSHOT_TICK = 5 * STEPS_PER_SECOND;
+/** Tablas experimentales PSI ingeridas del programa de una corrida («Saffire» → SAFFIRE), según el manifiesto de ingesta. */
+function ingestedTables(program: string): string[] {
+  const ids = new Set(inventoryData.investigaciones.filter(i => i.programa.toUpperCase() === program).map(i => i.psiId));
+  return [...new Set(manifestData.files.filter(f => f.asset === 'tabla-experimental' && ids.has(f.psiId)).map(f => f.psiId))];
+}
 /** Tamaño de la muestra respecto al publicado: todo se dibuja a escala real (1 unidad = 10 cm). */
 export function sampleNote(sample: SceneState['sample'], run: Run | undefined): string {
   if (sample === 'gota') { const d = measurementNumber(run, 'initialDiameter'); return d ? `gota a escala real de ${fmt(d)} mm (diámetro inicial publicado)` : 'gota esquemática de 2 mm (diámetro no reportado)'; }
@@ -212,6 +219,12 @@ export default function Lab3D({catalog, scenarios, runId, title = 'Laboratorio 3
   const snapshot = useMemo(() => sampleField(toEngineConditions(state), state.gravity.value ?? 0, SNAPSHOT_TICK), [state]);
   const burn = state.sample === 'gota' ? dropletBurn(run, 0) : null;
   const size = flameExtent(state, run, null), palette = flamePalette(run);
+  const program = run ? (catalog.investigations.find(i => i.id === run.investigationId)?.program ?? run.investigationId).toUpperCase() : '';
+  const tables = useMemo(() => program ? ingestedTables(program) : [], [program]);
+  // RF-25 · Antes decía que ninguna tabla estaba ingerida; FLEX (PSI-69) y Saffire (PSI-98 a PSI-100) sí lo están.
+  const tablesNote = !run ? 'una plantilla no tiene tabla experimental.'
+    : tables.length ? `las tablas experimentales PSI ingeridas de ${program} (${tables.join(', ')}) se grafican en Análisis SI, pestaña «Datos y gráficas», y se descargan en «Datos PSI».`
+    : `ninguna tabla experimental PSI de ${program} está ingerida todavía (ver «Datos PSI»).`;
   const label = `Escena 3D: laboratorio completo en ${BODIES[state.body].label}, ${platform}, ${state.sample === 'tejido' ? 'túnel de flujo' : 'cámara de combustión'} con ${note}. ${snapshot.extinguished ? 'Sin llama: oxígeno por debajo del umbral educativo.' : `Llama en volumen del motor educativo, relación alto/ancho ${snapshot.aspect.toFixed(2)} en t = 5 s.`}`;
   const panels = <>
     <HudPanel title="Misión" className="hud-mision">
@@ -253,6 +266,6 @@ export default function Lab3D({catalog, scenarios, runId, title = 'Laboratorio 3
       <thead><tr><th>Parámetro</th><th>Valor</th><th>Origen</th><th>Fuente</th></tr></thead>
       <tbody><ParamRow label="Gravedad" p={state.gravity}/><ParamRow label="Oxígeno" p={state.oxygen}/><ParamRow label="Presión" p={state.pressure}/><ParamRow label="Flujo de aire" p={state.flow}/></tbody></table></div>
     <details><summary>Equipo y sensores ({equipment.length}) · geometría esquemática</summary><ul>{equipment.map(s => <li key={s.id}><EvidenceTag kind={s.kind}/> {s.label}. {s.note}</li>)}</ul></details>
-    <p className="body-note">Gráficas del ensayo: {run ? `ninguna tabla experimental PSI de ${run.investigationId} está ingerida todavía (ver «Datos PSI»); cuando se ingiera, sus columnas se podrán graficar desde allí.` : 'una plantilla no tiene tabla experimental.'}</p>
+    <p className="body-note">Gráficas del ensayo: {tablesNote}</p>
   </section>;
 }
