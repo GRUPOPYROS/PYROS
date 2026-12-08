@@ -1066,3 +1066,50 @@ Verificación: lint y build correctos; 188/188 pruebas unitarias. Inicio y Centr
 **Ajuste de RF-31.** En la suite completa, la prueba RF-31 falló en escritorio y tableta: exigía que cada panel cupiera entero en el marco, y la consola ahora se desplaza dentro de su columna. La prueba comprueba ahora que la consola entera cabe en el marco y que cada panel empieza dentro de él. Resultado: 81 pasan, 3 omitidas y 2 fallos de RF-31; después del ajuste, RF-31, RNF-16 y el respaldo sin WebGL pasan en ambos proyectos (6/6).
 
 **Revisión humana.** Pendiente: revisión cruzada de Paula o Sebastián, y probar el HUD en una tableta física.
+
+## 2026-12-08 · Claude Code · Análisis SI fácil de leer, Pyro responde lo general y versión 2.1 (RF-53 y RF-54, rama `feat/analisis-amigable`)
+
+**Instrucción.** Sebastián: «haz todo lo que falta para que el proyecto quede completo; mejora el aspecto de la comparación, el resumen y la interpretación de la IA, hazlo más fácil de usar, y mejora las respuestas de Pyro, que no responde muy bien a todo».
+
+**Qué encontró el agente.**
+- Análisis SI mostraba todo en una sola página: unos 12 000 px de alto en 1440 × 900, con un enlace por fuente en cada frase.
+- La nota del laboratorio 3D decía que no había tablas PSI ingeridas, aunque las 20 tablas ya se graficaban en Análisis SI. RF-25 conservaba un PENDIENTE ya resuelto.
+- Con una batería de 31 preguntas (harness local en el scratchpad, no versionado), Pyro:
+  - se abstenía ante «¿qué es PYROS?», «¿qué es la microgravedad?», «¿qué es PSI?» o «¿de dónde salen los datos?»;
+  - comparaba FLEX-005 y FLEX-006 cuando se preguntaba por la diferencia entre FLEX y FLEX-2;
+  - no nombraba la corrida en «¿cuál ardió más tiempo?» ni en «la llama más larga en Saffire»;
+  - trataba «¿qué investigaciones hay sobre humo?» como composición de gases;
+  - respondía «gracias» con los datos de la pregunta anterior.
+
+**Decisiones.**
+- **RF-53.** Cinco pestañas ARIA con flechas, Inicio y Fin. «Lo esencial» son tres tarjetas calculadas con los mismos datos. La interpretación va en tarjetas con advertencia y base, y la evidencia se pliega por tipo. Varias fuentes de una frase se agrupan en «N fuentes». El ranking por hábitat muestra 5 investigaciones y se amplía a 19.
+- **RF-54.** El chat sigue sin modelo generativo. Se añaden intenciones para:
+  - ayuda y simulador;
+  - origen de los datos, cada uno con su fuente;
+  - un glosario de microgravedad, llama de difusión, PSI y ley d², marcado como «explicación general de PYROS, no un dato de un ensayo» y acompañado de los datos citados que lo respaldan (página FM2 y tabla planetaria de la NASA, objetivos PSI, ley d² con los valores publicados de FLEX);
+  - superlativos;
+  - materiales;
+  - dos programas explicados por separado;
+  - el mapa de seguridad del reto para humo y apagar incendios;
+  - lo observado en cada corrida.
+- La memoria de la respuesta anterior solo se usa en preguntas cortas o con pronombre.
+- Ninguna dependencia, servicio ni llamada de red nueva. La versión pasa a 2.1.0; la CI sube `build/pyros-v2.1/`.
+- La documentación de entrega apunta al repositorio GRUPOPYROS/PYROS, lista los PR #21 a #33 y añade las [notas v2.1](release-v2.1.md).
+
+**Comprobaciones (ejecución automatizada).**
+- TDD:
+  - RF-53: rojo contra `main` y verde en la rama (`evidencias/tdd-analisis-rojo.txt`, `-verde.txt`).
+  - RF-54: 8 pruebas en rojo, 24 en verde (`evidencias/tdd-pyro-respuestas-rojo.txt`). Después, 32/32 (`-verde.txt`).
+- `npm test`: 248/248. `npm run lint` y `tsc` limpios. `npm run build` y `npm run demo:pack` crean `build/pyros-v2.1/`.
+- `scripts/auditar-contraste.mjs`: 86 pares, ninguno bajo su mínimo.
+- E2E completa en escritorio y tableta (puerto 4177, configuración temporal no versionada): 85 pasan, 3 omitidas, 0 fallos (`evidencias/v21-e2e.txt`).
+- Pyro no arrastra Three.js: comparte con el 3D un fragmento de 7,7 KB.
+- Capturas inspeccionadas por el agente: `evidencias/analisis-resumen-1440.png`, `analisis-resumen-390.png` y `pyro-chat-respuestas.png`.
+
+**Errores detectados.**
+- Las pestañas ocultas seguían visibles: `.centro-panel{display:grid}` anulaba `hidden`. Se añadió `[hidden]{display:none}`.
+- «Lo esencial» contradecía la interpretación en Saffire: los grupos comparables no cuentan los rangos. Se calcula con todas las condiciones y la campaña.
+- `retrieve` expande un programa a sus investigaciones y corridas, y Pyro las trataba como nombradas: «la llama más larga en Saffire» no llegaba al superlativo. Ahora cuenta como nombrado solo lo que no viene de esa expansión.
+- La expresión `materiales?` exigía «materiale». Se corrigió a `material(es)?`.
+
+**Revisión humana.** Pendiente: revisión cruzada de Paula o Sebastián, y probar Análisis SI y el chat en una tableta física.
