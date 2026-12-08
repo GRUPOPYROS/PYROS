@@ -857,6 +857,9 @@ El documento pedía leer antes las skills de diseño.
 | 66 | v2 · Entrega | El agente dio por buena la cabecera de ocho módulos con el E2E local de Windows (Segoe UI); en la CI de Linux, con otra fuente de respaldo, «Cuenta» no cabía a 1280 px. | CI del PR #19 en rojo (RNF-12). | Medición con métricas de Arial y DejaVu antes de corregir; el texto de Cuaderno cede antes. Lección: los anchos ajustados a una fuente del sistema necesitan margen o medirse con las fuentes de la CI. |
 | 67 | v2 · Servicio | El límite de tasa y la cuota anónima se escribieron contando con la IP del socket, mientras la guía de despliegue del mismo agente ponía un proxy inverso delante: en producción todos los visitantes habrían compartido una cuota. El `/code-review` del pendiente 8 no lo vio porque esos commits quedaban fuera de su rango. | Revisión de seguridad del agente antes de fusionar el PR #18. | `TRUST_PROXY` con la última IP de `X-Forwarded-For`, prueba en rojo y en verde, compose y guía actualizados. |
 | 68 | v2 · Datos PSI | Al documentar la ingesta, el agente escribió «2 694 filas de datos» sin calcularlo; el manifiesto suma 1 983. | Comprobación del agente contra `data/psi/manifest.json` antes del commit. | Cifra corregida; las cifras de la documentación se calculan del manifiesto. |
+| 69 | v2 · Pyro | Al escribir con un heredoc de Python la expresión regular de «todas las corridas» en `pyroChat.logic.ts`, `\b` volvió a convertirse en un carácter de retroceso real; un `sed` posterior lo dejó como una «b» literal. | Prueba unitaria RF-43 de la presión en todas las corridas, en rojo. | Corregido con el editor. Es la misma lección del caso 58, repetida: las secuencias con barra invertida se editan con la herramienta de edición. |
+| 70 | v2 · Pyro | El foco del chat se pedía en `Pyro.tsx` al abrirlo, pero `PyroChat` se carga en diferido y el campo aún no existía: el foco se perdía. | E2E RF-43 en rojo. | El foco pasa al efecto de montaje de `PyroChat`. |
+| 71 | v2 · Pyro | La META de la tabla de PSI-69 decía «275 filas», cifra que cuenta la cabecera, mientras la tabla ingerida tiene 274 filas de datos: el chat habría dado dos cifras distintas sin explicarlas. | Respuesta del chat a «¿Cuántos ensayos tiene PSI-69?». | La META dice «275 filas, contando la cabecera (274 ensayos)» y cada tabla ingerida tiene su propia evidencia `TAB:` con filas de datos y columnas; una prueba lo fija. |
 
 
 ## 2026-12-07 · Codex · Experiencia NASA (RF-42)
@@ -906,3 +909,26 @@ Verificación: lint y build correctos; 188/188 pruebas unitarias. Inicio y Centr
 - Al editar con Python en Windows, seis archivos quedaron con fin de línea CRLF; se devolvieron a LF antes del commit.
 - Un servidor `vite preview` de la sesión anterior seguía ocupando el puerto 4174 tras detener su tarea. El agente lo identificó por su línea de comandos y lo cerró.
 
+## 2026-12-07 · Claude Code · Chat de Pyro sobre los datos NASA (RF-43, rama `feat/pyro-chat`)
+
+**Instrucción.** Sebastián pidió: «mejora la IA de Pyro: debe ser un chat bot que pueda responder cualquier cosa que le pregunte respecto a todos los datos de la NASA; por ahora no la reinterpretación y solo se limita a decir lo que pasó en las comparaciones». Después añadió que el agente lo hiciera completo porque Codex se había quedado sin tokens. El agente no encontró en disco ningún trabajo de Codex sobre el chat (ni en ramas ni sin guardar), así que partió de `main` (c413292).
+
+**Herramientas.** Claude Code (Opus 5.5) con Bash, editor, Playwright y el navegador integrado; worktree temporal en el directorio de trabajo del agente.
+
+**Decisiones.**
+
+- **Modo evidencia en el cliente.** El chat responde en el navegador, sin servidor, sin modelo y sin llamadas de red nuevas. Reutiliza la base de conocimiento `Knowledge` y la recuperación léxica con abstención de `retrieve.ts`, más `compareRuns` para las comparaciones. No hay dependencias nuevas.
+- **Sin reinterpretación.** Pyro dice qué cambió, qué quedó igual y qué se observó, con valor, unidad y fuente; nunca atribuye causas, predice ni valora riesgos. Ante una pregunta sin respaldo responde «no hay evidencia suficiente» y dice qué dato haría falta. Una prueba recorre las respuestas con una expresión regular de verbos de interpretación.
+- **Alcance de los datos.** Las 6 corridas del catálogo, los 12 programas y 19 investigaciones del inventario PSI, y las tablas experimentales ingeridas con sus estadísticas. La comparación usa la pareja abierta en el comparador o las corridas que nombre la pregunta, y avisa cuando cambian varias condiciones a la vez. Las preguntas de seguimiento recuerdan las entidades de la respuesta anterior.
+- **Carga diferida.** `PyroChat` es un fragmento propio (~25 KB) que solo se descarga al abrir el chat; el inventario y las tablas se comparten con Centro SI. La ayuda de cada pantalla pasa a ser el primer mensaje del chat; la burbuja automática se mantiene.
+- **Corrección de datos.** La META de la tabla de PSI-69 explicita que las 275 filas de PSI cuentan la cabecera (274 ensayos), y cada tabla ingerida obtiene su propia evidencia `TAB:`.
+
+**Comprobaciones (ejecución automatizada).**
+
+- TDD: rojo guardado en `evidencias/tdd-pyro-chat-rojo.txt` y verde en `evidencias/tdd-pyro-chat-verde.txt` (15/15).
+- `npm run lint` y `tsc --noEmit` limpios; `npm test` 207/207; `npm run build` correcto.
+- E2E de inicio, laboratorio y responsive en escritorio y tableta: 58 pasadas y 2 omitidas a propósito. Se ejecutaron en el puerto 4175 con una configuración temporal no versionada, porque el 4173 seguía ocupado por un servidor anterior de Codex que el agente no tenía permiso para detener.
+
+**Inspección del agente.** Chat probado en el navegador integrado a ancho de escritorio y emulado a 390 px: comparación del par, magnitud máxima, abstención, sugerencias en una fila desplazable y foco que vuelve al botón con Escape. No hubo prueba en dispositivo físico ni con lector de pantalla real.
+
+**Revisión humana.** Pendiente: revisión cruzada de Paula o Sebastián.

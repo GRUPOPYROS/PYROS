@@ -1,0 +1,16 @@
+# RF-43 · rojo: pruebas del chat de Pyro antes de implementar (7-dic-2026)
+✖ test\frontend\pyro-chat.test.ts (265.5813ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 282.6318
+
+✖ failing tests:
+
+test at test\frontend\pyro-chat.test.ts:1:1
+✖ test\frontend\pyro-chat.test.ts (265.5813ms)
+  'test failed'

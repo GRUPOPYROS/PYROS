@@ -225,8 +225,35 @@ test('RNF-12 · en el inicio Pyro no abre su burbuja solo y, si se abre, el carr
   await page.goto('/');
   const pyro = page.getByRole('complementary', {name: 'Pyro, ayudante'});
   await expect(pyro.locator('.pyro-bubble')).toHaveCount(0);
-  await pyro.getByRole('button', {name: 'Pyro: ver la ayuda de esta pantalla'}).click();
-  await expect(pyro.locator('.pyro-bubble')).toContainText('carrusel');
+  await pyro.getByRole('button', {name: 'Abrir el chat de Pyro'}).click();
+  await expect(pyro.getByRole('dialog', {name: 'Pyro'})).toContainText('carrusel');
   await page.locator('.programas').scrollIntoViewIfNeeded();
-  await expect(pyro.locator('.pyro-bubble')).toHaveCount(0);
+  await expect(pyro.getByRole('dialog', {name: 'Pyro'})).toHaveCount(0);
+});
+
+test('RF-43 · Pyro responde con fuentes sobre los datos NASA y se abstiene sin evidencia', async ({page}) => {
+  await page.addInitScript(() => localStorage.setItem('pyros-pyro', JSON.stringify({hidden: false, voice: false, still: true, seen: ['tip-comparador']})));
+  await page.goto('/#comparador');
+  const pyro = page.getByRole('complementary', {name: 'Pyro, ayudante'});
+  await pyro.getByRole('button', {name: 'Abrir el chat de Pyro'}).click();
+  const chat = pyro.getByRole('dialog', {name: 'Pyro'});
+  await expect(chat.getByLabel('Pregunta a Pyro')).toBeFocused();
+  // La sugerencia usa la pareja del comparador: dice qué cambió y qué se observó, con unidades y fuentes.
+  await chat.getByRole('button', {name: '¿Qué pasó en la comparación?'}).click();
+  const log = chat.getByRole('log', {name: 'Conversación con Pyro'});
+  await expect(log).toContainText('Cambió · Diámetro inicial de gota: 1.92 mm (FLEX-005) / 2.54 mm (FLEX-006).');
+  await expect(log).toContainText('Se observó · Tiempo de combustión: 6.34 s (FLEX-005) / 9.6 s (FLEX-006).');
+  await expect(log.getByRole('link', {name: /^Fuente:/}).first()).toHaveAttribute('rel', 'noreferrer');
+  // Pregunta libre sobre una tabla PSI ingerida y seguimiento con memoria.
+  await chat.getByLabel('Pregunta a Pyro').fill('¿Cuántos ensayos tiene PSI-69?');
+  await chat.getByLabel('Pregunta a Pyro').press('Enter');
+  await expect(log).toContainText('274 filas de datos');
+  await chat.getByLabel('Pregunta a Pyro').fill('¿Por qué se apagó la llama de FLEX-005?');
+  await chat.getByRole('button', {name: 'Enviar'}).click();
+  await expect(log.locator('.is-abstention').last()).toContainText('no hay evidencia suficiente');
+  await expect(log.locator('.is-abstention').last()).toContainText('Haría falta:');
+  // Escape cierra el chat y devuelve el foco a Pyro.
+  await chat.getByLabel('Pregunta a Pyro').press('Escape');
+  await expect(chat).toHaveCount(0);
+  await expect(pyro.getByRole('button', {name: 'Abrir el chat de Pyro'})).toBeFocused();
 });

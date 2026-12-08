@@ -130,3 +130,10 @@ Archivos: `model` = `test/sim-engine/model.test.ts`, `catalog` = `test/frontend/
 
 ## RF-42 · Experiencia centrada en NASA
 Navegación principal: Investigaciones, Análisis SI y Simulador. El modo jurado se retira del producto; sus enlaces antiguos abren el simulador normal. Las herramientas de consulta se agrupan bajo su sección. El inicio explica explorar, resumir, clasificar e interpretar con fuentes. Diseño Glaciar accesible, adaptable y con movimiento reducido.
+
+## RF-43 · Chat de Pyro sobre los datos de la NASA
+Pulsar a Pyro abre un chat que responde en el navegador, sin servidor ni modelo generativo, sobre todos los datos NASA integrados: las corridas del catálogo, los 12 programas y 19 investigaciones del inventario PSI y las tablas experimentales ingeridas. Pyro **solo informa lo que dicen los datos**: valores con unidad, lo que cambió y lo que se observó en una comparación, y estadísticas calculadas de las tablas marcadas como RESULTADO DEL MODELO. No reinterpreta, no explica causas, no predice ni estima riesgo. Cada afirmación lleva su fuente. Ante una pregunta sin respaldo responde «no hay evidencia suficiente» y dice qué dato faltaría. Si la pregunta no nombra corridas, «¿qué pasó en la comparación?» se refiere a la pareja del comparador. Recuerda las entidades de la respuesta anterior para las preguntas de seguimiento. La ayuda de cada pantalla aparece como primer mensaje y la burbuja automática se mantiene.
+
+| ID | Criterio verificable | Pruebas |
+| --- | --- | --- |
+| RF-43 | Panorama de los datos; consulta de corridas, programas, investigaciones y columnas de tablas PSI; comparación de dos o más corridas y de la pareja actual; máximos y mínimos de una magnitud publicada; seguimiento con memoria; abstención con lo que falta ante causas, riesgos, hipótesis o magnitudes no registradas | `test/frontend/pyro-chat.test.ts`; e2e: «RF-43 · Pyro responde con fuentes sobre los datos NASA y se abstiene sin evidencia» |

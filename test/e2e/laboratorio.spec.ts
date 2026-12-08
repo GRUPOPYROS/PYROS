@@ -284,7 +284,7 @@ test('RF-29 · Pyro ofrece la ayuda de cada pantalla una vez, habla solo si se l
   await pyro.getByRole('button',{name:'Entendido'}).click();
   await expect(pyro.locator('.pyro-bubble')).toHaveCount(0);
   await page.reload();
-  await expect(pyro.getByRole('button',{name:'Pyro: ver la ayuda de esta pantalla'})).toBeVisible();
+  await expect(pyro.getByRole('button',{name:'Abrir el chat de Pyro'})).toBeVisible();
   await expect(pyro.locator('.pyro-bubble')).toHaveCount(0);
   await page.goto('/#escenarios');
   await expect(pyro.locator('.pyro-bubble')).toContainText('no riesgo');
@@ -293,7 +293,9 @@ test('RF-29 · Pyro ofrece la ayuda de cada pantalla una vez, habla solo si se l
   await pyro.getByRole('button',{name:'Leer en voz alta'}).click();
   expect(await page.evaluate(()=>(window as unknown as {__voz:string[]}).__voz)).toEqual([expect.stringContaining('no riesgo')]);
   await pyro.getByRole('button',{name:'Cerrar la ayuda de Pyro'}).click();
-  await pyro.getByRole('button',{name:'Pyro: ver la ayuda de esta pantalla'}).click();
+  // Pulsar a Pyro abre su chat (RF-43); la ayuda de la pantalla es el primer mensaje y se lee si la voz está activa.
+  await pyro.getByRole('button',{name:'Abrir el chat de Pyro'}).click();
+  await expect(pyro.getByRole('dialog',{name:'Pyro'})).toContainText('no riesgo');
   expect(await page.evaluate(()=>(window as unknown as {__voz:string[]}).__voz)).toHaveLength(2);
   await pyro.getByRole('button',{name:'Ocultar a Pyro'}).click();
   await expect(pyro).toHaveCount(0);

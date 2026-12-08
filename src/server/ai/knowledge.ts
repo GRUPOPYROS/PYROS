@@ -97,11 +97,16 @@ export class Knowledge {
       meta('platform', 'Plataforma y hardware', `${inv.psiId} se realizó en ${inv.plataforma ?? 'una plataforma no indicada'}${inv.hardware.length ? ` con ${inv.hardware.join(', ')}` : ''}.`);
       meta('dates', 'Fechas', `${inv.psiId}: inicio ${inv.inicio ?? 'no indicado'}, fin ${inv.fin ?? 'no indicado'}, publicación en PSI ${inv.publicacion ?? 'no indicada'}.`);
       meta('size', 'Volumen de datos declarado', `PSI declara ${inv.tamanoDeclarado} de datos para ${inv.psiId}.`);
-      meta('table', 'Tabla experimental', inv.filasTablaExperimental === null ? `${inv.psiId} no muestra una tabla experimental paginada en PSI.` : `La tabla experimental de ${inv.psiId} declara ${inv.filasTablaExperimental} filas (ensayos).`,
+      meta('table', 'Tabla experimental', inv.filasTablaExperimental === null ? `${inv.psiId} no muestra una tabla experimental paginada en PSI.` : `La tabla experimental de ${inv.psiId} figura en PSI con ${inv.filasTablaExperimental} filas, contando la cabecera (${inv.filasTablaExperimental - 1} ensayos).`,
         inv.filasTablaExperimental === null ? [] : [{value: inv.filasTablaExperimental, unit: 'filas'}]);
     }
 
     for (const t of tables) {
+      const file = t.archivo.split('/').pop();
+      add({id: `TAB:${t.psiId}:${file}`, entity: t.psiId, variable: 'table', label: 'Tabla ingerida', kind: 'DATO PUBLICADO',
+        source: {title: `Tabla experimental ${t.archivo} (SHA-256 ${t.procedencia.sha256.slice(0, 12)}…)`, locator: `${t.filas.length} filas de datos, ${t.columnas.length} columnas`, url: psiUrl(t.psiId)},
+        values: [{value: t.filas.length, unit: 'filas'}, {value: t.columnas.length, unit: 'columnas'}],
+        text: `${t.psiId} · tabla ingerida «${file}»: ${t.filas.length} filas de datos y ${t.columnas.length} columnas.`});
       t.columnas.forEach((col, j) => {
         if (col.type !== 'number') return;
         const values = t.filas.map(r => r[j] as number | null);

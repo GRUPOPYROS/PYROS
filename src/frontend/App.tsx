@@ -178,6 +178,6 @@ export default function App() {
     {overlay==='notebook'&&<Modal title="Cuaderno de comparaciones" onClose={()=>setOverlay(null)}><div className="padded"><p className="body-note">Comparaciones guardadas en este navegador.</p>{loading?<p>Abriendo cuaderno…</p>:history.length?history.map(item=><div key={item.key} className="catalog-line"><div><strong>{item.a} / {item.b}</strong><p>{new Date(item.savedAt).toLocaleString('es-EC')}</p></div><button className="btn quiet" onClick={()=>{restore(item);navigate('research')}}>Recuperar</button></div>):<p>Aún no hay comparaciones guardadas. Elige dos registros y pulsa «Guardar comparación».</p>}</div></Modal>}
     {sourceRecord&&citation&&<Modal title="Fuente experimental" onClose={()=>setOverlay(null)}><SourceView record={sourceRecord} source={citation}/></Modal>}
     <Preferences theme={theme} setTheme={setTheme} prefs={pyroPrefs} update={updatePyro}/>
-    <Pyro context={pyroContext} prefs={pyroPrefs} update={updatePyro}/>
+    <Pyro context={pyroContext} prefs={pyroPrefs} update={updatePyro} catalog={catalog} pair={a && b ? [a.id, b.id] : null}/>
   </div>
 }

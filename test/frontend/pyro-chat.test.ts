@@ -1,0 +1,145 @@
+/** RF-43 · Chat de Pyro: responde en el navegador sobre todos los datos NASA integrados, solo con hechos citados. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, readdir } from 'node:fs/promises';
+import { parseCatalog } from '../../src/data/schema.ts';
+import { parseInventory } from '../../src/data/psi/inventory.ts';
+import type { TableRecord } from '../../src/data/psi/ingest.ts';
+import { answerPyro, pyroData, PYRO_SUGGESTIONS, type PyroAnswer } from '../../src/frontend/viewmodels/pyroChat.logic.ts';
+
+const root = new URL('../../', import.meta.url);
+const read = async (path: string) => JSON.parse(await readFile(new URL(path, root), 'utf8'));
+const catalog = parseCatalog(await read('src/data/catalog.v2.json'));
+const inventory = parseInventory(await read('data/psi/inventario.json'));
+const tableFiles = (await readdir(new URL('data/psi/tablas/', root))).filter(f => f.endsWith('.json'));
+const tables: TableRecord[] = (await Promise.all(tableFiles.map(f => read('data/psi/tablas/' + f)))).flatMap((f: {tablas: TableRecord[]}) => f.tablas);
+const data = pyroData(catalog, inventory, tables);
+const NONE = {pair: null, memory: []};
+const ask = (q: string, ctx: {pair: [string, string] | null; memory: string[]} = NONE) => answerPyro(data, q, ctx);
+const all = (a: PyroAnswer) => [a.text, ...a.items.map(i => i.text), ...a.missing].join('\n');
+/** Pyro no reinterpreta: ninguna respuesta atribuye causas, predice ni valora. */
+const REINTERPRETA = /\bporque\b|debido a|se debe|sugiere|implica|probablemente|significa que|demuestra|recomiend|es seguro|peligros/i;
+
+test('RF-43 · panorama: cuenta corridas, programas, investigaciones y tablas, cada dato con su fuente', () => {
+  const a = ask('¿Qué datos tienes?');
+  assert.equal(a.status, 'respuesta');
+  const t = all(a);
+  assert.match(t, /6 corridas/);
+  assert.match(t, /12 programas/);
+  assert.match(t, /19 investigaciones/);
+  assert.match(t, new RegExp(`${tables.length} tablas experimentales`));
+  assert.ok(a.items.length >= 3 && a.items.every(i => i.source), 'cada afirmación cita una fuente');
+});
+
+test('RF-43 · lista los 12 programas y las 6 corridas cuando se pide', () => {
+  const p = all(ask('¿Qué programas hay?'));
+  for (const id of inventory.programas.map(x => x.id)) assert.match(p, new RegExp(`\\b${id}\\b`));
+  const r = all(ask('¿Cuáles son las corridas?'));
+  for (const run of catalog.runs) assert.ok(r.includes(run.id), run.id);
+});
+
+test('RF-43 · «¿qué pasó en la comparación?» describe la pareja del comparador: qué cambió y qué se observó, con unidades', () => {
+  const a = ask('¿Qué pasó en la comparación?', {pair: ['FLEX-005', 'FLEX-006'], memory: []});
+  assert.equal(a.status, 'respuesta');
+  const t = all(a);
+  assert.match(t, /1\.92 mm \(FLEX-005\).*2\.54 mm \(FLEX-006\)/s, 'condición que cambió');
+  assert.match(t, /6\.34 s \(FLEX-005\).*9\.6 s \(FLEX-006\)/s, 'observación');
+  assert.match(t, /[Ii]gual.*oxígeno|oxígeno.*igual/is, 'condiciones iguales');
+  assert.deepEqual(a.entities.sort(), ['FLEX-005', 'FLEX-006']);
+  assert.doesNotMatch(t, REINTERPRETA);
+});
+
+test('RF-43 · compara corridas nombradas en la pregunta y avisa cuando cambian varias condiciones', () => {
+  const a = ask('Compara SAFFIRE-I-1 y SAFFIRE-V-2');
+  const t = all(a);
+  assert.match(t, /21 % mol \(SAFFIRE-I-1\).*26\.2 % mol \(SAFFIRE-V-2\)/s);
+  assert.match(t, /no es un experimento controlado/);
+  assert.doesNotMatch(t, REINTERPRETA);
+});
+
+test('RF-43 · sin pareja ni corridas nombradas, la comparación pide elegirlas', () => {
+  const a = ask('¿Qué pasó en la comparación?');
+  assert.equal(a.status, 'abstencion');
+  assert.match(a.text, /^no hay evidencia suficiente/);
+});
+
+test('RF-43 · máximo y mínimo de una magnitud publicada entre las corridas que la reportan', () => {
+  const a = ask('¿Qué corrida duró más?');
+  assert.equal(a.status, 'respuesta');
+  assert.match(a.items[0].text, /FLEX-006.*9\.6 s/);
+  assert.match(all(a), /SAFFIRE-I-1.*no report|no reportan.*SAFFIRE/s);
+  const b = ask('¿Cuál tuvo la menor longitud máxima de llama?');
+  assert.match(b.items[0].text, /SAFFIRE-I-1.*6\.2 cm/);
+});
+
+test('RF-43 · responde sobre una investigación PSI y las estadísticas de su tabla ingerida', () => {
+  const a = ask('¿Cuál es el burning rate en PSI-69?');
+  assert.equal(a.status, 'respuesta');
+  const calc = a.items.find(i => i.kind === 'RESULTADO DEL MODELO');
+  assert.ok(calc, 'estadística calculada de la tabla');
+  assert.match(calc.text, /PSI-69 · Burning rate: n = \d+/);
+  const b = all(ask('¿Qué es BASS?'));
+  assert.match(b, /PSI-26|PSI-25/);
+});
+
+test('RF-43 · seguimiento: recuerda las entidades de la respuesta anterior', () => {
+  const first = ask('Háblame de FLEX-005');
+  assert.deepEqual(first.entities, ['FLEX-005']);
+  const next = ask('¿y su presión?', {pair: null, memory: first.entities});
+  assert.match(all(next), /760 mmHg/);
+});
+
+test('RF-43 · se abstiene ante causas, hipótesis, riesgo o magnitudes sin fuente y dice qué falta', () => {
+  for (const q of ['¿Por qué se apagó la llama de FLEX-005?', '¿Qué pasaría con FLEX-005 en Marte?', '¿Es seguro encender una vela en la ISS?', '¿Qué temperatura alcanzó la llama de FLEX-006?']) {
+    const a = ask(q);
+    assert.equal(a.status, 'abstencion', q);
+    assert.match(a.text, /^no hay evidencia suficiente/, q);
+    assert.ok(a.missing.length > 0, q);
+  }
+});
+
+test('RF-43 · saludo y entradas inválidas', () => {
+  const hi = ask('hola');
+  assert.equal(hi.status, 'ayuda');
+  assert.match(hi.text, /Pyro/);
+  assert.equal(ask('   ').status, 'abstencion');
+  assert.equal(ask('x'.repeat(501)).status, 'abstencion');
+  assert.ok(PYRO_SUGGESTIONS.length >= 3);
+});
+
+test('RF-43 · las sugerencias responden con datos y ninguna respuesta reinterpreta', () => {
+  for (const q of PYRO_SUGGESTIONS) {
+    const a = ask(q, {pair: ['FLEX-005', 'FLEX-006'], memory: []});
+    assert.equal(a.status, 'respuesta', q);
+    assert.doesNotMatch(all(a), REINTERPRETA, q);
+  }
+});
+
+test('RF-43 · una magnitud sin corrida nombrada lista su valor en cada corrida, aunque haya memoria', () => {
+  const a = ask('dame la presión de todas las corridas', {pair: null, memory: ['PSI-25']});
+  assert.equal(a.status, 'respuesta');
+  assert.equal(a.items.filter(i => i.kind === 'DATO PUBLICADO').length, catalog.runs.length);
+  assert.match(all(a), /FLEX-005 · Presión: 760 mmHg.*SAFFIRE-V-2 · Presión: 70\.7 kPa/s);
+  const flex = ask('¿Cuál es el tiempo de combustión en FLEX?');
+  assert.ok(['FLEX-005', 'FLEX-006'].every(id => flex.entities.includes(id)));
+  assert.match(all(flex), /6\.34 s.*9\.6 s/s);
+});
+
+test('RF-43 · un tema busca literalmente en títulos, subáreas y objetivos publicados de PSI', () => {
+  const a = ask('¿Qué programa estudia gotas?');
+  assert.equal(a.status, 'respuesta');
+  assert.match(a.text, /droplet/);
+  assert.match(all(a), /PSI-39 \(CFI\)/);
+});
+
+test('RF-43 · «¿qué es…?» de un programa incluye el objetivo publicado de sus investigaciones', () => {
+  const t = all(ask('¿Qué es SAFFIRE?'));
+  assert.match(t, /PSI-98 \(SAFFIRE\) · objetivo publicado en PSI/);
+  assert.match(t, /SAFFIRE-V-2/);
+});
+
+test('RF-43 · las filas declaradas por PSI cuentan la cabecera y se distinguen de las filas ingeridas', () => {
+  const t = all(ask('¿Cuántos ensayos tiene PSI-69?'));
+  assert.match(t, /figura en PSI con 275 filas, contando la cabecera \(274 ensayos\)/);
+  assert.match(t, /PSI-69 · tabla ingerida «PSI-69_Experimental table_FLEX\.csv»: 274 filas de datos/);
+});
