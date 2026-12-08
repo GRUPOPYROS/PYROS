@@ -1,8 +1,8 @@
 TAP version 13
 # (node:17144) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
-# Subtest: RF-57 · la ruta conserva el orden del par y distingue una ruta de comparación inválida
-not ok 1 - RF-57 · la ruta conserva el orden del par y distingue una ruta de comparación inválida
+# Subtest: RF-62 · la ruta conserva el orden del par y distingue una ruta de comparación inválida
+not ok 1 - RF-62 · la ruta conserva el orden del par y distingue una ruta de comparación inválida
   ---
   duration_ms: 4.4926
   type: 'test'

@@ -1,0 +1,5 @@
+﻿npm run test:e2e -- test/e2e/comparacion-csv.spec.ts
+
+  ok 1 [escritorio] › test\e2e\comparacion-csv.spec.ts:4:1 › RF-63 · el CSV guarda los IDs A/B, las unidades y las fuentes del comparador (2.7s)
+  ok 2 [tablet] › test\e2e\comparacion-csv.spec.ts:4:1 › RF-63 · el CSV guarda los IDs A/B, las unidades y las fuentes del comparador (1.5s)
+  2 passed (10.0s)

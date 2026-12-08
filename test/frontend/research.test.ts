@@ -7,7 +7,7 @@ import { comparisonToCsv } from '../../src/frontend/comparisonExport.ts';
 const sample = (id: string, pressure: string): Experiment => ({ id, title: id, program: 'Fixture', type: 'Gota', fuel: 'Ficticio', platform: 'Ensayo', summary: 'Resumen de prueba.', limitation: 'Prueba sintética.', sources: [{id: 'table', title:'Tabla de prueba', locator:'Fila ' + id, url:'https://example.test/', excerpt:'Datos sintéticos para pruebas.'}], conditions: [{key:'pressure', label:'Presión', value:pressure, unit:'kPa', sourceId:'table'}], observations: [] });
 const a = sample('test-a', '100');
 const b = sample('test-b', '90');
-test('RF-58 · el CSV exporta ambos grupos, el orden A/B y cada fuente sin inventar valores ausentes', () => {
+test('RF-63 · el CSV exporta ambos grupos, el orden A/B y cada fuente sin inventar valores ausentes', () => {
   const left = {...a, observations: [{...a.conditions[0], key: 'medida', label: 'Medida, "control"', value: '-0.5'}]};
   const right = {...b, conditions: [{...b.conditions[0], unit: 'psi', value: null}], observations: [
     {...b.conditions[0], key: 'medida', label: 'Medida, "control"', value: ' =prueba()'},

@@ -31,7 +31,7 @@ test('RF-38 · cada módulo tiene un hash que se lee y se escribe igual; un hash
   }
 });
 
-test('RF-57 · la ruta conserva el orden del par y distingue una ruta de comparación inválida', () => {
+test('RF-62 · la ruta conserva el orden del par y distingue una ruta de comparación inválida', () => {
   const known = new Set(['FLEX-005', 'FLEX-006']);
   const route = parseHash('#comparador/FLEX-006/FLEX-005', known);
   assert.deepEqual(route.comparison, ['FLEX-006', 'FLEX-005']);

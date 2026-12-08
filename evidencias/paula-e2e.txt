@@ -17,7 +17,7 @@ Running 92 tests using 1 worker
   ok  6 [escritorio] › test\e2e\centro.spec.ts:115:1 › RF-47 · Análisis SI vincula controles de seguridad con investigaciones según el reto y cita las aplicaciones en la Tierra (2.0s)
   ok  7 [escritorio] › test\e2e\centro.spec.ts:132:1 › RF-49 · Análisis SI interpreta sin servidor la selección y el hábitat, con su método y advertencias (1.7s)
   ok  8 [escritorio] › test\e2e\centro.spec.ts:150:1 › RF-53 · Análisis SI en pestañas con lo esencial primero, interpretación en tarjetas y teclado (2.5s)
-  ok  9 [escritorio] › test\e2e\cuenta.spec.ts:7:1 › RF-55 · de Google al cuaderno de la cuenta con consentimiento (2.5s)
+  ok  9 [escritorio] › test\e2e\cuenta.spec.ts:7:1 › RF-60 · de Google al cuaderno de la cuenta con consentimiento (2.5s)
   ok 10 [escritorio] › test\e2e\inicio.spec.ts:26:1 › RF-37/RF-38 · el inicio abre análisis, investigaciones y simulador sin modo jurado, y atrás vuelve al inicio (3.6s)
   ok 11 [escritorio] › test\e2e\inicio.spec.ts:55:1 › RF-38 · un enlace #explorar/FLEX abre el Explorador filtrado y un hash desconocido abre el inicio (719ms)
   ok 12 [escritorio] › test\e2e\inicio.spec.ts:67:1 › RF-39 · el carrusel recorre los 12 programas solo y se detiene con puntero, foco, Pausar y pestaña oculta (2.8s)
@@ -52,7 +52,7 @@ Running 92 tests using 1 worker
   ok 41 [escritorio] › test\e2e\laboratorio.spec.ts:289:1 › RF-28 · el tema sigue al sistema, se fija a mano desde Preferencias y se conserva al recargar (2.2s)
   ok 42 [escritorio] › test\e2e\laboratorio.spec.ts:308:1 › RF-29 y RF-52 · Pyro ofrece la ayuda de cada pantalla una vez, sin voz ni botones, se cierra sola y se oculta desde Preferencias (7.6s)
   ok 43 [escritorio] › test\e2e\pendientes.spec.ts:4:1 › RF-26 · sin GOOGLE_CLIENT_ID, Cuenta lo explica sin botón de Google y PYROS sigue funcionando sin cuenta (1.3s)
-  ok 44 [escritorio] › test\e2e\pitch.spec.ts:3:1 › RF-56 · guía de cinco pasos con teclado, datos, simulación y fuentes (3.4s)
+  ok 44 [escritorio] › test\e2e\pitch.spec.ts:3:1 › RF-61 · guía de cinco pasos con teclado, datos, simulación y fuentes (3.4s)
   ok 45 [escritorio] › test\e2e\responsive.spec.ts:56:1 › RNF-12 · sin desplazamiento horizontal, cabecera sin solapes y controles táctiles de 44 px de 320 a 2560 px (26.5s)
   ok 46 [escritorio] › test\e2e\responsive.spec.ts:97:1 › RNF-12 · inicio de 320 a 2560 px: Pyro no abre su burbuja sobre el carrusel y usar el carrusel la cierra (23.7s)
 (node:8644) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
@@ -65,7 +65,7 @@ Running 92 tests using 1 worker
   ok 52 [tablet] › test\e2e\centro.spec.ts:115:1 › RF-47 · Análisis SI vincula controles de seguridad con investigaciones según el reto y cita las aplicaciones en la Tierra (1.6s)
   ok 53 [tablet] › test\e2e\centro.spec.ts:132:1 › RF-49 · Análisis SI interpreta sin servidor la selección y el hábitat, con su método y advertencias (1.4s)
   ok 54 [tablet] › test\e2e\centro.spec.ts:150:1 › RF-53 · Análisis SI en pestañas con lo esencial primero, interpretación en tarjetas y teclado (1.9s)
-  ok 55 [tablet] › test\e2e\cuenta.spec.ts:7:1 › RF-55 · de Google al cuaderno de la cuenta con consentimiento (2.1s)
+  ok 55 [tablet] › test\e2e\cuenta.spec.ts:7:1 › RF-60 · de Google al cuaderno de la cuenta con consentimiento (2.1s)
   ok 56 [tablet] › test\e2e\inicio.spec.ts:26:1 › RF-37/RF-38 · el inicio abre análisis, investigaciones y simulador sin modo jurado, y atrás vuelve al inicio (3.6s)
   ok 57 [tablet] › test\e2e\inicio.spec.ts:55:1 › RF-38 · un enlace #explorar/FLEX abre el Explorador filtrado y un hash desconocido abre el inicio (686ms)
   ok 58 [tablet] › test\e2e\inicio.spec.ts:67:1 › RF-39 · el carrusel recorre los 12 programas solo y se detiene con puntero, foco, Pausar y pestaña oculta (3.1s)
@@ -100,7 +100,7 @@ Running 92 tests using 1 worker
   ok 87 [tablet] › test\e2e\laboratorio.spec.ts:289:1 › RF-28 · el tema sigue al sistema, se fija a mano desde Preferencias y se conserva al recargar (1.5s)
   ok 88 [tablet] › test\e2e\laboratorio.spec.ts:308:1 › RF-29 y RF-52 · Pyro ofrece la ayuda de cada pantalla una vez, sin voz ni botones, se cierra sola y se oculta desde Preferencias (6.3s)
   ok 89 [tablet] › test\e2e\pendientes.spec.ts:4:1 › RF-26 · sin GOOGLE_CLIENT_ID, Cuenta lo explica sin botón de Google y PYROS sigue funcionando sin cuenta (644ms)
-  ok 90 [tablet] › test\e2e\pitch.spec.ts:3:1 › RF-56 · guía de cinco pasos con teclado, datos, simulación y fuentes (1.7s)
+  ok 90 [tablet] › test\e2e\pitch.spec.ts:3:1 › RF-61 · guía de cinco pasos con teclado, datos, simulación y fuentes (1.7s)
   -  91 [tablet] › test\e2e\responsive.spec.ts:56:1 › RNF-12 · sin desplazamiento horizontal, cabecera sin solapes y controles táctiles de 44 px de 320 a 2560 px
   -  92 [tablet] › test\e2e\responsive.spec.ts:97:1 › RNF-12 · inicio de 320 a 2560 px: Pyro no abre su burbuja sobre el carrusel y usar el carrusel la cierra
 
