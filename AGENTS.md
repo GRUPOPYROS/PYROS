@@ -63,7 +63,7 @@ Ejecutar en la raíz con Node 22.17 o superior y npm. La demo estándar arranca 
 | Comprobar los archivos preparados en Git | `npm run quality` |
 | Consultar el MCP con un cliente de prueba | `npm run mcp:demo` |
 | Repetir la medición de hilo principal y worker | `node scripts/medir-motor.mjs` |
-| Preparar la carpeta de distribución `build/pyros-v2.0/` (la versión sale de `package.json`) | `npm run build`, después `npm run demo:pack` |
+| Preparar la carpeta de distribución `build/pyros-v2.1/` (la versión sale de `package.json`) | `npm run build`, después `npm run demo:pack` |
 
 ## Cierre de fase
 

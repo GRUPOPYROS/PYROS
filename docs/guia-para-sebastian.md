@@ -1,6 +1,6 @@
 # Sebastián, cómo abrir, comprobar y presentar PYROS
 
-La versión entregada (v2.0) está en la rama **`main`** del repositorio de Paula. Empieza en la página de inicio con el carrusel de programas; desde allí están Análisis SI con el resumen de cada comparación y sus fuentes, el comparador de seis corridas de la NASA, el simulador con dos cámaras sincronizadas, el asistente con citas y el cuaderno que recuerda tus comparaciones. El modo jurado con predicción se retiró en RF-42: la defensa se centra en lo que pide el reto, los datos de la NASA y lo que pasó en cada comparación. [Rama de entrega](https://github.com/paugallardo-collab/PYROS/tree/main) · [Guion de tres minutos](defensa.md)
+La versión entregada (v2.1) está en la rama **`main`** del repositorio del equipo, GRUPOPYROS/PYROS. Empieza en la página de inicio con el carrusel de programas; desde allí están Análisis SI con el resumen de cada comparación y sus fuentes, el comparador de seis corridas de la NASA, el simulador con dos cámaras sincronizadas, el asistente con citas y el cuaderno que recuerda tus comparaciones. El modo jurado con predicción se retiró en RF-42: la defensa se centra en lo que pide el reto, los datos de la NASA y lo que pasó en cada comparación. [Rama de entrega](https://github.com/GRUPOPYROS/PYROS/tree/main) · [Guion de tres minutos](defensa.md)
 
 ## 1. Abre tu copia desde la terminal
 
@@ -9,7 +9,7 @@ El repositorio es público: cualquiera puede clonarlo. Para subir una rama propi
 Necesitas Git, Node.js **22.17 o posterior** con npm y un navegador. La clonación y la primera instalación requieren internet. En una terminal abierta en la carpeta donde quieras guardar el proyecto, ejecuta el bloque completo. El comando de clonación selecciona la rama entregada.
 
 ```sh
-git clone --branch main https://github.com/paugallardo-collab/PYROS.git PYROS-sebastian
+git clone --branch main https://github.com/GRUPOPYROS/PYROS.git PYROS-sebastian
 cd PYROS-sebastian
 npm ci
 npm run build
@@ -18,7 +18,7 @@ node scripts/servir.mjs
 
 Deja esa terminal abierta y visita **http://127.0.0.1:4173/**. La portada muestra el logotipo PYROS, **Analizar evidencia** y el carrusel de los 12 programas de la NASA. Puedes desconectar internet y seguir usando la demo, las fotografías y las fichas locales. Para cerrar el servidor, vuelve a la terminal y presiona `Ctrl+C`. [Entrada directa a Análisis SI](http://127.0.0.1:4173/#centro)
 
-**Si prefieres el ZIP**, abre Actions con tu sesión de GitHub. Elige una ejecución de PYROS con marca verde, baja hasta **Artifacts** y descarga **PYROS-v1.0-demo**. Extrae el ZIP completo. En Windows ejecuta `ABRIR-PYROS.cmd`. En macOS o Linux ejecuta `node scripts/servir.mjs` desde la carpeta extraída. Con Node instalado, el paquete abre la demo sin compilarla. [Descargar desde GitHub Actions](https://github.com/paugallardo-collab/PYROS/actions/workflows/ci.yml)
+**Si prefieres el ZIP**, abre Actions con tu sesión de GitHub. Elige una ejecución de PYROS con marca verde, baja hasta **Artifacts** y descarga **PYROS-v2.1-demo**. Extrae el ZIP completo. En Windows ejecuta `ABRIR-PYROS.cmd`. En macOS o Linux ejecuta `node scripts/servir.mjs` desde la carpeta extraída. Con Node instalado, el paquete abre la demo sin compilarla. [Descargar desde GitHub Actions](https://github.com/GRUPOPYROS/PYROS/actions/workflows/ci.yml)
 
 ## 2. Haz cuatro comprobaciones en el navegador
 
