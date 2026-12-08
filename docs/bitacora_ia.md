@@ -781,6 +781,8 @@ El documento pedía leer antes las skills de diseño.
 
 **Errores detectados.** La primera versión de `docs/inventario-datos.md` decía 2 694 filas de datos. El total real del manifiesto es 1 983, y se corrigió antes del commit (caso 68).
 
+**Revisión e integración (trabajo del agente).** El agente abrió el [PR #22](https://github.com/paugallardo-collab/PYROS/pull/22), publicó su revisión como comentario propio (no es una aprobación de Paula ni de Sebastián) y lo fusionó en `main` (d843381) con la CI en verde (run 47948716709), según la autorización de entrega. Pendientes que anotó la revisión: otras marcas de ausencia («n/a», «-»), carga diferida de las tablas por archivo y validación con Zod de `data/psi/tablas/*.json` en el servidor. La revisión cruzada humana sigue a cargo del equipo.
+
 ---
 
 ## Casos en que el agente se equivocó o propuso algo riesgoso
