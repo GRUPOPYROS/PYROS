@@ -26,7 +26,7 @@ Después de v2.0, cada PR contra `main`:
 | [#31](https://github.com/GRUPOPYROS/PYROS/pull/31) | Inicio Glaciar con esfera contextual y carrusel con gestos | RF-50 |
 | [#32](https://github.com/GRUPOPYROS/PYROS/pull/32) | Pyro explica en español, sin voz y con burbujas de 4 s | RF-51, RF-52 |
 | [#33](https://github.com/GRUPOPYROS/PYROS/pull/33) | HUD del laboratorio 3D que no tapa la escena | RNF-16 |
-| `feat/analisis-amigable` | Análisis SI en pestañas con «Lo esencial», Pyro responde lo general y versión 2.1 | RF-53, RF-54 |
+| [#34](https://github.com/GRUPOPYROS/PYROS/pull/34) | Análisis SI en pestañas con «Lo esencial», Pyro responde lo general y versión 2.1 | RF-53, RF-54 |
 
 La historia de la v1.0 (gobernanza, catálogo y MCP, laboratorio y jurado, integración) se conserva en los PR #1 a #4 y en las [notas de la candidata v1.0](release-v1.0.md).
 
