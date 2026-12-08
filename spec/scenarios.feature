@@ -342,3 +342,22 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Cuando elijo «Base lunar y rover presurizado»
     Entonces las 19 investigaciones aparecen ordenadas con su puntuación y su desglose por criterio
     Y el panel dice que la gravedad parcial no tiene datos en PSI y que el orden no es un riesgo
+
+  Escenario: RF-47 Ver qué investigación respalda cada control de seguridad
+    Dado que abro Análisis SI
+    Cuando consulto «Investigación por control y equipo de seguridad»
+    Entonces veo prevención, detección y supresión con las investigaciones que vincula la página del reto y su sección
+    Y las demás investigaciones con ese eje aparecen aparte como clasificación PYROS
+    Y el control de fuentes de ignición aparece sin investigación vinculada
+
+  Escenario: RF-48 Consultar las aplicaciones en la Tierra
+    Dado que abro Análisis SI
+    Cuando consulto las aplicaciones en la Tierra
+    Entonces veo extintores de niebla de agua fina, detección de humo y equipo de bomberos con la página del reto como fuente
+    Y una advertencia de que no se vinculan a investigaciones PSI concretas
+
+  Escenario: RF-49 Interpretación prudente sin servidor
+    Dado que abro Análisis SI sin servidor de PYROS
+    Cuando elijo dos corridas o un hábitat
+    Entonces leo una interpretación etiquetada como INTERPRETACIÓN DE IA, hecha con reglas en el navegador y con sus corridas o investigaciones
+    Y ninguna frase atribuye causas, predice ni valora la seguridad
