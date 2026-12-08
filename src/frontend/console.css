@@ -496,3 +496,15 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-
 .programas-head h2,.orbita-modulos>h2{font-size:clamp(24px,3vw,32px);line-height:1.25;letter-spacing:-.035em}.prog-card{border-radius:18px;padding:22px;background:var(--panel);min-height:195px}.prog-id{font-family:var(--body);letter-spacing:-.025em}.prog-preview{border-radius:18px;box-shadow:0 16px 40px var(--shadow)}.prog-detail{border-radius:20px}.orbita-modulos{margin-top:48px;padding-bottom:64px}.modulo{padding:26px}.modulo h3{font-size:22px}.modulo p{line-height:1.7}.modulo-visual{height:140px}.modulos-grid>.modulo:nth-child(3){order:-2}.modulos-grid>.modulo:nth-child(2){order:-1}
 @media(max-width:680px){.research-steps{grid-template-columns:1fr;gap:16px}.orbita-hero{padding-top:30px}.orbita-lead{font-size:17px}.bar-inner{gap:12px}.app-bar nav{gap:18px}.orbita-facts{flex-wrap:wrap}.section-nav .btn{font-size:13px}.modulos-grid{grid-template-columns:1fr}}
 .notebook-btn.prefs-btn{margin-left:0}
+/* RF-45 · Descarga de tablas PSI · RF-46 · Relevancia por hábitat */
+.table-downloads{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.table-downloads li{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.table-downloads small{flex:1 1 160px;color:var(--sub);overflow-wrap:anywhere}
+.table-downloads .btn{min-height:44px;padding:6px 12px;font-size:12px}
+.habitat-atm{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0}
+.habitat-param{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.habitat-table td:first-child{font-family:var(--mono);color:var(--sub)}
+.habitat-table .rank-bar{display:block;width:72px;margin-top:4px}
+.habitat-table .row-note{display:block;color:var(--sub);font-weight:400}
+.habitat-table details ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
+.habitat-table summary{cursor:pointer;min-height:44px;display:flex;align-items:center}

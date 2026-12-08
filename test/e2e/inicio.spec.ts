@@ -257,3 +257,17 @@ test('RF-43 · Pyro responde con fuentes sobre los datos NASA y se abstiene sin 
   await expect(chat).toHaveCount(0);
   await expect(pyro.getByRole('button', {name: 'Abrir el chat de Pyro'})).toBeFocused();
 });
+
+test('RF-45 · Datos PSI descarga la tabla de PSI-69 en CSV y en JSON con su procedencia', async ({page}) => {
+  await page.goto('/#datos/FLEX');
+  const row = page.locator('tr', {has: page.getByRole('link', {name: 'PSI-69', exact: true})});
+  const [csv] = await Promise.all([page.waitForEvent('download'), row.getByRole('button', {name: /en CSV$/}).click()]);
+  expect(csv.suggestedFilename()).toBe('PSI-69_Experimental-table_FLEX.csv');
+  const text = await (await import('node:fs/promises')).readFile(await csv.path(), 'utf8');
+  expect(text.trimEnd().split('\r\n')).toHaveLength(275);
+  const [json] = await Promise.all([page.waitForEvent('download'), row.getByRole('button', {name: /en JSON/}).click()]);
+  const data = JSON.parse(await (await import('node:fs/promises')).readFile(await json.path(), 'utf8'));
+  expect(data.fuente.psiId).toBe('PSI-69');
+  expect(data.fuente.sha256).toMatch(/^[a-f0-9]{64}$/);
+  expect(data.filas).toHaveLength(274);
+});
