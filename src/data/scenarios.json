@@ -31,11 +31,11 @@
       "organization": "NASA Space Apps Challenge",
       "year": 2026,
       "documentId": "spaceappschallenge.org/2026/challenges/flame-in-freefall",
-      "locator": "Sección BACKGROUND, párrafo sobre prevención",
+      "locator": "Sección BACKGROUND (prevención) y POTENTIAL CONSIDERATIONS, apartado «Spacesuits and oxygen concentration»",
       "url": "https://www.spaceappschallenge.org/2026/challenges/flame-in-freefall/",
-      "accessed": "2026-12-01",
+      "accessed": "2026-12-07",
       "localUrl": null,
-      "excerpt": "Se espera una atmósfera con más oxígeno y menor presión que la terrestre en la base lunar y los rovers presurizados planificados (dato cualitativo, sin cifras)."
+      "excerpt": "Se espera más oxígeno y menor presión que en la Tierra en la base lunar y los rovers presurizados. La concentración intermedia de O₂ en la Luna será probablemente de 30 % o más, con una presión de 10,2 psi o menos (el traje usa 100 % de O₂ a 4,3 psi; la Tierra, 14,7 psi). 10,2 psi × 6,894757 kPa/psi = 70,3 kPa."
     }
   ],
   "scenarios": [
@@ -61,22 +61,22 @@
     },
     {
       "id": "LUNA-EXPLORACION",
-      "name": "Hábitat lunar con atmósfera de exploración (supuesta)",
-      "version": 1,
-      "description": "El reto oficial indica de forma cualitativa más O₂ y menor presión en la base lunar y los rovers planificados. Las cifras (56.5 kPa ≈ 8.2 psia y 34 % O₂) son un SUPUESTO tomado de una referencia candidata (Ferkul et al., LPSC 2026, NTRS 20260001966) que no pudo abrirse el 2026-12-01. PENDIENTE de verificar antes de presentarlas como dato.",
+      "name": "Base lunar y rover presurizado (atmósfera de exploración)",
+      "version": 2,
+      "description": "Cotas publicadas en la página oficial del reto: O₂ de 30 % o más y presión de 10,2 psi (70,3 kPa) o menos. Se usan las cotas (30 % y 70,3 kPa), no un valor de diseño: con más O₂ o menos presión el material sería aún más inflamable. El flujo sigue siendo SUPUESTO.",
       "gravity": {"value": 1.6, "unit": "m/s²", "sourceId": "NASA-PLANETARY-FACTSHEET", "assumption": false},
-      "pressure": {"value": 56.5, "unit": "kPa", "sourceId": null, "assumption": true},
-      "oxygen": {"value": 34, "unit": "%", "sourceId": null, "assumption": true},
+      "pressure": {"value": 70.3, "unit": "kPa", "sourceId": "SPACEAPPS-2026-FLAME", "assumption": false},
+      "oxygen": {"value": 30, "unit": "%", "sourceId": "SPACEAPPS-2026-FLAME", "assumption": false},
       "flow": {"value": 0.1, "unit": "m/s", "sourceId": null, "assumption": true}
     },
     {
       "id": "MARTE-HABITAT",
       "name": "Hábitat marciano (atmósfera supuesta)",
-      "version": 1,
-      "description": "Gravedad marciana de la Planetary Fact Sheet. No hay un estándar publicado de atmósfera interior para Marte: se reutiliza como SUPUESTO la atmósfera de exploración lunar.",
+      "version": 2,
+      "description": "Gravedad marciana de la Planetary Fact Sheet. No hay un estándar publicado de atmósfera interior para Marte: se reutilizan como SUPUESTO las cotas lunares del reto (30 % de O₂, 70,3 kPa).",
       "gravity": {"value": 3.7, "unit": "m/s²", "sourceId": "NASA-PLANETARY-FACTSHEET", "assumption": false},
-      "pressure": {"value": 56.5, "unit": "kPa", "sourceId": null, "assumption": true},
-      "oxygen": {"value": 34, "unit": "%", "sourceId": null, "assumption": true},
+      "pressure": {"value": 70.3, "unit": "kPa", "sourceId": null, "assumption": true},
+      "oxygen": {"value": 30, "unit": "%", "sourceId": null, "assumption": true},
       "flow": {"value": 0.1, "unit": "m/s", "sourceId": null, "assumption": true}
     },
     {
