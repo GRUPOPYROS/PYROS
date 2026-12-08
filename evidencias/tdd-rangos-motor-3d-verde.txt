@@ -1,0 +1,17 @@
+✔ RF-25 · los tres modos se nombran tal como exige la especificación (3.4305ms)
+✔ RF-25 · una corrida publicada se ve en modo datos, en órbita, con valores normalizados y su fuente (1.0405ms)
+✔ RF-25 · las plantillas de escenario son exploratorias y la gravedad del cuerpo sale de la plantilla con su fuente (0.7314ms)
+✔ RF-25 · editar un parámetro de una corrida la convierte en escenario exploratorio y valida rangos (54.4619ms)
+✔ RF-25 · los vectores de gravedad y flujo llevan magnitud con unidades y crecen de forma monótona (1.9789ms)
+✔ RF-25 · los sensores se ubican como esquema rotulado SUPUESTO porque las fuentes no reportan su posición (0.744ms)
+✔ RF-25 · el tejido se dibuja a escala real (1 unidad = 10 cm) o con un tamaño genérico declarado (0.6506ms)
+✔ RF-25 · las condiciones para el motor educativo se recortan a su contrato y sin flujo se usa 0 declarado (0.5549ms)
+✔ RNF-06 · el HUD del laboratorio 3D usa el contrato del motor: un parámetro editado nunca se recorta en silencio (2.1227ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 778.6511

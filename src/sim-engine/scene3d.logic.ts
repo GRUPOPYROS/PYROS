@@ -60,10 +60,13 @@ export function sceneFromScenario(s: Scenario, sources: ScenarioSet['sources']):
     gravity: p(s.gravity), oxygen: p(s.oxygen), pressure: p(s.pressure), flow: p(s.flow)};
 }
 
+/** RNF-06 · Rangos editables del HUD: los del contrato del motor (`ENGINE_LIMITS`). Así, lo que muestra el HUD es lo que
+ * calcula el motor y ningún valor editado se recorta en silencio. */
+const L = ENGINE_LIMITS;
 export const RANGES = {
-  oxygen: {min: 0, max: 40, label: 'oxígeno', unit: '%'},
-  pressure: {min: 0, max: 200, label: 'presión', unit: 'kPa'},
-  flow: {min: 0, max: 2, label: 'flujo', unit: 'm/s'},
+  oxygen: {min: L.oxygen.min, max: L.oxygen.max, label: 'oxígeno', unit: L.oxygen.unit},
+  pressure: {min: L.pressure.min, max: L.pressure.max, label: 'presión', unit: L.pressure.unit},
+  flow: {min: L.wind.min, max: L.wind.max, label: 'flujo', unit: L.wind.unit},
 } as const;
 export type EditableKey = keyof typeof RANGES | 'body';
 
@@ -76,7 +79,7 @@ export function editScene(s: SceneState, key: EditableKey, value: number | BodyI
   }
   const r = RANGES[key];
   const v = value as number;
-  if (typeof v !== 'number' || !Number.isFinite(v) || v < r.min || v > r.max) throw new RangeError(`El valor de ${r.label} debe estar entre ${r.min}–${r.max} ${r.unit}.`);
+  if (typeof v !== 'number' || !Number.isFinite(v) || v < r.min || v > r.max) throw new RangeError(`El valor de ${r.label} debe estar entre ${fmt(r.min)}–${fmt(r.max)} ${r.unit}.`);
   return {...s, mode: 'exploratorio', [key]: {value: v, unit: r.unit, kind: 'SUPUESTO', source: null}};
 }
 
