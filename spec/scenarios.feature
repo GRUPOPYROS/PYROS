@@ -11,9 +11,10 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Cuando guardo ese par, cambio la selección y recargo la página
     Entonces puedo abrirlo desde el historial y recuperar sus dos identificadores en orden
 
-  Escenario: Predecir forma
-    Dado el modo jurado abierto desde inicio
-    Cuando elijo una hipótesis y revelo el resultado
+  # RF-03 · La predicción del modo jurado se retiró en RF-42; se conserva la comparación sincronizada.
+  Escenario: Comparar forma con cámaras sincronizadas
+    Dado el simulador abierto desde la navegación
+    Cuando dejo avanzar las dos cámaras
     Entonces ambas cámaras muestran el mismo instante y escala bajo gravedades distintas
     Y al pausar o reiniciar cambian simultáneamente el reloj y las medidas de ambas
 
@@ -94,7 +95,7 @@ Característica: Laboratorio PYROS para demostración con evidencia
   Escenario: Desconectar red externa
     Dado el proyecto instalado y el servidor local en ejecución
     Cuando se bloquea el acceso a dominios externos
-    Entonces puedo usar el catálogo, su evidencia local y el modo jurado
+    Entonces puedo usar el catálogo, su evidencia local y el simulador
 
   Escenario: Rechazar defecto
     Dado el control de calidad instalado
@@ -267,8 +268,8 @@ Característica: Laboratorio PYROS para demostración con evidencia
   Escenario: Abrir PYROS en la página de inicio
     Dado que abro PYROS sin ruta
     Cuando se carga la página de inicio
-    Entonces veo «Explorar datos», «Abrir simulador» y «Modo jurado»
-    Y los bloques del laboratorio de simulación, AI Scientist y Centro SI abren su módulo real
+    Entonces veo «Analizar evidencia», «Explorar investigaciones» y «Abrir simulador»
+    Y los bloques del laboratorio de simulación, AI Scientist y Análisis SI abren su módulo real
     Y con movimiento reducido el logo y el carrusel quedan quietos
 
   Escenario: Compartir un enlace a un módulo

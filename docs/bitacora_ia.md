@@ -864,3 +864,45 @@ Solicitud: retirar extras del reto y mejorar presentación usando el inicio prev
 
 Verificación: lint y build correctos; 188/188 pruebas unitarias. Inicio y Centro SI: 14 E2E aprobadas. Laboratorio y preferencias: 17 aprobadas inicialmente; dos fallos por selector duplicado y expectativa de color resueltos y sus dos casos reejecutados correctamente. Se mantiene la advertencia de tamaño del fragmento Three.js. Arquitectura revisada por diff: sin cambios en servidor, motor, esquema, dependencias o infraestructura.
 
+## 2026-12-07 · Claude Code · Documentación alineada con el retiro del modo jurado (RF-42, rama `docs/retirar-jurado`)
+
+**Instrucción recibida.** Sebastián confirmó que retirar el modo jurado (PR #25, Codex) fue decisión del equipo para centrarse en lo que pide el reto, y pidió alinear con esa decisión AGENTS.md, el servidor, el ZIP y la documentación.
+
+**Qué hizo el agente.**
+- **AGENTS.md:** el Simulation Lab se describe sin predicción. El comando abre el inicio, con `#centro` para Análisis SI y `#simulacion` para el simulador.
+- **`scripts/servir.mjs`:** el mensaje de arranque anuncia Análisis SI en lugar de `#jurado`.
+- **`scripts/empaquetar.mjs`:** `LEEME.txt` describe el recorrido nuevo.
+- **`scripts/grabar-demo.mjs`:** recorre Comparador, Cuaderno, Análisis SI, Simulador y AI Scientist, y graba `evidencias/demo-recorrido.webm`.
+- **`scripts/capturas-inicio.mjs`:** las capturas del inicio se regeneraron contra el build de `main`. Él y `grabar-demo.mjs` aceptan `PYROS_URL`, porque el puerto 4173 estaba ocupado por el servidor de Codex.
+- **README, DESIGN.md, `docs/defensa.md` y `docs/guia-para-sebastian.md`:** recorrido y capturas nuevos.
+- **`docs/release-v2.md`:** nota «Después de v2.0», sin reescribir la tabla publicada.
+- **`docs/registro-fuentes.md`:** indica que la foto GRC-1998-C-00485 ya no se muestra.
+- **`spec/`:**
+  - RF-03 queda marcado como retirado por RF-42; se conserva la comparación sincronizada.
+  - RF-37 y RF-38 describen el hero y la ruta `#jurado` actuales.
+  - La trazabilidad apunta a las pruebas que existen.
+  - Los escenarios ya no nombran el modo jurado.
+
+**Decisiones.**
+- No se tocó `src/`: Codex trabaja en paralelo en la app.
+- El historial (bitácora anterior, notas de v1.0, auditoría y retrospectiva) no se reescribe.
+- Donde «jurado» significa las personas que evalúan («PYROS ante el jurado»), el texto se conserva.
+- Las evidencias antiguas (`demo-jurado.webm`, `jurado.png`, `tablet-jurado.png`) se conservan como historial.
+
+**Pendiente para el equipo (código).**
+- El simulador dice «en la foto de la NASA se ve la llama entera», pero la foto solo se mostraba en el modo jurado.
+- El código del jurado en `SimulationLab.tsx` y `useSimulation.ts` ya no se puede alcanzar.
+- La tarjeta del inicio aún dice «Incluye la tabla experimental de PSI-69»; hay 18 tablas.
+
+**Comprobaciones (ejecución automatizada).** Resultados reales en el PR:
+- `npm run lint`
+- `npm test`
+- `npm run build`
+- `grabar-demo.mjs` y `capturas-inicio.mjs` contra el build de esta rama
+
+**Inspección del agente.** Revisó las capturas de Análisis SI, del simulador en pausa y del inicio.
+
+**Errores detectados.**
+- Al editar con Python en Windows, seis archivos quedaron con fin de línea CRLF; se devolvieron a LF antes del commit.
+- Un servidor `vite preview` de la sesión anterior seguía ocupando el puerto 4174 tras detener su tarea. El agente lo identificó por su línea de comandos y lo cerró.
+

@@ -1,4 +1,4 @@
-// RF-37 a RF-41 · Capturas del inicio «Órbita» para evidencias/. Uso: npm run build, node scripts/servir.mjs y, en otra terminal, node scripts/capturas-inicio.mjs
+// RF-37 a RF-41 · Capturas del inicio «Órbita» para evidencias/. Uso: npm run build, node scripts/servir.mjs y, en otra terminal, node scripts/capturas-inicio.mjs (PYROS_URL cambia la dirección)
 /* global localStorage, scrollY -- se evalúan dentro de la página */
 import { chromium } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +8,7 @@ const out = name => join(repo, 'evidencias', name);
 const seen = ['tip-inicio', 'tip-comparador', 'tip-centro', 'tip-explorador', 'tip-escenarios', 'tip-camaras', 'tip-3d', 'tip-jurado', 'tip-ia', 'tip-datos', 'tip-cuenta'];
 const browser = await chromium.launch();
 async function shot(name, opts, act) {
-  const ctx = await browser.newContext({baseURL: 'http://127.0.0.1:4173', ...opts});
+  const ctx = await browser.newContext({baseURL: process.env.PYROS_URL ?? 'http://127.0.0.1:4173', ...opts});
   await ctx.addInitScript(s => localStorage.setItem('pyros-pyro', JSON.stringify({hidden: false, voice: false, still: true, seen: s})), seen);
   const page = await ctx.newPage();
   await page.goto('/');

@@ -4,6 +4,8 @@ PYROS v2.0 amplía la candidata v1.0 con un servicio propio opcional, el Centro 
 
 **Asset del release:** `pyros-v2.0.zip`, la carpeta que genera `npm run build` seguido de `npm run demo:pack` (`build/pyros-v2.0/`): `dist/`, el servidor estático con cabeceras de seguridad (`scripts/servir.mjs`), `ABRIR-PYROS.cmd`, `LEEME.txt`, `FUENTES.md` y la licencia.
 
+> **Después de v2.0.** RF-42 (PR #25) retiró el modo jurado y reorganizó la navegación en Investigaciones, Análisis SI y Simulador. El enlace `#jurado` abre ahora el simulador normal. Esta tabla describe la v2.0 tal como se publicó.
+
 ## Qué hay de nuevo respecto a v1.0
 
 | Área | Cambio | Requisitos |

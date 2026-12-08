@@ -69,7 +69,7 @@ Este documento describe lo que el código ya aplica. La fuente única de color y
 | Componente | Archivo | Notas |
 |---|---|---|
 | Barra de navegación (8 módulos) | `App.tsx` | El logotipo lleva al inicio. `aria-current="page"`, subrayado de acento. Se desplaza en horizontal si no cabe; nunca desborda a 1024 px. Cada módulo tiene su hash (`#explorar`, `#datos/FLEX`…). |
-| Inicio «Órbita» | `InicioView.tsx`, `useCarousel.ts`, `inicio.logic.ts` | Logotipo grande animado, Modo jurado como acción principal, carrusel de los 12 programas PSI con previsualización y detalle, y tres bloques de módulo. Ver abajo. |
+| Inicio «Órbita» | `InicioView.tsx`, `useCarousel.ts`, `inicio.logic.ts` | Logotipo grande animado, **Analizar evidencia** como acción principal (desde RF-42; antes, Modo jurado), carrusel de los 12 programas PSI con previsualización y detalle, y tres bloques de módulo. Ver abajo. |
 | Preferencias | `Preferences.tsx` | Popover nativo con `role="dialog"`. Tema (sistema, claro, oscuro) y Pyro (mostrar, voz, sin animación). |
 | Pyro | `Pyro.tsx` | Llama astronauta plana (SVG propio): traje blanco, casco de vidrio frío y llama con los colores de la marca. Ver abajo. |
 | `EvidenceTag` | `EvidenceTag.tsx` | Texto en mayúsculas mono, borde `currentColor`, atributo `data-evidence` |
@@ -89,7 +89,7 @@ Este documento describe lo que el código ya aplica. La fuente única de color y
 
 **Inicio «Órbita» (RF-37 a RF-41).**
 - **Referencia.** Boceto del equipo en `docs/diseno/orbita-referencia.png`: navegación, logotipo PYROS animado, carrusel de los programas de la NASA y bloques de módulo debajo.
-- **Hero.** Logotipo grande (la misma ruta `brand-mark`, sin cambiar la marca), una frase de producto, **Modo jurado** como botón principal (acento, 52 px de alto) y «Explorar datos» y «Abrir simulador» como botones discretos. Tres cifras reales: corridas del catálogo, programas e investigaciones del inventario. La foto NASA va dentro de una pantalla circular oscura rodeada de órbitas estáticas.
+- **Hero.** Logotipo grande (la misma ruta `brand-mark`, sin cambiar la marca), una frase de producto, **Analizar evidencia** como botón principal y «Explorar investigaciones» y «Abrir simulador» como botones discretos (RF-42; en v2.0 el principal era **Modo jurado**, de 52 px). Tres cifras reales: corridas del catálogo, programas e investigaciones del inventario. La foto NASA va dentro de una pantalla circular oscura rodeada de órbitas estáticas.
 - **Tarjeta de programa.** Sigla en `--display`, nombre (dos líneas como máximo), subárea en `--mono` y estado real: «N corridas en PYROS» en `--accent-ink` o «Inventariado · datos aún no ingeridos» en `--sub`. Un punto relleno marca los programas con corridas. Sin logotipos que imiten a la NASA.
 - **Carrusel.** Pista con `transform` movida por `requestAnimationFrame` a 24 px/s; los clones del bucle son `aria-hidden` e `inert` (un clic sobre un clon selecciona el original). Se detiene con el puntero encima, con foco de teclado, al tocar o pulsar Anterior/Siguiente (4 s), con la pestaña oculta, con el detalle abierto y con «Pausar» (WCAG 2.2.2). Bordes con máscara de 18–28 px para indicar continuidad.
 - **Previsualización.** Panel anclado bajo la tarjeta tras 200 ms de hover o al recibir foco de teclado; solo campos del inventario, «no reportado» en cursiva, enlaces a PSI y DOI. Se cierra con Escape y al salir. En táctil no hay hover: el toque abre el detalle.

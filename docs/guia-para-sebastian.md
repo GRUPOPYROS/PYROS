@@ -1,6 +1,6 @@
 # Sebastián, cómo abrir, comprobar y presentar PYROS
 
-La versión entregada (v2.0) está en la rama **`main`** del repositorio de Paula. Empieza en la página de inicio con el carrusel de programas; desde allí están el comparador de seis corridas de la NASA, el reto de gravedad con dos simulaciones sincronizadas, el asistente con citas y el cuaderno que recuerda tus comparaciones. Para empezar tu parte de la defensa, pregunta al jurado «Si solo cambia la gravedad, ¿la llama conservará la punta?» y recoge las predicciones a mano alzada. [Rama de entrega](https://github.com/paugallardo-collab/PYROS/tree/main) · [Guion de tres minutos](defensa.md)
+La versión entregada (v2.0) está en la rama **`main`** del repositorio de Paula. Empieza en la página de inicio con el carrusel de programas; desde allí están Análisis SI con el resumen de cada comparación y sus fuentes, el comparador de seis corridas de la NASA, el simulador con dos cámaras sincronizadas, el asistente con citas y el cuaderno que recuerda tus comparaciones. El modo jurado con predicción se retiró en RF-42: la defensa se centra en lo que pide el reto, los datos de la NASA y lo que pasó en cada comparación. [Rama de entrega](https://github.com/paugallardo-collab/PYROS/tree/main) · [Guion de tres minutos](defensa.md)
 
 ## 1. Abre tu copia desde la terminal
 
@@ -16,7 +16,7 @@ npm run build
 node scripts/servir.mjs
 ```
 
-Deja esa terminal abierta y visita **http://127.0.0.1:4173/**. La portada muestra «Fuego en microgravedad» y las corridas FLEX-005 y FLEX-006. Puedes desconectar internet y seguir usando la demo, las fotografías y las fichas locales. Para cerrar el servidor, vuelve a la terminal y presiona `Ctrl+C`. [Entrada directa al modo jurado](http://127.0.0.1:4173/#jurado)
+Deja esa terminal abierta y visita **http://127.0.0.1:4173/**. La portada muestra el logotipo PYROS, **Analizar evidencia** y el carrusel de los 12 programas de la NASA. Puedes desconectar internet y seguir usando la demo, las fotografías y las fichas locales. Para cerrar el servidor, vuelve a la terminal y presiona `Ctrl+C`. [Entrada directa a Análisis SI](http://127.0.0.1:4173/#centro)
 
 **Si prefieres el ZIP**, abre Actions con tu sesión de GitHub. Elige una ejecución de PYROS con marca verde, baja hasta **Artifacts** y descarga **PYROS-v1.0-demo**. Extrae el ZIP completo. En Windows ejecuta `ABRIR-PYROS.cmd`. En macOS o Linux ejecuta `node scripts/servir.mjs` desde la carpeta extraída. Con Node instalado, el paquete abre la demo sin compilarla. [Descargar desde GitHub Actions](https://github.com/paugallardo-collab/PYROS/actions/workflows/ci.yml)
 
@@ -26,10 +26,10 @@ Deja esa terminal abierta y visita **http://127.0.0.1:4173/**. La portada muestr
 | --- | --- |
 | En **Comparador**, conserva FLEX-005 y FLEX-006, pulsa **Observaciones** y abre la fuente de FLEX-005. Elige **Ver página local**. | La tabla IX registra 6,34 s y 9,6 s de combustión para dos gotas de metanol. Comparten 760 mmHg y 21 % molar de O₂. También cambia su diámetro inicial. Puedes mostrar la fila del dato y explicar por qué dos corridas son insuficientes para aislar una causa. [Tablas y procedencia](fuentes-nasa.md) |
 | Pulsa **Guardar comparación**, cambia el registro B a SAFFIRE-V-2 y guarda ese segundo par. Recarga, abre **Cuaderno** y pulsa **Recuperar** junto a FLEX-005 / FLEX-006. | El navegador conserva ambos pares y recupera el orden de A y B. El cuaderno utiliza IndexedDB. Vuelve siempre al mismo navegador, perfil, dirección y puerto para encontrarlo. [Persistencia y decisión de arquitectura](arquitectura.md) |
-| Pulsa **Modo jurado**, recoge una predicción, elígela y pulsa **Revelar comparación**. Después de unos segundos, pulsa **Pausar**. | Lee el cociente alto/ancho de las dos cámaras en ese instante. El motor calcula la geometría. La fotografía de las dos velas, debajo, permite contrastar la tendencia de forma con una observación independiente de NASA Glenn. [Cálculo, medición y límites](investigacion.md) |
+| Pulsa **Simulador** y, después de unos segundos, **Pausar**. | Lee el cociente alto/ancho de las dos cámaras en ese instante. El motor calcula la geometría; es un modelo educativo, no una medición. La fotografía de NASA Glenn de las dos velas (GRC-1998-C-00485) ya no se muestra en la app, pero sigue en el [registro de fuentes](registro-fuentes.md) para contrastar la tendencia de forma. [Cálculo, medición y límites](investigacion.md) |
 | Abre **AI Scientist** con el par FLEX. Pulsa **¿Qué presión se registró?**, abre un **Fragmento** y luego pregunta «¿Cuál fue la temperatura máxima?». | El primer resultado lleva a la fuente del dato. Para la segunda pregunta falta evidencia. El asistente funciona con recuperación local y el uso opcional de Ollama se limita a ordenar citas. [Contratos de datos](api.md) |
 
-Si el equipo del aula falla, puedes reproducir el mismo recorrido grabado o apoyar la explicación con capturas. [Vídeo de respaldo](../evidencias/demo-jurado.webm) · [Comparador en escritorio](../evidencias/escritorio.png) · [Reto en tablet horizontal](../evidencias/tablet-jurado.png)
+Si el equipo del aula falla, puedes reproducir el mismo recorrido grabado o apoyar la explicación con capturas. [Vídeo de respaldo](../evidencias/demo-recorrido.webm) · [Comparador en escritorio](../evidencias/escritorio.png) · [Simulador en tablet horizontal](../evidencias/tablet-simulador.png)
 
 ## 3. Reproduce una verificación técnica
 

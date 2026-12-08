@@ -42,5 +42,5 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
   try { await stat(resolve(root, 'index.html')); } catch { console.error('Falta dist/index.html. Ejecuta npm run build o abre el artefacto preparado.'); process.exit(1); }
   const server = createDemoServer(root);
   server.on('error', err => { console.error(err.code === 'EADDRINUSE' ? 'El puerto 4173 ya está en uso. Prueba abrir http://127.0.0.1:4173/ o cierra el otro proceso.' : err.message); process.exitCode = 1; });
-  server.listen(4173, '127.0.0.1', () => console.log('PYROS · http://127.0.0.1:4173/ · Modo jurado http://127.0.0.1:4173/#jurado'));
+  server.listen(4173, '127.0.0.1', () => console.log('PYROS · http://127.0.0.1:4173/ · Análisis SI http://127.0.0.1:4173/#centro'));
 }
