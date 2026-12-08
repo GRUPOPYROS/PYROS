@@ -404,3 +404,11 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Entonces leo qué estoy viendo, qué cambió y qué no se puede concluir en tres tarjetas
     Y la interpretación de la IA aparece en tarjetas con su advertencia
     Y las demás secciones están en pestañas que manejo con el teclado
+
+  @RF-54
+  Escenario: RF-54 Pyro responde preguntas generales y superlativos con datos citados
+    Dado el chat de Pyro abierto
+    Cuando pregunto «¿qué es la microgravedad?» o «¿cuál ardió más tiempo?»
+    Entonces Pyro explica el concepto marcado como explicación de PYROS, con datos citados que lo respaldan
+    Y nombra FLEX-006 con 9.6 s como la corrida que ardió más tiempo
+    Y «gracias» recibe una respuesta corta sin datos de la pregunta anterior
