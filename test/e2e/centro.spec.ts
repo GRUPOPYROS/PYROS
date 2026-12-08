@@ -95,3 +95,36 @@ test('RF-46 · Análisis SI ordena las 19 investigaciones por hábitat con desgl
   await expect(first).toContainText('gravedad parcial');
   await expect(panel).toContainText('No es un riesgo');
 });
+
+test('RF-47 · Análisis SI vincula controles de seguridad con investigaciones según el reto y cita las aplicaciones en la Tierra', async ({page}) => {
+  await openCentro(page);
+  const panel = page.locator('section.safety');
+  await expect(panel.getByRole('heading', {name: 'Investigación por control y equipo de seguridad'})).toBeVisible();
+  for (const eje of ['Prevención', 'Detección', 'Supresión']) await expect(panel.getByRole('heading', {name: eje, exact: true})).toBeVisible();
+  const deteccion = panel.locator('section.safety-axis', {has: page.getByRole('heading', {name: 'Detección', exact: true})});
+  await expect(deteccion.getByRole('link', {name: 'PSI-102'})).toHaveAttribute('href', /psi\.nasa\.gov/);
+  await expect(deteccion).toContainText('CLASIFICACIÓN PYROS');
+  await expect(panel.getByRole('link', {name: /^Reto · BACKGROUND/}).first()).toHaveAttribute('href', /spaceappschallenge\.org/);
+  await expect(panel.locator('li', {hasText: 'Control de fuentes de ignición'})).toContainText('vacío de evidencia');
+  await expect(panel.locator('li', {hasText: 'Supresión por dilución'})).toContainText('tabla ingerida');
+  await expect(panel).toContainText('Extintores de niebla de agua fina');
+  await expect(panel).toContainText('tanques de aire');
+  await expect(panel).toContainText('no vincula estas aplicaciones');
+});
+
+test('RF-49 · Análisis SI interpreta sin servidor la selección y el hábitat, con su método y advertencias', async ({page}) => {
+  await openCentro(page);
+  const si = page.locator('section.centro-si');
+  await page.getByLabel(/^Programa/).selectOption('FLEX');
+  const ia = si.locator('.insights');
+  await expect(ia).toContainText('reglas deterministas en el navegador, sin modelo');
+  await expect(ia.locator('[data-evidence="INTERPRETACIÓN DE IA"]')).toBeVisible();
+  await expect(ia).toContainText('solo cambió diámetro inicial de gota');
+  await expect(ia).toContainText('covariación');
+  await expect(ia).toContainText('Advertencia:');
+  const habitat = page.locator('section.habitat');
+  await habitat.getByLabel('Hábitat tripulado').selectOption({label: 'Base lunar y rover presurizado'});
+  await expect(habitat.locator('.insights')).toContainText('Ninguna tabla ingerida de materiales sólidos llega a 30 %');
+  await expect(habitat.locator('.insights').getByRole('link', {name: 'PSI-25'})).toBeVisible();
+  for (const box of await page.locator('.insights').all()) await expect(box).not.toContainText(/\bporque\b|probablemente|es seguro|peligros/);
+});

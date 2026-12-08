@@ -2,13 +2,15 @@
  * y las tablas ingeridas solo viajan cuando alguien pregunta. Responde en el navegador, sin servidor ni modelo. */
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import inventoryData from '../../data/psi/inventario.json';
+import scenarioData from '../data/scenarios.json';
 import { parseInventory } from '../data/psi/inventory';
 import type { TableRecord } from '../data/psi/ingest';
-import type { Catalog } from '../data/schema';
+import { parseScenarioSet, type Catalog } from '../data/schema';
 import { EvidenceTag } from './EvidenceTag';
 import { answerPyro, pyroData, PYRO_SUGGESTIONS, type PyroAnswer } from './viewmodels/pyroChat.logic';
 
 const inventory = parseInventory(inventoryData);
+const scenarios = parseScenarioSet(scenarioData);
 const tables: TableRecord[] = Object.values(import.meta.glob<{tablas: TableRecord[]}>('../../data/psi/tablas/*.json', {eager: true, import: 'default'})).flatMap(f => f.tablas);
 const MAX_LOG = 40;
 
@@ -29,7 +31,7 @@ export default function PyroChat({catalog, pair, tip, inputRef, onAnswer}: {
   catalog: Catalog; pair: [string, string] | null; tip: string | null;
   inputRef: RefObject<HTMLInputElement | null>; onAnswer: (text: string) => void;
 }) {
-  const data = useMemo(() => pyroData(catalog, inventory, tables), [catalog]);
+  const data = useMemo(() => pyroData(catalog, inventory, tables, scenarios), [catalog]);
   const [log, setLog] = useState<Msg[]>([]);
   const [question, setQuestion] = useState('');
   const memory = useRef<string[]>([]);

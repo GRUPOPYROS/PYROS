@@ -3,13 +3,16 @@
  * unidad, lo que cambió y lo que se observó en una comparación y estadísticas calculadas de las tablas. No reinterpreta,
  * no atribuye causas, no predice ni estima riesgo: ante eso responde «no hay evidencia suficiente» y dice qué faltaría.
  * Reutiliza la base de conocimiento y la recuperación del AI Scientist (funciones puras, sin red). */
-import type { Catalog, EvidenceKind, Measurement, Run } from '../../data/schema.ts';
+import type { Catalog, EvidenceKind, Measurement, Run, ScenarioSet } from '../../data/schema.ts';
+import { HABITAT_PROFILES, rankHabitat, type HabitatId } from '../../data/habitat.ts';
+import { comparisonInsights, habitatInsights, type Insight } from '../../data/insights.ts';
+import { AXIS_LABELS, CHALLENGE_SOURCE_ID, EARTH_APPLICATIONS, EARTH_LIMIT, EARTH_LOCATOR, safetyMap, type SafetyAxis } from '../../data/safety.ts';
 import type { Inventory } from '../../data/psi/inventory.ts';
 import type { TableRecord } from '../../data/psi/ingest.ts';
 import { psiUrl } from '../../data/psi/programs.ts';
 import { compareRuns, MAX_COMPARE } from '../../data/explore.ts';
 import { Knowledge, VARIABLES, type Entity, type Evidence } from '../../server/ai/knowledge.ts';
-import { retrieve } from '../../server/ai/retrieve.ts';
+import { retrieve, scopeCheck } from '../../server/ai/retrieve.ts';
 import { normalize } from '../research.ts';
 
 export const ABSTENTION = 'no hay evidencia suficiente';
@@ -25,13 +28,13 @@ export interface PyroAnswer {
   entities: string[];
 }
 export interface PyroContext { pair: [string, string] | null; memory: string[] }
-export interface PyroData { knowledge: Knowledge; catalog: Catalog; inventory: Inventory; tables: TableRecord[] }
+export interface PyroData { knowledge: Knowledge; catalog: Catalog; inventory: Inventory; tables: TableRecord[]; scenarios: ScenarioSet }
 
 export const PYRO_SUGGESTIONS = ['¿Qué datos tienes?', '¿Qué pasó en la comparación?', '¿Qué corrida duró más?', '¿Qué es SAFFIRE?'] as const;
 const MAX_QUESTION = 500;
 
-export const pyroData = (catalog: Catalog, inventory: Inventory, tables: TableRecord[]): PyroData =>
-  ({knowledge: new Knowledge(catalog, inventory, tables), catalog, inventory, tables});
+export const pyroData = (catalog: Catalog, inventory: Inventory, tables: TableRecord[], scenarios: ScenarioSet): PyroData =>
+  ({knowledge: new Knowledge(catalog, inventory, tables), catalog, inventory, tables, scenarios});
 
 const abstain = (reason: string, missing: string[], entities: string[] = []): PyroAnswer =>
   ({status: 'abstencion', text: `${ABSTENTION}. ${reason}`, items: [], missing, entities});
@@ -93,6 +96,14 @@ function listTables({inventory, tables}: PyroData): PyroAnswer {
 }
 
 // ——— Comparación: qué cambió y qué se observó, sin atribuir causas ———
+/** RF-49 · Interpretación sin servidor: la frase, su advertencia y el método, con la etiqueta propia. */
+const insightItem = (i: Insight): PyroItem =>
+  ({kind: i.kind, source: null, text: `${i.text} Advertencia: ${i.caveat} (Reglas en el navegador, sin modelo; se apoya en ${i.basis.join(', ')}.)`});
+const challengeSource = ({scenarios}: PyroData, locator: string): PyroSource | null => {
+  const s = scenarios.sources.find(x => x.id === CHALLENGE_SOURCE_ID);
+  return s ? {title: s.title, locator: `${locator} · consultada el ${s.accessed}`, url: s.url} : null;
+};
+
 function compare(data: PyroData, ids: string[]): PyroAnswer {
   const {catalog} = data;
   const c = compareRuns(catalog, ids);
@@ -117,6 +128,7 @@ function compare(data: PyroData, ids: string[]): PyroAnswer {
     items.push({kind: 'DATO PUBLICADO', source: src(r.cells), text: `Se observó · ${r.label}: ${values(r.cells)}.`});
   for (const r of gaps) items.push({kind: 'LÍMITE', source: null, text: `Sin dato · ${r.label}: ${r.note}`});
   for (const w of c.warnings) items.push({kind: 'LÍMITE', source: null, text: w});
+  items.push(...comparisonInsights(catalog, ids).map(insightItem));
   const observed = c.rows.filter(r => r.role === 'observation').length;
   const head = `Comparación de ${listJoin(ids)}: ${changed.length === 1 ? 'cambió 1 condición' : `cambiaron ${changed.length} condiciones`}, ${plural(same.length, 'quedó igual', 'quedaron iguales')} y hay ${plural(observed, 'observación publicada', 'observaciones publicadas')}.`;
   return {status: 'respuesta', text: head, items, missing: [], entities: [...ids]};
@@ -179,6 +191,60 @@ function topic({inventory}: PyroData, q: string): PyroAnswer | null {
       text: `${i.psiId} (${i.programa}) · ${i.titulo}${i.subarea ? ` · subárea «${i.subarea}»` : ''}.`}))};
 }
 
+// ——— Objetivos del reto: hábitats (RF-46 y RF-49), controles de seguridad (RF-47) y aplicaciones en la Tierra (RF-48) ———
+const HABITAT_Q = /\b(base lunar|luna|lunar|marte|marcian[oa]|rover|rovers|nave|naves|estacion espacial|habitat|habitats)\b/;
+const HABITAT_WORDS = new RegExp(HABITAT_Q.source, 'g');
+const RESEARCH_Q = /investigac|sirven?\b|respald|relevan|util(es)?\b|estudios?\b|programas?\b|ensayos?\b/;
+const SAFETY_Q = /\b(controles|control|equipos?|prevencion|prevenir|deteccion|detectar|detector(es)?|supresion|suprimir|extintor(es)?|extinguir)\b/;
+const EARTH_Q = /\b(tierra|terrestres?)\b/;
+const APPLICATION_Q = /aplicac|\busos?\b|sirve/;
+
+function habitatAnswer(data: PyroData, q: string): PyroAnswer {
+  const id: HabitatId = /luna|lunar|rover/.test(q) ? 'luna' : /marte|marcian/.test(q) ? 'marte' : 'microgravedad';
+  const profile = HABITAT_PROFILES.find(p => p.id === id)!;
+  const r = rankHabitat(profile, data.inventory, data.tables, data.scenarios);
+  const top = r.rows.slice(0, 5);
+  return {status: 'respuesta', entities: top.map(x => x.psiId), missing: [],
+    text: `Investigaciones PSI más relevantes para ${profile.label.toLocaleLowerCase('es')}, ordenadas por evidencia (RANKING, no es un riesgo):`,
+    items: [
+      ...top.map((x, i) => ({kind: 'RANKING' as const, source: psiSource(data.inventory, x.psiId),
+        text: `${i + 1}. ${x.psiId} (${x.programa}) · ${x.score}/${x.max} puntos · ${x.breakdown.filter(b => b.points > 0).map(b => b.label.toLocaleLowerCase('es')).join('; ') || 'ningún criterio cumplido'}.`})),
+      ...habitatInsights(r, data.inventory, data.tables).map(insightItem),
+      {kind: 'LÍMITE', source: null, text: `${r.note} El desglose completo está en Análisis SI.`},
+    ]};
+}
+
+function safetyAnswer(data: PyroData, q: string): PyroAnswer {
+  const axis: SafetyAxis | null = /deteccion|detectar|detector|humo|aerosol/.test(q) ? 'deteccion'
+    : /supresion|suprimir|extintor|extinguir|apagar/.test(q) ? 'supresion' : /prevencion|prevenir|material|ignicion/.test(q) ? 'prevencion' : null;
+  const axes = safetyMap(data.inventory, data.tables).filter(a => !axis || a.axis === axis);
+  const items: PyroItem[] = [];
+  for (const a of axes) {
+    for (const c of a.controls) items.push(c.rows.length
+      ? {kind: 'DATO PUBLICADO', source: challengeSource(data, c.locator), text: `${a.label} · ${c.label}: ${c.rows.map(r => `${r.psiId} (${r.programa})`).join(', ')}. ${c.challenge}`}
+      : {kind: 'LÍMITE', source: challengeSource(data, c.locator), text: `${a.label} · ${c.label}: el reto no vincula una investigación PSI a este control.`});
+    if (a.pyros.length) items.push({kind: 'SUPUESTO', source: psiSource(data.inventory),
+      text: `Clasificación de PYROS, sin vínculo del reto · eje ${a.label.toLocaleLowerCase('es')}: ${a.pyros.map(r => `${r.psiId} (${r.programa})`).join(', ')}.`});
+  }
+  return {status: 'respuesta', entities: axes.flatMap(a => [...a.controls.flatMap(c => c.investigations), ...a.pyros.map(r => r.psiId)]), missing: [],
+    text: `Investigación que la página del reto vincula a ${axis ? `los controles de ${AXIS_LABELS[axis].toLocaleLowerCase('es')}` : 'cada control y equipo de seguridad'}:`, items};
+}
+
+function earthAnswer(data: PyroData): PyroAnswer {
+  const source = challengeSource(data, EARTH_LOCATOR);
+  return {status: 'respuesta', entities: [], missing: [], text: 'La página del reto cita tres aplicaciones en la Tierra:',
+    items: [...EARTH_APPLICATIONS.map(e => ({kind: 'DATO PUBLICADO' as const, source, text: `${e.label}: ${e.text}`})), {kind: 'LÍMITE', source: null, text: EARTH_LIMIT}]};
+}
+
+/** Preguntas por los objetivos del reto. Los riesgos, causas e hipótesis siguen abstenidos con la regla común. */
+function challengeAnswer(data: PyroData, q: string): PyroAnswer | null {
+  const scope = scopeCheck(q.replace(HABITAT_WORDS, ' '));
+  if (EARTH_Q.test(q) && APPLICATION_Q.test(q)) return scope ? abstain(scope.reason, scope.missing) : earthAnswer(data);
+  if (SAFETY_Q.test(q) && RESEARCH_Q.test(q)) return scope ? abstain(scope.reason, scope.missing) : safetyAnswer(data, q);
+  if (HABITAT_Q.test(q) && RESEARCH_Q.test(q) && !scope) return habitatAnswer(data, q);
+  return null;
+}
+
 const GREETING = /^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal|ayuda|ayudame|que puedes hacer|quien eres)\b/;
 const COMPARE = /compar|diferenc|que cambio|cambiaron|que paso|que ocurrio|\bversus\b|\bvs\b|frente a/;
 const LIST = /\b(que|cuales|cuantos|cuantas|lista|listame|muestrame|hay|tienes|todas|todos)\b/;
@@ -191,7 +257,10 @@ export function answerPyro(data: PyroData, question: string, ctx: PyroContext): 
   const q = normalize(raw).replace(/[¿?¡!.,;:«»"]/g, ' ').replace(/\s+/g, ' ').trim();
   const {knowledge: k, catalog} = data;
   if (GREETING.test(q) && q.split(' ').length <= 5) return {status: 'ayuda', entities: [], missing: [], items: [],
-    text: 'Hola, soy Pyro. Respondo con los datos NASA de PYROS: corridas FLEX y Saffire, los 12 programas y 19 investigaciones PSI y sus tablas experimentales. Solo digo lo que muestran los datos, con su fuente. Prueba con «¿Qué datos tienes?» o «¿Qué pasó en la comparación?».'};
+    text: 'Hola, soy Pyro. Respondo con los datos NASA de PYROS: corridas FLEX y Saffire, los 12 programas y 19 investigaciones PSI y sus tablas experimentales. Solo digo lo que muestran los datos, con su fuente. Prueba con «¿Qué datos tienes?», «¿Qué pasó en la comparación?» o «¿Qué investigaciones sirven para la base lunar?».'};
+
+  const goal = challengeAnswer(data, q);
+  if (goal) return goal;
 
   // Dominio: causas, hipótesis, riesgo, gravedad parcial y magnitudes sin fuente se abstienen (misma regla que AI Scientist).
   const mentioned = retrieve(k, raw, []);

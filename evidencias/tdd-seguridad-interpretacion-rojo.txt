@@ -1,0 +1,40 @@
+node:internal/modules/esm/resolve:241
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\Users\USER\AppData\Local\Temp\claude\50f7f1ca04d6f73e\e9a6748a-8430-48f1-9327-e775ac1c3574\scratchpad\wt-seg\src\data\insights.ts' imported from C:\Users\USER\AppData\Local\Temp\claude\50f7f1ca04d6f73e\e9a6748a-8430-48f1-9327-e775ac1c3574\scratchpad\wt-seg\test\frontend\interpretacion.test.ts
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///C:/Users/USER/AppData/Local/Temp/claude/50f7f1ca04d6f73e/e9a6748a-8430-48f1-9327-e775ac1c3574/scratchpad/wt-seg/src/data/insights.ts'
+}
+
+Node.js v26.13.1
+✖ test\frontend\interpretacion.test.ts (554.3458ms)
+node:internal/modules/esm/resolve:241
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\Users\USER\AppData\Local\Temp\claude\50f7f1ca04d6f73e\e9a6748a-8430-48f1-9327-e775ac1c3574\scratchpad\wt-seg\src\data\safety.ts' imported from C:\Users\USER\AppData\Local\Temp\claude\50f7f1ca04d6f73e\e9a6748a-8430-48f1-9327-e775ac1c3574\scratchpad\wt-seg\test\frontend\seguridad.test.ts
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///C:/Users/USER/AppData/Local/Temp/claude/50f7f1ca04d6f73e/e9a6748a-8430-48f1-9327-e775ac1c3574/scratchpad/wt-seg/src/data/safety.ts'
+}
+
+Node.js v26.13.1
+✖ test\frontend\seguridad.test.ts (616.4262ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 664.3918
+
+✖ failing tests:
+
+test at test\frontend\interpretacion.test.ts:1:1
+✖ test\frontend\interpretacion.test.ts (554.3458ms)
+  'test failed'
+
+test at test\frontend\seguridad.test.ts:1:1
+✖ test\frontend\seguridad.test.ts (616.4262ms)
+  'test failed'

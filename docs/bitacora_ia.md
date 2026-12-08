@@ -972,3 +972,26 @@ Verificación: lint y build correctos; 188/188 pruebas unitarias. Inicio y Centr
 **Errores detectados.** El script que quitaba los selectores de CSS partía la lista por comas y rompió `.sim-diagram :is(b,i,em)`, dejando un fragmento `i,em){…}` suelto. El agente lo vio al revisar las líneas resultantes, borró el fragmento y comparó todas las reglas del CSS original con las nuevas: solo faltan las del jurado.
 
 **Revisión humana.** Pendiente: revisión cruzada de Paula o Sebastián.
+
+## 2026-12-07 · Claude Code · Controles de seguridad, aplicaciones en la Tierra e interpretación sin servidor (RF-47 a RF-49, rama `feat/reto-seguridad`)
+
+**Instrucción.** Sebastián preguntó qué faltaba para que la app cumpliera todo el reto. El agente propuso tres puntos: interpretar sin servidor, mostrar qué investigación respalda cada control y equipo de seguridad, y añadir las aplicaciones en la Tierra. Sebastián respondió «Sí, hazlos».
+
+**Fuente.** El agente volvió a leer la página oficial del reto en el navegador integrado el 2026-12-07. Los vínculos entre controles e investigaciones, el tipo de combustible por programa, las tres aplicaciones en la Tierra y la falta de datos de gravedad parcial salen de esa página. Cada uno lleva la sección como localizador.
+
+**Decisiones.**
+
+- **RF-47 · Investigación por control.** `src/data/safety.ts` guarda siete controles en los tres ejes del reto. Cada control enlaza solo las investigaciones que la página nombra: BASS, BASS-II y Saffire en materiales; ACME BRE en materiales en calma; CFI-G en oxígeno alto; SAME y SAME-R en humo; DAFT en polvo; FLEX en dilución. Las demás investigaciones con el mismo eje en el inventario aparecen aparte como «clasificación PYROS». El control de fuentes de ignición se muestra sin investigación, como vacío de evidencia. No se infiere ningún vínculo de los títulos.
+- **RF-48 · Aplicaciones en la Tierra.** Extintores de niebla de agua fina, detección de humo y equipo de bomberos, con la página como fuente. El reto no las vincula a investigaciones PSI y PYROS tampoco; el eje indicado se etiqueta como clasificación PYROS.
+- **RF-49 · Interpretación sin servidor.** `src/data/insights.ts` aplica reglas deterministas en el navegador, sin modelo, y lo declara. Una sola condición cambiada se describe como covariación entre ensayos; varias, como imposibles de separar; una condición sin dato, como imposible de descartar. En los hábitats dice qué tablas cubren el O₂ y señala que ninguna tabla de sólidos llega a 30 % (máximo 22,2 % en BASS-II, PSI-25). Se usa la etiqueta `INTERPRETACIÓN DE IA` que pidió el equipo, junto con el método, la advertencia y la base enlazada. Aparece en Análisis SI y en Pyro.
+- **Pyro.** Responde «¿qué investigaciones sirven para la base lunar?», «¿qué investigación sirve para detectar humo?» y «¿qué aplicaciones hay en la Tierra?». Los riesgos, causas e hipótesis siguen abstenidos con la regla común (`scopeCheck`), también cuando la pregunta nombra la Luna o Marte.
+
+**Comprobaciones (ejecución automatizada).**
+
+- TDD: rojo en `evidencias/tdd-seguridad-interpretacion-rojo.txt` y `evidencias/tdd-pyro-reto-rojo.txt`; verde en `evidencias/tdd-seguridad-interpretacion-verde.txt` (30/30).
+- `tsc -b` y lint limpios; `npm test` 234/234; build correcto.
+- E2E nuevos en escritorio y tableta para RF-47, RF-49 y Pyro; resultado de la suite completa en el PR.
+
+**Errores detectados.** La primera versión del E2E de RF-49 exigía que ninguna parte de Análisis SI contuviera «porque». Falló porque un texto anterior, ajeno a la interpretación, ya la usa. La comprobación se limitó a los bloques de interpretación, que es lo que garantiza el requisito.
+
+**Revisión humana.** Pendiente: revisión cruzada de Paula o Sebastián.

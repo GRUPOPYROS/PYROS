@@ -362,7 +362,7 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-
 .rank-card h3{font:600 16px var(--display);margin:0 0 6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .rank-crit{font-size:13px;color:var(--sub);line-height:1.5;margin:0 0 8px}
 .risk-card{border-style:dashed}
-.claims.summary{padding-left:0;list-style:none}.claims.summary li{padding:8px 0;border-bottom:1px solid var(--line-soft)}
+.claims.summary,.insight-list,.earth-list{padding-left:0;list-style:none}:is(.claims.summary,.insight-list,.earth-list) li{padding:8px 0;border-bottom:1px solid var(--line-soft)}
 .tag-limite{color:var(--sub)}
 .calc{display:inline-block;font:12px var(--mono);color:var(--b)}.calc summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}.calc span{display:block;color:var(--ink-2);font-family:var(--body);margin-top:4px;max-width:60ch}
 .centro-si .scientist-box{border:0;padding:0;margin:0;background:none;box-shadow:none}
@@ -505,3 +505,21 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-
 .habitat-table .row-note{display:block;color:var(--sub);font-weight:400}
 .habitat-table details ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
 .habitat-table summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+/* RF-47 y RF-48 · Investigación por control de seguridad y aplicaciones en la Tierra · RF-49 · Interpretación sin servidor */
+.safety-axes{display:grid;gap:4px 22px}
+@media(min-width:1400px){.safety-axes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.safety-controls{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.safety-controls>li{border-left:2px solid var(--line-strong);padding-left:12px}
+.safety-controls p{margin:4px 0 6px;font-size:13px;line-height:1.55;color:var(--ink-2)}
+.safety-inv{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:6px;font-size:13px}
+.safety-inv a{font:600 12px var(--mono);color:var(--link)}
+.safety-inv small{display:block;color:var(--sub);line-height:1.45}
+.safety-gap{font-size:13px;color:var(--sub);line-height:1.5;margin:6px 0 0}
+.safety-pyros{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
+.safety-pyros>p{margin:0 0 6px;font-size:13px;color:var(--ink-2);line-height:1.5}
+.safety-axis-note{display:block;color:var(--sub);margin-top:2px}
+.safety .cite{font-size:12px;color:var(--link)}
+.insight-method{font-size:13px;color:var(--sub);line-height:1.5;margin:0 0 6px}
+.insight-caveat{display:block;font-size:13px;color:var(--sub);margin-top:4px}
+.insight-basis{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:4px 0 0;font-size:12px;color:var(--sub)}.insight-basis a,.insight-basis code{font:12px var(--mono);color:var(--b);text-underline-offset:3px}
+@media(pointer:coarse){.safety-inv a,.insight-basis a{display:inline-flex;align-items:center;min-height:44px}.safety .cite{display:flex;width:fit-content;align-items:center;min-height:44px}}
