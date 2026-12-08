@@ -181,6 +181,8 @@ function Viewport({state, run, label, onFallback, panels, telemetry}: {state: Sc
       <div className="hud">
         <HudPanel title="Telemetría" className="hud-telemetria">
           {telemetry}
+          {/* RF-11 · El reloj, el diámetro y el estado de la llama salen del motor educativo. */}
+          <div><EvidenceTag kind="RESULTADO DEL MODELO"/></div>
           <p ref={hud} className="scene3d-hud" aria-hidden="true"/>
         </HudPanel>
         {panels}
@@ -257,7 +259,7 @@ export default function Lab3D({catalog, scenarios, runId, title = 'Laboratorio 3
     <ul className="legend3d">
       <li><span className="sw sw-s"/> Escala real, 1 unidad = 10 cm: la barra blanca del banco mide 10 cm{state.sample === 'gota' ? ' y la de junto a la gota, 1 cm' : ''}; {note}.</li>
       <li>Vectores: gravedad en amarillo y flujo de aire en celeste, proporcionales a su valor.</li>
-      <li>Llama en volumen: campo del motor educativo paso a paso (1/12 s), {size.mode === 'revolucion' ? 'girado alrededor del eje vertical' : 'extruido a lo ancho de la muestra'}. Tamaño: {size.note} <EvidenceTag kind={size.kind}/>; {palette.note} <EvidenceTag kind={palette.kind}/>. No es un modelo validado de combustión.</li>
+      <li>Llama en volumen: campo del motor educativo paso a paso (1/12 s) <EvidenceTag kind="RESULTADO DEL MODELO"/>, {size.mode === 'revolucion' ? 'girado alrededor del eje vertical' : 'extruido a lo ancho de la muestra'}. Tamaño: {size.note} <EvidenceTag kind={size.kind}/>; {palette.note} <EvidenceTag kind={palette.kind}/>. No es un modelo validado de combustión.</li>
       {burn && <li>Gota: ley d² con la tasa publicada de {fmt(measurementNumber(run, 'burnRate') ?? 0)} mm²/s hasta el diámetro de extinción publicado de {fmt(measurementNumber(run, 'extinctionDiameter') ?? 0)} mm <EvidenceTag kind="DATO PUBLICADO"/>. Dura {fmt(burn.duration)} s; el catálogo publica {fmt(burn.publishedBurnTime ?? 0)} s.</li>}
       {state.sample === 'tejido' && <li>Posición de la llama sobre la muestra y zona quemada: esquemáticas, porque el catálogo no reporta la velocidad de propagación <EvidenceTag kind="SUPUESTO"/>.</li>}
       <li>«Cámara de vídeo» muestra lo que ve la cámara dibujada a través de la ventana; su posición es esquemática <EvidenceTag kind="SUPUESTO"/>.</li>
