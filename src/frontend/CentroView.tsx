@@ -1,7 +1,7 @@
 /** Centro de inteligencia SI (RF-32 a RF-36). En el reto NASA Space Apps, «SI» designa la inteligencia artificial.
  * Una selección de evidencia coordina tabla, gráficas, ensayos comparables, clasificaciones, interpretación y escena 3D.
  * Se carga en diferido: el inventario PSI, Zod y la escena 3D quedan fuera del fragmento principal. */
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useRef, useState, type KeyboardEvent } from 'react';
 import inventoryData from '../../data/psi/inventario.json';
 import manifestData from '../../data/psi/manifest.json';
 import { manifestSchema, parseInventory, type ProgramId } from '../data/psi/inventory';
@@ -201,9 +201,78 @@ function RefView({r}: {r: Ref}) {
   return r.type === 'fuente' ? <a href={r.url} target="_blank" rel="noreferrer" title={r.label}>{r.id} ↗</a>
     : <details className="calc"><summary>cálculo</summary><span>{r.detail}</span></details>;
 }
+/** RF-53 · Una frase con varias fuentes las reúne en un solo desplegable en vez de una fila de enlaces. */
+function Refs({refs}: {refs: Ref[]}) {
+  const src = refs.filter(r => r.type === 'fuente'), calc = refs.filter(r => r.type === 'calculo');
+  return <span className="cites">
+    {calc.map(r => <RefView key={r.id} r={r}/>)}
+    {src.length === 1 ? <RefView r={src[0]}/> : src.length > 1 && <details className="calc refs"><summary>{src.length} fuentes</summary><span className="refs-list">{src.map(r => <RefView key={r.id} r={r}/>)}</span></details>}
+  </span>;
+}
+const GROUPS = [['DATO PUBLICADO', 'Datos publicados'], ['RESULTADO DEL MODELO', 'Cálculos del modelo'], ['LÍMITE', 'Límites']] as const;
 function Summary({items}: {items: Statement[]}) {
   if (!items.length) return <p className="body-note">Selecciona corridas para generar el resumen.</p>;
-  return <ul className="claims summary">{items.map(s => <li key={s.text}>{s.kind === 'LÍMITE' ? <span className="evidence-tag tag-limite">LÍMITE</span> : <EvidenceTag kind={s.kind}/>} {s.text} <span className="cites">{s.refs.map(r => <RefView key={r.id} r={r}/>)}</span></li>)}</ul>;
+  return <details className="summary-more"><summary>Toda la evidencia de la selección <span className="counter">{plural(items.length, 'frase', 'frases')} con su fuente o cálculo</span></summary>
+    <div className="summary-groups">{GROUPS.map(([kind, title]) => { const xs = items.filter(s => s.kind === kind); return xs.length > 0 && <section className="summary-group" key={kind}>
+      <h4>{kind === 'LÍMITE' ? <span className="evidence-tag tag-limite">LÍMITE</span> : <EvidenceTag kind={kind}/>} {title} <span className="counter">{xs.length}</span></h4>
+      <ul className="claims summary-list">{xs.map(s => <li key={s.text}>{s.text} <Refs refs={s.refs}/></li>)}</ul></section>; })}</div>
+  </details>;
+}
+
+/** Condiciones registradas (y campaña) que no coinciden entre las corridas de un grupo comparable, con sus valores. */
+function changes(runs: Run[]): string[] {
+  const keys = [...new Set(runs.flatMap(r => r.measurements.filter(m => m.role === 'condition').map(m => m.key)))];
+  const out = keys.flatMap(key => {
+    const ms = runs.map(r => r.measurements.find(m => m.role === 'condition' && m.key === key));
+    if (new Set(ms.map(m => m?.value ?? null)).size < 2) return [];
+    return [`${ms.find(Boolean)!.label}: ${runs.map((r, i) => `${r.id} ${cellText(ms[i])}`).join(', ')}.`];
+  });
+  if (new Set(runs.map(r => r.campaign)).size > 1) out.push(`Campaña: ${runs.map(r => `${r.id} ${r.campaign}`).join(', ')}.`);
+  return out;
+}
+const listJoin = (xs: string[]) => xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}` : xs[0] ?? '';
+/** RF-53 · «Lo esencial»: tres frases llanas calculadas con la misma selección; no añaden cifras nuevas. */
+function Essentials({vm, catalog, go}: {vm: CentroVM; catalog: Catalog; go: (t: Tab) => void}) {
+  if (!vm.runs.length) return <p className="body-note">Marca al menos una corrida en «Evidencia» para ver lo esencial.</p>;
+  const invs = [...new Set(vm.runs.map(r => r.investigationId))].map(id => catalog.investigations.find(i => i.id === id)?.name ?? id);
+  const types = [...new Set(vm.runs.map(r => r.type.toLocaleLowerCase('es')))];
+  const groups = vm.comparable?.groups ?? [];
+  const limit = vm.summary.find(s => s.kind === 'LÍMITE');
+  const published = vm.summary.filter(s => s.kind === 'DATO PUBLICADO').length;
+  return <div className="essentials">
+    <article className="essential"><h3>Qué estás viendo</h3>
+      <p><strong>{plural(vm.runs.length, 'corrida', 'corridas')}</strong> de {listJoin(invs)}, con muestras de tipo {listJoin(types)}.</p>
+      <p className="body-note">{plural(published, 'dato publicado resumido', 'datos publicados resumidos')}, cada uno con su fuente. <button className="text-link" onClick={() => go('datos')}>Ver valores y gráficas</button></p></article>
+    <article className="essential"><h3>Qué cambió entre ensayos comparables</h3>
+      {groups.length ? <ul>{groups.map(g => { const c = changes(g.runIds.map(id => vm.runs.find(r => r.id === id)!)); return <li key={g.runIds.join()}><strong>{listJoin(g.runIds)}</strong>: {c.length ? c.join(' ') : 'ninguna condición registrada cambia.'}</li>; })}</ul>
+        : <p>{vm.runs.length < 2 ? 'Con una sola corrida no hay comparación.' : 'Ningún par cumple los criterios de comparación: cambian varias cosas a la vez.'}</p>}
+      <p className="body-note"><button className="text-link" onClick={() => go('comparar')}>Ver por qué son comparables</button></p></article>
+    <article className="essential is-limit"><h3>Qué no se puede concluir</h3><p>{limit?.text}</p></article>
+  </div>;
+}
+
+type Tab = 'resumen' | 'datos' | 'comparar' | 'habitat' | 'escena';
+const TABS: {id: Tab; label: string; hint: string}[] = [
+  {id: 'resumen', label: 'Resumen', hint: 'Lo esencial y la interpretación'},
+  {id: 'datos', label: 'Datos y gráficas', hint: 'Valores, gráficas y tablas PSI'},
+  {id: 'comparar', label: 'Comparar y clasificar', hint: 'Comparables y clasificaciones'},
+  {id: 'habitat', label: 'Hábitats y seguridad', hint: 'Relevancia y controles'},
+  {id: 'escena', label: 'Escena 3D', hint: 'Una corrida o dos lado a lado'},
+];
+/** Pestañas ARIA: flechas, Inicio y Fin mueven el foco y la selección. */
+function Tabs({tab, setTab}: {tab: Tab; setTab: (t: Tab) => void}) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const onKey = (e: KeyboardEvent, i: number) => {
+    const n = TABS.length, to = {ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1}[e.key];
+    if (to === undefined) return;
+    e.preventDefault(); setTab(TABS[to].id); refs.current[to]?.focus();
+  };
+  return <div className="centro-tabs" role="tablist" aria-label="Secciones de Análisis SI">{TABS.map((t, i) =>
+    <button key={t.id} ref={el => { refs.current[i] = el; }} role="tab" id={'tab-' + t.id} aria-selected={tab === t.id} aria-controls={'panel-' + t.id}
+      tabIndex={tab === t.id ? 0 : -1} onClick={() => setTab(t.id)} onKeyDown={e => onKey(e, i)}><span>{t.label}</span><small>{t.hint}</small></button>)}</div>;
+}
+function TabPanel({id, tab, children}: {id: Tab; tab: Tab; children: React.ReactNode}) {
+  return <div role="tabpanel" id={'panel-' + id} aria-labelledby={'tab-' + id} hidden={tab !== id} className="centro-panel">{children}</div>;
 }
 
 function Scene({vm, catalog, scenarios}: {vm: CentroVM; catalog: Catalog; scenarios: ScenarioSet}) {
@@ -233,6 +302,8 @@ export default function CentroView({catalog, scenarios, server, program = ''}: {
   const vm = useCentro(catalog, scenarios, inventory, manifest, bundledTables, program);
   const chat = useScientistChat(server);
   const ia = server.config?.ia;
+  const [tab, setTab] = useState<Tab>('resumen');
+  const go = (t: Tab) => { setTab(t); document.getElementById('tab-' + t)?.focus(); };
   return <main id="main" className="wrap centro">
     <div className="page-title"><div><span className="eyebrow">Evidencia de combustión · Inteligencia artificial</span><h1>Comprende los hallazgos</h1>
       <p>Selecciona un programa para leer su resumen, comparar ensayos y consultar sus fuentes. Las gráficas y clasificaciones se actualizan con tu selección.</p></div></div>
@@ -243,27 +314,38 @@ export default function CentroView({catalog, scenarios, server, program = ''}: {
     <div className="centro-grid">
       <Filters vm={vm} catalog={catalog}/>
       <div className="centro-main">
-        <section className="panel centro-si" aria-labelledby="centro-si"><div className="panel-top"><h2 id="centro-si">Interpretación SI</h2></div>
-          <h3 className="centro-sub">Resumen de la selección</h3>
-          <Summary items={vm.summary}/>
-          <h3 className="centro-sub">Interpretación sin servidor</h3>
-          <InsightList items={selectionInsights(catalog, vm.runs)} empty="Selecciona al menos dos corridas para interpretar su comparación."/>
-          <h3 className="centro-sub">Pregunta sobre estos hallazgos <EvidenceTag kind="INTERPRETACIÓN DE IA"/></h3>
-          {server.online ? <ScientistConversation server={server} vm={chat} label="Conversación del Centro SI"
-            suggestions={[...(vm.question ? [vm.question] : []), '¿Qué riesgo de incendio hay en la ISS?']}/>
-            : <p className="notice" role="status">{server.checking ? 'Comprobando el servidor de PYROS…' : 'Sin servidor de PYROS: la interpretación con recuperación, modelo abierto propio y verificación no está disponible en esta copia. El resumen y la interpretación de arriba se calculan en el navegador y citan su base; «AI Scientist» ofrece la consulta local.'}</p>}
-          <p className="body-note">La SI interpreta la evidencia recuperada; si no basta, se abstiene y dice qué falta. Una respuesta verificada automáticamente no es una certificación ni una garantía de seguridad.</p>
-        </section>
-        <HabitatPanel scenarios={scenarios} inventory={inventory} tables={bundledTables}/>
-        <SafetyPanel scenarios={scenarios} inventory={inventory} tables={bundledTables}/>
-        <section className="panel" aria-labelledby="centro-tabla"><div className="panel-top"><h2 id="centro-tabla">Valores publicados</h2><EvidenceTag kind="DATO PUBLICADO"/></div><EvidenceTable vm={vm} catalog={catalog}/></section>
-        <section className="panel" aria-labelledby="centro-graficas"><div className="panel-top"><h2 id="centro-graficas">Gráficas</h2></div>
-          {vm.runs.length ? <><ScatterPanel vm={vm} catalog={catalog}/><D2Panel vm={vm} catalog={catalog}/></> : <p className="body-note">Sin corridas seleccionadas: no hay nada que graficar.</p>}</section>
-        <PsiPanel vm={vm}/>
-        <section className="panel" aria-labelledby="centro-comparables"><div className="panel-top"><h2 id="centro-comparables">Ensayos comparables</h2></div><ComparablePanel vm={vm}/></section>
-        <section className="panel" aria-labelledby="centro-clasif"><div className="panel-top"><h2 id="centro-clasif">Clasificaciones</h2><small className="counter">similitud ≠ cobertura ≠ riesgo</small></div><RankingPanels vm={vm}/></section>
-        <RecommendationPanel server={server} scenario={vm.scenario} weights={DEFAULT_WEIGHTS}/>
-        <Scene vm={vm} catalog={catalog} scenarios={scenarios}/>
+        <Tabs tab={tab} setTab={setTab}/>
+        <TabPanel id="resumen" tab={tab}>
+          <section className="panel centro-si" aria-labelledby="centro-si"><div className="panel-top"><h2 id="centro-si">Lo esencial</h2></div>
+            <Essentials vm={vm} catalog={catalog} go={go}/>
+            <h3 className="centro-sub">Interpretación de la IA</h3>
+            <InsightList items={selectionInsights(catalog, vm.runs)} empty="Marca al menos dos corridas para interpretar su comparación."/>
+            <Summary items={vm.summary}/>
+            <h3 className="centro-sub">Pregunta sobre estos hallazgos <EvidenceTag kind="INTERPRETACIÓN DE IA"/></h3>
+            {server.online ? <ScientistConversation server={server} vm={chat} label="Conversación del Centro SI"
+              suggestions={[...(vm.question ? [vm.question] : []), '¿Qué riesgo de incendio hay en la ISS?']}/>
+              : <p className="notice" role="status">{server.checking ? 'Comprobando el servidor de PYROS…' : 'Sin servidor de PYROS: la consulta con modelo y verificación no está disponible en esta copia. Lo esencial y la interpretación de arriba se calculan en el navegador y citan su base. Para preguntar, usa a Pyro o «Consultar IA».'}</p>}
+            <p className="body-note">La SI interpreta la evidencia recuperada; si no basta, se abstiene y dice qué falta. Una respuesta verificada automáticamente no es una certificación ni una garantía de seguridad.</p>
+          </section>
+        </TabPanel>
+        <TabPanel id="datos" tab={tab}>
+          <section className="panel" aria-labelledby="centro-tabla"><div className="panel-top"><h2 id="centro-tabla">Valores publicados</h2><EvidenceTag kind="DATO PUBLICADO"/></div><EvidenceTable vm={vm} catalog={catalog}/></section>
+          <section className="panel" aria-labelledby="centro-graficas"><div className="panel-top"><h2 id="centro-graficas">Gráficas</h2></div>
+            {vm.runs.length ? <><ScatterPanel vm={vm} catalog={catalog}/><D2Panel vm={vm} catalog={catalog}/></> : <p className="body-note">Sin corridas seleccionadas: no hay nada que graficar.</p>}</section>
+          <PsiPanel vm={vm}/>
+        </TabPanel>
+        <TabPanel id="comparar" tab={tab}>
+          <section className="panel" aria-labelledby="centro-comparables"><div className="panel-top"><h2 id="centro-comparables">Ensayos comparables</h2></div><ComparablePanel vm={vm}/></section>
+          <section className="panel" aria-labelledby="centro-clasif"><div className="panel-top"><h2 id="centro-clasif">Clasificaciones</h2><small className="counter">similitud ≠ cobertura ≠ riesgo</small></div><RankingPanels vm={vm}/></section>
+          <RecommendationPanel server={server} scenario={vm.scenario} weights={DEFAULT_WEIGHTS}/>
+        </TabPanel>
+        <TabPanel id="habitat" tab={tab}>
+          <HabitatPanel scenarios={scenarios} inventory={inventory} tables={bundledTables}/>
+          <SafetyPanel scenarios={scenarios} inventory={inventory} tables={bundledTables}/>
+        </TabPanel>
+        <TabPanel id="escena" tab={tab}>
+          <Scene vm={vm} catalog={catalog} scenarios={scenarios}/>
+        </TabPanel>
       </div>
     </div>
   </main>;

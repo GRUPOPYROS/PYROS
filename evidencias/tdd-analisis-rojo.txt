@@ -1,0 +1,50 @@
+
+Running 1 test using 1 worker
+
+[1/1] [escritorio] › test\e2e\centro.spec.ts:150:1 › RF-53 · Análisis SI en pestañas con lo esencial primero, interpretación en tarjetas y teclado
+  1) [escritorio] › test\e2e\centro.spec.ts:150:1 › RF-53 · Análisis SI en pestañas con lo esencial primero, interpretación en tarjetas y teclado 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('tablist', { name: 'Secciones de Análisis SI' }).getByRole('tab')
+    Timeout: 5000ms
+    - Expected  - 7
+    + Received  + 1
+
+    - Array [
+    -   /^Resumen/,
+    -   /^Datos y gráficas/,
+    -   /^Comparar y clasificar/,
+    -   /^Hábitats y seguridad/,
+    -   /^Escena 3D/,
+    - ]
+    + Array []
+
+    Call log:
+      - Expect "toHaveText" getByRole('tablist', { name: 'Secciones de Análisis SI' }).getByRole('tab') with timeout 5000ms
+      - waiting for getByRole('tablist', { name: 'Secciones de Análisis SI' }).getByRole('tab')
+        13 × locator resolved to 0 elements
+
+
+      152 |   await openCentro(page);
+      153 |   const tabs = page.getByRole('tablist', {name: 'Secciones de Análisis SI'});
+    > 154 |   await expect(tabs.getByRole('tab')).toHaveText([/^Resumen/, /^Datos y gráficas/, /^Comparar y clasificar/, /^Hábitats y seguridad/, /^Escena 3D/]);
+          |                                       ^
+      155 |   await expect(tabs.getByRole('tab', {name: /^Resumen/})).toHaveAttribute('aria-selected', 'true');
+      156 |   const essentials = page.locator('.essential');
+      157 |   await expect(essentials).toHaveCount(3);
+        at C:\Users\USER\AppData\Local\Temp\claude\50f7f1ca04d6f73e\e9a6748a-8430-48f1-9327-e775ac1c3574\scratchpad\wt-ana\test\e2e\centro.spec.ts:154:39
+
+    Error Context: test-results\centro-RF-53-·-Análisis-SI-4795e-ación-en-tarjetas-y-teclado-escritorio\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\centro-RF-53-·-Análisis-SI-4795e-ación-en-tarjetas-y-teclado-escritorio\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\centro-RF-53-·-Análisis-SI-4795e-ación-en-tarjetas-y-teclado-escritorio\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [escritorio] › test\e2e\centro.spec.ts:150:1 › RF-53 · Análisis SI en pestañas con lo esencial primero, interpretación en tarjetas y teclado 

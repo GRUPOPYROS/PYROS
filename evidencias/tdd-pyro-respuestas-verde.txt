@@ -1,0 +1,41 @@
+# RF-54 · verde: node --test test/frontend/pyro-chat.test.ts después de cambiar pyroChat.logic.ts (rama feat/analisis-amigable, 2026-12-08)
+ℹ cancelled 0
+ℹ duration_ms 1345.7558
+ℹ fail 0
+ℹ pass 32
+ℹ skipped 0
+ℹ suites 0
+ℹ tests 32
+ℹ todo 0
+✔ RF-43 · compara corridas nombradas en la pregunta y avisa cuando cambian varias condiciones
+✔ RF-43 · las filas declaradas por PSI cuentan la cabecera y se distinguen de las filas ingeridas
+✔ RF-43 · las sugerencias responden con datos y ninguna respuesta reinterpreta
+✔ RF-43 · lista los 12 programas y las 6 corridas cuando se pide
+✔ RF-43 · máximo y mínimo de una magnitud publicada entre las corridas que la reportan
+✔ RF-43 · panorama: cuenta corridas, programas, investigaciones y tablas, cada dato con su fuente
+✔ RF-43 · responde sobre una investigación PSI y las estadísticas de su tabla ingerida
+✔ RF-43 · saludo y entradas inválidas
+✔ RF-43 · se abstiene ante causas, hipótesis, riesgo o magnitudes sin fuente y dice qué falta
+✔ RF-43 · seguimiento: recuerda las entidades de la respuesta anterior
+✔ RF-43 · sin pareja ni corridas nombradas, la comparación pide elegirlas
+✔ RF-43 · un tema busca literalmente en títulos, subáreas y objetivos publicados de PSI
+✔ RF-43 · una magnitud sin corrida nombrada lista su valor en cada corrida, aunque haya memoria
+✔ RF-43 · «¿qué es…?» de un programa incluye el objetivo publicado de sus investigaciones
+✔ RF-43 · «¿qué pasó en la comparación?» describe la pareja del comparador: qué cambió y qué se observó, con unidades
+✔ RF-47 · «¿qué investigación sirve para detectar humo?» responde con los vínculos del reto y la clasificación PYROS aparte
+✔ RF-48 · «¿qué aplicaciones hay en la Tierra?» cita las tres del reto sin inventar vínculos
+✔ RF-49 · la comparación añade una interpretación etiquetada, prudente y con advertencia
+✔ RF-49 · «¿qué investigaciones sirven para la base lunar?» ordena la evidencia y señala el vacío de sólidos
+✔ RF-51 · cada investigación del inventario tiene su objetivo traducido
+✔ RF-51 · un nombre corto se reconoce si aparece por separado del largo
+✔ RF-51 · una tabla grande muestra columnas y algunas filas; un programa con varias investigaciones las resume
+✔ RF-51 · «dame los datos sobre flex 2» muestra los 8 ensayos de su tabla
+✔ RF-51 · «explícame el FLEX-2» abre con una explicación en español, sin mezclarlo con FLEX
+✔ RF-54 · de dónde salen los datos: cada origen con su fuente
+✔ RF-54 · glosario: la definición se marca como explicación de PYROS y se apoya en datos citados
+✔ RF-54 · humo y apagar un incendio usan el mapa de seguridad del reto
+✔ RF-54 · la batería completa responde sin reinterpretar y la pregunta de seguimiento sigue usando la memoria
+✔ RF-54 · material de cada corrida y programas por separado
+✔ RF-54 · qué es PYROS, qué se puede hacer y cómo funciona el simulador, sin abstenerse
+✔ RF-54 · qué pasó en microgravedad resume lo observado; gracias responde corto y sin datos
+✔ RF-54 · superlativos: nombra la corrida y su valor

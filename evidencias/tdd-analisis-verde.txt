@@ -1,0 +1,6 @@
+
+Running 2 tests using 1 worker
+
+[1/2] [escritorio] › test\e2e\centro.spec.ts:150:1 › RF-53 · Análisis SI en pestañas con lo esencial primero, interpretación en tarjetas y teclado
+[2/2] [tablet] › test\e2e\centro.spec.ts:150:1 › RF-53 · Análisis SI en pestañas con lo esencial primero, interpretación en tarjetas y teclado
+  2 passed (7.9s)

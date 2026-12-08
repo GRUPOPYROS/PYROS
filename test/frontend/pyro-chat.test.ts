@@ -233,3 +233,99 @@ test('RF-51 · cada investigación del inventario tiene su objetivo traducido', 
   const { OBJECTIVE_ES } = await import('../../src/data/psi/resumen-es.ts');
   for (const inv of inventory.investigaciones) assert.ok(OBJECTIVE_ES[inv.psiId], inv.psiId);
 });
+
+// ——— RF-54 · Pyro responde también lo general, los superlativos y los programas por separado ———
+const RF54 = ['qué es pyros', 'qué puedo hacer aquí', 'cómo funciona el simulador', 'de dónde salen los datos', 'qué es la microgravedad',
+  'qué es una llama de difusión', 'qué es psi', 'qué es la ley d2', 'cuál ardió más tiempo', 'cuál fue la llama más larga en saffire',
+  'qué experimento tiene más ensayos', 'qué material se quemó en saffire', 'cuál es la diferencia entre flex y flex 2',
+  'qué investigaciones hay sobre humo', 'cómo se apaga un incendio en la estación espacial', 'qué pasó con la llama en microgravedad', 'gracias'];
+
+test('RF-54 · qué es PYROS, qué se puede hacer y cómo funciona el simulador, sin abstenerse', () => {
+  const a = ask('¿Qué es PYROS?');
+  assert.equal(a.status, 'ayuda');
+  assert.match(a.text, /Investigaciones.*Análisis SI.*Simulador/s);
+  assert.match(all(ask('¿Qué puedo hacer aquí?')), /Comparar ensayos|Cuaderno/);
+  const sim = ask('¿cómo funciona el simulador?', {pair: null, memory: ['SAFFIRE-V-2']});
+  assert.notEqual(sim.status, 'abstencion');
+  assert.match(all(sim), /educativ/);
+  assert.ok(sim.items.some(i => i.kind === 'LÍMITE'), 'el límite del modelo queda a la vista');
+  assert.doesNotMatch(all(sim), /SAFFIRE-V-2/, 'no hereda la respuesta anterior');
+});
+
+test('RF-54 · de dónde salen los datos: cada origen con su fuente', () => {
+  const a = ask('¿De dónde salen los datos?');
+  assert.equal(a.status, 'respuesta');
+  assert.ok(a.items.length >= 3 && a.items.every(i => i.source), 'cada origen cita una fuente');
+  assert.match(all(a), /PSI/);
+  assert.ok(a.items.some(i => /spaceappschallenge/.test(i.source?.url ?? '')), 'página del reto');
+});
+
+test('RF-54 · glosario: la definición se marca como explicación de PYROS y se apoya en datos citados', () => {
+  for (const [q, re] of [['¿Qué es la microgravedad?', /9[.,]8 m\/s²/], ['¿Qué es una llama de difusión?', /PSI-106|PSI-21/], ['¿Qué es PSI?', /Physical Sciences Informatics/], ['¿Qué es la ley d2?', /d² = d₀² − K·t/]] as const) {
+    const a = ask(q);
+    assert.equal(a.status, 'respuesta', q);
+    assert.match(all(a), re, q);
+    assert.ok(a.items.some(i => i.kind === 'LÍMITE' && /explicación (general )?de PYROS/.test(i.text)), `${q}: definición marcada`);
+    assert.ok(a.items.some(i => i.source), `${q}: algún dato citado`);
+    assert.doesNotMatch(all(a), REINTERPRETA, q);
+  }
+  const d2 = all(ask('¿Qué es la ley d²?'));
+  assert.match(d2, /FLEX-005.*FLEX-006/s, 'calcula la ley con las gotas publicadas');
+});
+
+test('RF-54 · superlativos: nombra la corrida y su valor', () => {
+  const a = ask('¿Cuál ardió más tiempo?', {pair: ['FLEX-005', 'FLEX-006'], memory: []});
+  assert.match(a.text, /FLEX-006 \(9\.6 s\)/);
+  const b = ask('¿Cuál fue la llama más larga en Saffire?');
+  assert.match(b.text, /SAFFIRE-V-2 \(14\.0 cm\)/);
+  assert.ok(b.entities.every(id => id.startsWith('SAFFIRE-')));
+  const c = ask('¿Qué experimento tiene más ensayos?');
+  assert.equal(c.status, 'respuesta');
+  const rows = new Map<string, number>();
+  for (const t of tables) rows.set(t.psiId, (rows.get(t.psiId) ?? 0) + t.filas.length);
+  const [topId, topRows] = [...rows].sort((x, y) => y[1] - x[1])[0];
+  assert.match(c.text, new RegExp(`${topId}.*${topRows}`));
+});
+
+test('RF-54 · material de cada corrida y programas por separado', () => {
+  const a = ask('¿Qué material se quemó en Saffire?');
+  const t = all(a);
+  assert.match(t, /SAFFIRE-I-1.*SIBAL.*algodón y fibra de vidrio/s);
+  assert.match(t, /SAFFIRE-V-2.*Tejido de algodón/s);
+  assert.doesNotMatch(t, /FLEX-00/);
+  const b = ask('¿Cuál es la diferencia entre FLEX y FLEX 2?', {pair: ['FLEX-005', 'FLEX-006'], memory: []});
+  assert.equal(b.status, 'respuesta');
+  assert.doesNotMatch(b.text, /Comparación de FLEX-005/);
+  assert.match(all(b), /PSI-69/);
+  assert.match(all(b), /PSI-68/);
+  assert.ok(b.items.some(i => i.kind === 'LÍMITE' && /programas distintos/.test(i.text)));
+});
+
+test('RF-54 · humo y apagar un incendio usan el mapa de seguridad del reto', () => {
+  const smoke = all(ask('¿Qué investigaciones hay sobre humo?'));
+  assert.match(smoke, /PSI-102/);
+  assert.match(smoke, /PSI-101/);
+  const off = ask('¿Cómo se apaga un incendio en la estación espacial?');
+  assert.equal(off.status, 'respuesta');
+  assert.match(off.text, /supresión/i);
+});
+
+test('RF-54 · qué pasó en microgravedad resume lo observado; gracias responde corto y sin datos', () => {
+  const a = ask('¿Qué pasó con la llama en microgravedad?', {pair: ['FLEX-005', 'FLEX-006'], memory: []});
+  assert.doesNotMatch(a.text, /^Comparación de/);
+  for (const run of catalog.runs) assert.ok(all(a).includes(run.id), run.id);
+  const thanks = ask('gracias', {pair: null, memory: ['PSI-69', 'FLEX-005']});
+  assert.equal(thanks.status, 'ayuda');
+  assert.equal(thanks.items.length, 0);
+  assert.doesNotMatch(thanks.text, /PSI-69/);
+  assert.ok(thanks.text.length < 160);
+});
+
+test('RF-54 · la batería completa responde sin reinterpretar y la pregunta de seguimiento sigue usando la memoria', () => {
+  for (const q of RF54) {
+    const a = ask(q, {pair: ['FLEX-005', 'FLEX-006'], memory: ['SAFFIRE-V-2']});
+    assert.notEqual(a.status, 'abstencion', q);
+    assert.doesNotMatch(all(a), REINTERPRETA, q);
+  }
+  assert.match(all(ask('¿y su presión?', {pair: null, memory: ['FLEX-005']})), /760 mmHg/);
+});

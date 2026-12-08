@@ -4,7 +4,7 @@
 
 PYROS está inspirado en el reto *Flame in Freefall* de NASA Space Apps Challenge 2026. No es software de certificación ni predice incendios reales: el simulador es un **modelo educativo** y el ranking mide **similitud de condiciones, no riesgo**.
 
-Proyecto final de **Programación Asistida de Aplicaciones, USFQ**, de Paula Gallardo y Sebastián Rosero. [Guía para Sebastián: instalar, probar y colaborar](docs/guia-para-sebastian.md) · [Guion de defensa](docs/defensa.md) · [Demo grabada](evidencias/demo-recorrido.webm) · [Notas de la versión v2.0](docs/release-v2.md) · [Entrega y rúbrica](docs/entrega.md)
+Proyecto final de **Programación Asistida de Aplicaciones, USFQ**, de Paula Gallardo y Sebastián Rosero. [Guía para Sebastián: instalar, probar y colaborar](docs/guia-para-sebastian.md) · [Guion de defensa](docs/defensa.md) · [Demo grabada](evidencias/demo-recorrido.webm) · [Notas de la versión v2.1](docs/release-v2.1.md) · [Entrega y rúbrica](docs/entrega.md)
 
 ![Página de inicio en escritorio: logotipo PYROS, Analizar evidencia, Explorar investigaciones, Abrir simulador, los tres pasos y el carrusel de los programas de la NASA.](evidencias/orbita-escritorio.png)
 
@@ -21,7 +21,7 @@ Proyecto final de **Programación Asistida de Aplicaciones, USFQ**, de Paula Gal
 **Desde GitHub.** Con Node.js 22.17 o posterior, abre una terminal y ejecuta estos comandos. La rama `main` contiene la versión integrada. [Estado de publicación y revisión](docs/entrega.md)
 
 ```sh
-git clone https://github.com/paugallardo-collab/PYROS.git
+git clone https://github.com/GRUPOPYROS/PYROS.git
 cd PYROS
 npm ci
 npm run build
@@ -70,12 +70,13 @@ La navegación principal tiene tres secciones (RF-42): **Investigaciones** (Expl
 | --- | --- | --- |
 | **Inicio** | Entrada de PYROS: Analizar evidencia, accesos a investigaciones y simulador, los tres pasos del recorrido, carrusel de los 12 programas PSI con previsualización y detalle, y tres bloques que abren el laboratorio 3D, AI Scientist y Análisis SI. Rutas por hash. | RF-37, RF-38, RF-39, RF-40, RF-41 |
 | **Comparador** | Contrastar dos corridas: condiciones, observaciones, unidades, límites y fuente de cada valor. | RF-01, RF-02 |
-| **Análisis SI** (antes Centro SI) | Panel de inteligencia de evidencia: filtros solo donde hay datos, tabla de valores publicados con fuente, gráficas de dispersión y de la ley d² (modelo frente a dato publicado), estado PSI de los 12 programas, ensayos comparables con criterios visibles, tres clasificaciones separadas (similitud, cobertura de la evidencia y riesgo solo si hay datos), interpretación SI con la conversación verificada y escena 3D de una corrida o dos lado a lado, sin validar. | RF-32, RF-33, RF-34, RF-35, RF-36 |
+| **Análisis SI** (antes Centro SI) | Panel de inteligencia de evidencia en cinco pestañas que se recorren con el teclado: **Resumen** abre con «Lo esencial» (qué estás viendo, qué cambió entre ensayos comparables y qué no se puede concluir), la interpretación de la IA en tarjetas con su advertencia y la evidencia completa plegada por tipo; **Datos y gráficas** (valores publicados con fuente, dispersión, ley d² y tablas PSI); **Comparar y clasificar** (ensayos comparables y tres clasificaciones separadas); **Hábitats y seguridad** (las 5 investigaciones más relevantes por hábitat, ampliables a 19, y el mapa de controles del reto) y **Escena 3D** de una corrida o dos lado a lado. Los filtros quedan siempre a la vista. | RF-32 a RF-36, RF-44 a RF-49, RF-53 |
 | **Explorador** | Filtrar por texto, investigación, combustible, tipo, eje de seguridad y rangos de O₂, presión y flujo; comparar de 2 a 6 corridas; guardar sesiones con nota y citas, y exportarlas en JSON. | RF-08, RF-09, RF-13 |
 | **Escenarios** | Elegir una plantilla de misión (ISS, Luna, Marte, Tierra) cuyos parámetros tienen fuente o se marcan SUPUESTO, editarla y ordenar las corridas por similitud con pesos editables y desglose por variable. | RF-10, RF-11, RF-12 |
 | **Simulador** | Dos cámaras sincronizadas con un modelo educativo en un Web Worker, con WebGL 2 (o Canvas 2D como respaldo), pausa y reinicio comunes. El enlace antiguo `#jurado` abre este simulador (el modo jurado se retiró en RF-42). **Laboratorio 3D** con modo declarado y respaldo sin WebGL. | RF-04, RF-07, RF-25, RF-42, RNF-06 |
 | **AI Scientist** | Sin servidor: preguntas sobre el par activo con citas, o abstención con «no hay evidencia suficiente». Con el servidor v2: conversación con memoria, verificación y un informe descargable (Markdown y HTML). | RF-05, RF-14, RF-20, RF-21, RF-24 |
 | **Datos PSI** | Cobertura de los 12 programas y las 19 investigaciones PSI del reto, con lo que falta por ingerir. | RF-17, RF-18 |
+| **Pyro** | Llama astronauta abajo a la derecha. Sus burbujas de ayuda desaparecen a los 4 s y su chat responde en el navegador con los datos citados: corridas, programas, investigaciones y tablas PSI, comparaciones, superlativos («¿cuál ardió más tiempo?»), materiales, el mapa de seguridad del reto y un glosario (microgravedad, llama de difusión, PSI, ley d²) marcado como explicación de PYROS. Ante causas, riesgos o hipótesis responde «no hay evidencia suficiente» y dice qué falta. Se oculta o se detiene desde Preferencias. | RF-29, RF-43, RF-51, RF-52, RF-54 |
 | **Cuenta** | Uso sin cuenta. Inicio de sesión con Google para guardar en el servidor, con consentimiento, exportación y borrado. Administración de cuotas. | RF-26, RF-27 |
 
 ## Investigar una comparación
@@ -108,7 +109,7 @@ La navegación principal tiene tres secciones (RF-42): **Investigaciones** (Expl
 | Evaluar la IA v2 con Ollama local (20 preguntas etiquetadas) | `node --experimental-strip-types scripts/evaluar-ia.ts` |
 | Probar el hook con un defecto controlado y su corrección | `node scripts/verificar-hook.mjs` |
 | Repetir el ensayo de rendimiento del motor | `node scripts/medir-motor.mjs` con Chromium instalado |
-| Generar la carpeta distribuible | Ejecuta `npm run build` y después `npm run demo:pack` para crear `build/pyros-v2.0/` (la versión sale de `package.json`) |
+| Generar la carpeta distribuible | Ejecuta `npm run build` y después `npm run demo:pack` para crear `build/pyros-v2.1/` (la versión sale de `package.json`) |
 
 La investigación midió el tiempo de espera de una tarea de la interfaz durante un lote de 24 pares de fotogramas. En el portátil ensayado, la mediana de cinco rondas fue de 78,4 ms con cálculo en el hilo principal y 0,1 ms con el worker. El lote completo tardó 78,1 ms y 125,7 ms respectivamente. [Datos de las diez rondas](evidencias/medicion-motor.json) · [Protocolo y limitaciones](docs/investigacion.md)
 

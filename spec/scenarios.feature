@@ -396,3 +396,19 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Cuando miro la escena
     Entonces la barra de vistas queda encima, la consola de telemetría, misión y parámetros queda al lado y ningún panel tapa la escena
     Y en un móvil la consola baja bajo la escena sin desplazamiento horizontal
+
+  @RF-53
+  Escenario: RF-53 Análisis SI se entiende de un vistazo
+    Dado Análisis SI con las 6 corridas
+    Cuando abro la pestaña Resumen
+    Entonces leo qué estoy viendo, qué cambió y qué no se puede concluir en tres tarjetas
+    Y la interpretación de la IA aparece en tarjetas con su advertencia
+    Y las demás secciones están en pestañas que manejo con el teclado
+
+  @RF-54
+  Escenario: RF-54 Pyro responde preguntas generales y superlativos con datos citados
+    Dado el chat de Pyro abierto
+    Cuando pregunto «¿qué es la microgravedad?» o «¿cuál ardió más tiempo?»
+    Entonces Pyro explica el concepto marcado como explicación de PYROS, con datos citados que lo respaldan
+    Y nombra FLEX-006 con 9.6 s como la corrida que ardió más tiempo
+    Y «gracias» recibe una respuesta corta sin datos de la pregunta anterior
