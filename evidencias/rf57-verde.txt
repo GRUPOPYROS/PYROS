@@ -1,0 +1,5 @@
+﻿npm run test:e2e -- test/e2e/compartir.spec.ts
+
+  ok 1 [escritorio] › test\e2e\compartir.spec.ts:3:1 › RF-57 · un enlace restaura el orden A/B incluso con otro par local (3.1s)
+  ok 2 [tablet] › test\e2e\compartir.spec.ts:3:1 › RF-57 · un enlace restaura el orden A/B incluso con otro par local (2.9s)
+  2 passed (11.5s)
