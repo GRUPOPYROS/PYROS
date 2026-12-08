@@ -1,0 +1,49 @@
+
+> pyros-microgravity-lab@2.1.0 test:e2e
+> playwright test test/e2e/cuenta.spec.ts --project=escritorio --timeout=10000
+
+[WebServer] (node:32948) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:12056) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [escritorio] › test\e2e\cuenta.spec.ts:4:1 › RF-55 · de Google al cuaderno de la cuenta con consentimiento (10.5s)
+
+
+  1) [escritorio] › test\e2e\cuenta.spec.ts:4:1 › RF-55 · de Google al cuaderno de la cuenta con consentimiento 
+
+    Test timeout of 10000ms exceeded.
+
+    Error: locator.click: Test timeout of 10000ms exceeded.
+    Call log:
+      - waiting for getByRole('banner').getByRole('link', { name: 'Cuenta', exact: true })
+
+
+      62 |   await page.goto('/#comparador');
+      63 |   await page.getByRole('button', {name: 'Guardar comparación'}).click();
+    > 64 |   await expect(page.getByRole('status').filter({hasText: 'Comparación guardada en tu cuaderno.'})).toBeVisible();
+         |                                                                 ^
+      65 |   await header.getByRole('link', {name: 'Cuenta', exact: true}).click();
+      66 |   await page.getByRole('button', {name: 'Acceder con Google (prueba)'}).click();
+      67 |   const profile = header.getByRole('link', {name: name});
+        at C:\FlutterProjects\Prog.-Asistida-de-Aplicaciones\ProyectoFinal\PYROS-equipo\test\e2e\cuenta.spec.ts:64:65
+
+    Error Context: test-results\cuenta-RF-55-·-de-Google-a-35660-a-cuenta-con-consentimiento-escritorio\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\cuenta-RF-55-·-de-Google-a-35660-a-cuenta-con-consentimiento-escritorio\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\cuenta-RF-55-·-de-Google-a-35660-a-cuenta-con-consentimiento-escritorio\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [escritorio] › test\e2e\cuenta.spec.ts:4:1 › RF-55 · de Google al cuaderno de la cuenta con consentimiento 
+npm notice
+npm notice New major version of npm available! 10.9.2 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
