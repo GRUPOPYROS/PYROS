@@ -324,3 +324,20 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Dado el chat de Pyro abierto
     Cuando pregunto por qué se apagó una llama o qué pasaría en Marte
     Entonces responde «no hay evidencia suficiente» y dice qué dato faltaría
+
+  Escenario: RF-44 Atmósfera lunar con cifras del reto oficial
+    Dado el escenario «Base lunar y rover presurizado»
+    Cuando consulto su oxígeno y su presión
+    Entonces veo 30 % de O₂ y 70,3 kPa (10,2 psi) con la página oficial del reto como fuente
+    Y Marte sigue marcado como SUPUESTO porque no hay cifra publicada
+
+  Escenario: RF-45 Descargar una tabla PSI para modelado
+    Dado que abro Datos PSI
+    Cuando descargo la tabla de PSI-69 en CSV o en JSON
+    Entonces obtengo sus 274 filas con la cabecera original y, en JSON, su DOI, licencia y SHA-256
+
+  Escenario: RF-46 Ver las investigaciones más relevantes para un hábitat
+    Dado que abro Análisis SI
+    Cuando elijo «Base lunar y rover presurizado»
+    Entonces las 19 investigaciones aparecen ordenadas con su puntuación y su desglose por criterio
+    Y el panel dice que la gravedad parcial no tiene datos en PSI y que el orden no es un riesgo
