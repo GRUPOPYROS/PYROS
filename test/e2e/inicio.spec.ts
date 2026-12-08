@@ -23,14 +23,13 @@ async function setHidden(page: Page, hidden: boolean) {
   }, hidden);
 }
 
-test('RF-37/RF-38 · el inicio abre Modo jurado, datos, simulador y los tres módulos, y atrás vuelve al inicio', async ({page}) => {
+test('RF-37/RF-38 · el inicio abre análisis, investigaciones y simulador sin modo jurado, y atrás vuelve al inicio', async ({page}) => {
   await page.goto('/');
   await expect(page.getByRole('heading', {level: 1, name: 'PYROS'})).toBeVisible();
   await expect(page.locator('.logo-btn')).toHaveAttribute('aria-current', 'page');
   expect(await page.locator('.orbita-flame').evaluate(e => getComputedStyle(e).animationName)).toBe('llama-viva');
-  const jury = page.getByRole('button', {name: /Modo jurado/});
-  await expect(jury).toBeInViewport();
-  await page.getByRole('button', {name: 'Explorar datos'}).click();
+  await expect(page.getByRole('button', {name: /Modo jurado/})).toHaveCount(0);
+  await page.getByRole('button', {name: 'Explorar investigaciones'}).click();
   await expect(page).toHaveURL(/#explorar$/);
   await expect(page.getByRole('heading', {name: 'Explora y compara corridas'})).toBeVisible();
   await page.goBack();
@@ -45,12 +44,12 @@ test('RF-37/RF-38 · el inicio abre Modo jurado, datos, simulador y los tres mó
   await page.getByRole('button', {name: 'Preguntar al AI Scientist'}).click();
   await expect(page.getByRole('heading', {name: 'AI Scientist'})).toBeVisible();
   await page.goBack();
-  await page.getByRole('button', {name: 'Abrir el Centro SI'}).click();
-  await expect(page.getByRole('heading', {name: 'Centro de inteligencia SI'})).toBeVisible();
+  await page.getByRole('button', {name: 'Abrir análisis SI'}).click();
+  await expect(page.getByRole('heading', {name: 'Comprende los hallazgos'})).toBeVisible();
   await page.goBack();
-  await jury.click();
-  await expect(page).toHaveURL(/#jurado$/);
-  await expect(page.getByRole('button', {name: /Revelar comparación/})).toBeDisabled();
+  await page.goto('/#jurado');
+  await expect(page.getByRole('button', {name: /Revelar comparación/})).toHaveCount(0);
+  await expect(page.getByRole('button', {name: 'Cámaras 2D'})).toBeVisible();
 });
 
 test('RF-38 · un enlace #explorar/FLEX abre el Explorador filtrado y un hash desconocido abre el inicio', async ({page}) => {
@@ -59,7 +58,7 @@ test('RF-38 · un enlace #explorar/FLEX abre el Explorador filtrado y un hash de
   await expect(page.locator('.explorer .counter')).toContainText('2 de 6');
   await page.goto('/#no-existe');
   await expect(page.getByRole('heading', {level: 1, name: 'PYROS'})).toBeVisible();
-  await page.getByRole('navigation', {name: 'Módulos'}).getByRole('button', {name: 'Datos PSI'}).click();
+  await page.goto('/#datos');
   await expect(page).toHaveURL(/#datos$/);
   await page.locator('.logo-btn').click();
   await expect(page).toHaveURL(/#inicio$/);

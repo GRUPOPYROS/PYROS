@@ -146,15 +146,15 @@ export function InicioView({catalog, go}: {catalog: Catalog; go: Go}) {
     <section className="orbita-hero wrap" aria-labelledby="inicio-titulo">
       <div className="orbita-copy">
         <h1 id="inicio-titulo" className="orbita-word"><span className="orbita-mark"><span className="orbita-glow" aria-hidden="true"/><BrandMark className="orbita-flame" width={64} height={72}/></span>PYROS</h1>
-        <p className="orbita-lead">Fuego en microgravedad. Compara corridas reales de la NASA, predice qué hará la llama y compruébalo en el simulador.</p>
+        <p className="orbita-lead">Comprende el fuego en el espacio. Explora investigaciones de la NASA y conecta sus hallazgos con la seguridad de las misiones espaciales.</p>
         <div className="orbita-actions">
-          <button className="btn primary jury orbita-jury" onClick={() => go('simulation', {jury: true})}><Icon name="play" size={14}/> Modo jurado <span aria-hidden="true">/</span><small>Predice y comprueba</small></button>
-          <button className="btn quiet" onClick={() => go('explorer')}><Icon name="layers"/> Explorar datos</button>
+          <button className="btn primary" onClick={() => go('centro')}><Icon name="spark"/> Analizar evidencia</button>
+          <button className="btn quiet" onClick={() => go('explorer')}><Icon name="layers"/> Explorar investigaciones</button>
           <button className="btn quiet" onClick={() => go('simulation')}><Icon name="orbit"/> Abrir simulador</button>
         </div>
         <dl className="orbita-facts">
-          <div><dt>Corridas FLEX y Saffire</dt><dd>{catalog.runs.length}</dd></div>
-          <div><dt>Programas NASA</dt><dd>{inventory.programas.length}</dd></div>
+          <div><dt>Ensayos comparables</dt><dd>{catalog.runs.length}</dd></div>
+          <div><dt>Programas catalogados</dt><dd>{inventory.programas.length}</dd></div>
           <div><dt>Investigaciones PSI</dt><dd>{inventory.investigaciones.length}</dd></div>
         </dl>
       </div>
@@ -168,6 +168,7 @@ export function InicioView({catalog, go}: {catalog: Catalog; go: Go}) {
       </div>
     </section>
 
+    <div className="research-steps wrap" aria-label="Cómo usar PYROS"><p><strong>01 · Explora</strong><span>Encuentra estudios y consulta sus fuentes.</span></p><p><strong>02 · Compara</strong><span>Revisa condiciones y resultados publicados.</span></p><p><strong>03 · Interpreta</strong><span>Obtén hallazgos con citas y límites claros.</span></p></div>
     <section ref={sectionRef} className={'programas wrap' + (sel ? ' has-detail' : '')} aria-labelledby="programas-titulo" aria-roledescription="carrusel" onKeyDown={onKey} onPointerDown={quietPyro} onFocus={quietPyro}>
       <div className="programas-head">
         <div>
@@ -233,7 +234,7 @@ export function InicioView({catalog, go}: {catalog: Catalog; go: Go}) {
     </section>
 
     <section className="orbita-modulos wrap" aria-labelledby="modulos-titulo">
-      <h2 id="modulos-titulo">Tres formas de estudiar la llama</h2>
+      <h2 id="modulos-titulo">De la investigación a la comprensión</h2>
       <div className="modulos-grid">
         <article className="panel modulo">
           <div className="modulo-visual lab" aria-hidden="true">
@@ -251,16 +252,16 @@ export function InicioView({catalog, go}: {catalog: Catalog; go: Go}) {
             {catalog.runs.map((r, i) => { const t = i / catalog.runs.length * Math.PI * 2; return <circle key={r.id} className="run" cx={100 + Math.cos(t) * 54} cy={60 + Math.sin(t) * 54} r="4"/>; })}
           </svg>
           <EvidenceTag kind="INTERPRETACIÓN DE IA"/>
-          <h3>AI Scientist</h3>
+          <h3>Pregunta a la evidencia</h3>
           <p>Responde sobre las {catalog.runs.length} corridas con fragmentos citados. Si ninguna fuente respalda la pregunta, dice que no hay evidencia suficiente.</p>
           <div className="row-actions"><button className="btn primary" onClick={() => go('scientist')}>Preguntar al AI Scientist <Icon name="arrow" size={15}/></button></div>
         </article>
         <article className="panel modulo">
           <div className="modulo-visual"><InventoryBars/></div>
           <EvidenceTag kind="DATO PUBLICADO"/>
-          <h3>Centro de inteligencia SI</h3>
+          <h3>Resume, clasifica e interpreta</h3>
           <p>Una selección de corridas coordina tabla, gráficas, clasificaciones y resumen. Incluye la tabla experimental de PSI-69 graficada sin servidor.</p>
-          <div className="row-actions"><button className="btn primary" onClick={() => go('centro')}>Abrir el Centro SI <Icon name="arrow" size={15}/></button></div>
+          <div className="row-actions"><button className="btn primary" onClick={() => go('centro')}>Abrir análisis SI <Icon name="arrow" size={15}/></button></div>
         </article>
       </div>
     </section>

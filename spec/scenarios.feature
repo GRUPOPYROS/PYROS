@@ -299,3 +299,9 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Cuando abro AI Scientist, Datos PSI y Cuenta
     Entonces el comparador, el laboratorio y la recuperación local de v1 siguen funcionando
     Y las funciones que requieren el servidor dicen que no están disponibles en lugar de fallar
+
+  Escenario: RF-42 Recorrido de investigación sin modo jurado
+    Dado que abro PYROS
+    Cuando elijo Análisis SI
+    Entonces puedo consultar evidencia, clasificaciones e interpretación
+    Y el enlace antiguo de jurado abre el simulador sin predicción obligatoria
