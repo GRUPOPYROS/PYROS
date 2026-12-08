@@ -84,11 +84,17 @@ test('RF-39 · el carrusel recorre los 12 programas solo y se detiene con punter
   await page.mouse.move(4, 4);
   await expect(region(page)).toHaveAttribute('data-estado', 'en-marcha');
 
-  await page.getByRole('button', {name: 'Pausar el carrusel'}).click();
+  await page.getByRole('button', {name: 'Preferencias: tema y Pyro'}).click();
+  await page.getByLabel('Detener avance automático de tarjetas').check();
+  await page.keyboard.press('Escape');
   await expect(region(page)).toHaveAttribute('data-estado', 'en-pausa');
-  await page.getByRole('button', {name: 'Reanudar el carrusel'}).click();
+  await page.getByRole('button', {name: 'Preferencias: tema y Pyro'}).click();
+  await page.getByLabel('Detener avance automático de tarjetas').uncheck();
+  await page.keyboard.press('Escape');
   await expect(region(page)).toHaveAttribute('data-estado', 'en-marcha');
 
+  // Aísla la pausa por teclado: el puntero no debe quedar sobre tarjetas al desplazarse la página.
+  await page.mouse.move(4, 4);
   await tabToCard(page, 1);
   await expect(card(page, 'ACME')).toBeFocused();
   await expect(region(page)).toHaveAttribute('data-estado', 'en-pausa');
@@ -103,7 +109,9 @@ test('RF-39 · el carrusel recorre los 12 programas solo y se detiene con punter
 
 test('RF-39 · Siguiente y Anterior encajan en el borde de una tarjeta', async ({page}) => {
   await page.goto('/');
-  await page.getByRole('button', {name: 'Pausar el carrusel'}).click();
+  await page.getByRole('button', {name: 'Preferencias: tema y Pyro'}).click();
+  await page.getByLabel('Detener avance automático de tarjetas').check();
+  await page.keyboard.press('Escape');
   const pitch = await page.locator('.programas-track > li').evaluateAll(li => (li[1] as HTMLElement).offsetLeft - (li[0] as HTMLElement).offsetLeft);
   const loop = pitch * 12;
   const before = await offset(page);
@@ -288,4 +296,27 @@ test('RF-47 y RF-49 · Pyro responde sobre hábitats y controles de seguridad co
   await chat.getByLabel('Pregunta a Pyro').press('Enter');
   await expect(log).toContainText('PSI-102 (SAME), PSI-101 (SAME-R)');
   await expect(log.getByRole('link', {name: /^Fuente: Flame in Freefall/}).first()).toHaveAttribute('href', /spaceappschallenge\.org/);
+});
+
+
+test('RF-50 · esfera contextual, controles laterales y gestos sin clic accidental', async ({page}) => {
+  await page.goto('/');
+  await expect(page.locator('.orbita-hero .orbita-visual')).toHaveCount(0);
+  const lab = page.locator('.laboratory-feature');
+  await expect(lab.locator('.orbita-visual')).toBeVisible();
+  expect((await lab.boundingBox())!.y).toBeGreaterThan((await region(page).boundingBox())!.y);
+  await expect(page.locator('.programas-head button[aria-label^="Programa"]')).toHaveCount(0);
+  await expect(page.getByRole('button', {name: 'Pausar el carrusel'})).toHaveCount(0);
+  await page.locator('.programas-viewport').hover();
+  const before = await offset(page);
+  await page.mouse.wheel(180, 0);
+  await expect.poll(() => offset(page)).toBeGreaterThan(before + 100);
+  const box = (await page.locator('.programas-viewport').boundingBox())!;
+  await page.mouse.move(box.x + 180, box.y + 70);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 60, box.y + 70, {steps: 8});
+  await page.mouse.up();
+  await expect(page.locator('#programa-detalle')).toHaveCount(0);
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  expect(await lab.locator('.orbita-particles i').first().evaluate(e => getComputedStyle(e).animationName)).toBe('none');
 });

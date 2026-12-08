@@ -3,8 +3,8 @@
  * data-theme en <html>. El oscuro conserva la identidad grafito de v1.
  * Proporción 60-30-10:
  *   60 · neutros grafito o papel (página, paneles, líneas y texto);
- *   30 · secundarios fríos (canal B, enlaces, foco, estado correcto y etiquetas);
- *   10 · acento cálido para PYROS, el canal A, la acción principal y los estados de atención.
+ *   30 · secundarios fríos (acciones principales claras, canal B, enlaces, foco y etiquetas);
+ *   10 · acento cálido para PYROS, el canal A y los estados de atención; en oscuro también la acción principal.
  * Las pantallas de instrumento (cámaras, escena 3D y foto NASA) son oscuras en ambos temas: muestran emisión de
  * luz sobre negro, como el monitor de un ensayo. Contraste: node scripts/auditar-contraste.mjs. */
 :root{
@@ -35,8 +35,8 @@
   --warn:light-dark(#755600,#f0d27a);
   /* 10 · acento cálido */
   --a:light-dark(#ad4018,#ff9464);
-  --accent:light-dark(#b8481a,#ff834c);
-  --accent-hover:light-dark(#9c3c14,#ff9f72);
+  --accent:light-dark(#176e7a,#ff834c);
+  --accent-hover:light-dark(#105763,#ff9f72);
   --on-accent:light-dark(#ffffff,#24140d);
   --accent-ink:light-dark(#953811,#ffb48f);
   --accent-soft:light-dark(#f8e9df,#2a211e);

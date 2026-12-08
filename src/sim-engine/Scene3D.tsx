@@ -12,7 +12,7 @@ import { EvidenceTag } from '../frontend/EvidenceTag';
 import { prefersReducedMotion } from '../frontend/viewmodels/useSimulation';
 import { STEPS_PER_SECOND, sampleField } from './model';
 import { BODIES, MODE_LABELS, RANGES, editScene, flowArrow, fmt, measurementNumber, gravityArrow, sceneFromRun, sceneFromScenario, toEngineConditions, type BodyId, type EditableKey, type Param, type SceneState } from './scene3d.logic';
-import { dropletBurn, flameExtent, flamePalette, labEquipment, labViews } from './lab3d.logic';
+import { frameDelta, dropletBurn, flameExtent, flamePalette, labEquipment, labViews } from './lab3d.logic';
 import { buildLab, type LabScene, type ViewId } from './lab3d.scene';
 
 const SNAPSHOT_TICK = 5 * STEPS_PER_SECOND;
@@ -112,7 +112,7 @@ function Viewport({state, run, label, onFallback, panels, telemetry}: {state: Sc
     // Render bajo demanda: solo cuando la cámara se mueve o el motor avanza un paso (1/12 s).
     let frame = 0, last = performance.now();
     const loop = (now: number) => {
-      const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      const dt = frameDelta(now, last); last = now;
       if (!clock.current.paused) clock.current.elapsed += dt;
       controls.update();
       const l = lab.current;

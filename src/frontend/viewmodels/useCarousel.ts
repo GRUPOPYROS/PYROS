@@ -1,8 +1,8 @@
 /** RF-39 · Carrusel continuo de programas. La lógica (avance, pasos y motivos de pausa) es pura y está probada en
  * inicio.logic.ts; este hook la aplica al DOM: un bucle de requestAnimationFrame mueve la pista con transform, sin
  * estado de React por fotograma. Se detiene con el puntero encima, con foco de teclado, al interactuar, con la pestaña
- * oculta, con el detalle abierto o con Pausar (WCAG 2.2.2). Con movimiento reducido no avanza solo. */
-import { useCallback, useEffect, useRef, useState, type FocusEvent, type PointerEvent } from 'react';
+ * oculta, con el detalle abierto o con la preferencia de movimiento (WCAG 2.2.2). Con movimiento reducido no avanza solo. */
+import { useCallback, useEffect, useRef, useState, type FocusEvent, type PointerEvent, type MouseEvent } from 'react';
 import { carouselAdvance, carouselRunning, carouselStep, type PauseReason } from './inicio.logic';
 
 const SPEED = 24; // px/s: lento, para leer las tarjetas mientras pasan
@@ -33,6 +33,12 @@ export function useCarousel(count: number) {
     if (on) next.add(reason); else next.delete(reason);
     return next;
   }), []);
+  useEffect(() => {
+    try { pause('usuario', localStorage.getItem('pyros-carousel-paused') === 'true'); } catch { /* Almacenamiento opcional. */ }
+    const on = (event: Event) => pause('usuario', (event as CustomEvent<boolean>).detail);
+    window.addEventListener('pyros:carousel-pause', on);
+    return () => window.removeEventListener('pyros:carousel-pause', on);
+  }, [pause]);
   /** Tocar, arrastrar o pulsar Anterior/Siguiente detiene el avance unos segundos. */
   const interacted = useCallback(() => {
     pause('interaccion', true);
@@ -80,7 +86,7 @@ export function useCarousel(count: number) {
     if (!running) return;
     let last = performance.now(), id = 0;
     const tick = (now: number) => {
-      offset.current = carouselAdvance(offset.current, Math.min(now - last, 64), SPEED, metrics.current.loop);
+      offset.current = carouselAdvance(offset.current, Math.max(0, Math.min(now - last, 64)), SPEED, metrics.current.loop);
       last = now;
       apply(false);
       id = requestAnimationFrame(tick);
@@ -127,16 +133,48 @@ export function useCarousel(count: number) {
     apply(false);
   }, [apply]);
 
+  const drag = useRef<{x:number;y:number;offset:number;id:number;active:boolean}|null>(null);
+  const suppressedUntil = useRef(0);
+  const move = useCallback((value:number) => {
+    const loop=metrics.current.loop;
+    if(!loop)return;
+    settle.current=null;
+    offset.current=((value%loop)+loop)%loop;
+    apply(false);
+  },[apply]);
+  useEffect(() => {
+    const el=viewportRef.current;
+    if(!el)return;
+    const wheel=(e:WheelEvent)=>{
+      if(e.ctrlKey)return;
+      const delta=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode===1?16:e.deltaMode===2?el.clientWidth:1);
+      if(!delta)return;
+      e.preventDefault(); interacted(); move(offset.current+delta);
+    };
+    el.addEventListener('wheel',wheel,{passive:false});
+    return ()=>el.removeEventListener('wheel',wheel);
+  },[move,interacted]);
   const viewportEvents = {
     onPointerEnter: (e: PointerEvent) => { if (e.pointerType === 'mouse') pause('puntero', true); },
     onPointerLeave: (e: PointerEvent) => { if (e.pointerType === 'mouse') pause('puntero', false); },
-    onPointerDown: (e: PointerEvent) => { if (e.pointerType !== 'mouse') interacted(); },
+    onPointerDown: (e: PointerEvent) => { if(e.button!==0)return; interacted(); drag.current={x:e.clientX,y:e.clientY,offset:offset.current,id:e.pointerId,active:false}; },
+    onPointerMove: (e: PointerEvent) => {
+      const d=drag.current;if(!d)return;
+      const dx=e.clientX-d.x,dy=e.clientY-d.y;
+      if(!d.active && Math.abs(dy)>Math.abs(dx)+6){drag.current=null;return;}
+      if(!d.active && Math.abs(dx)>6){d.active=true;e.currentTarget.setPointerCapture(e.pointerId);}
+      if(d.active){e.preventDefault();move(d.offset-dx);suppressedUntil.current=performance.now()+600;}
+    },
+    onPointerUp: (e: PointerEvent) => {if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);drag.current=null;},
+    onPointerCancel: () => {drag.current=null;},
+    onClickCapture: (e: MouseEvent) => {if(performance.now()<suppressedUntil.current){e.preventDefault();e.stopPropagation();}},
     // Solo el foco de teclado detiene el carrusel: tras cerrar el detalle con el ratón vuelve a moverse.
     onFocus: (e: FocusEvent) => { if ((e.target as HTMLElement).matches(':focus-visible')) pause('foco', true); },
     onBlur: (e: FocusEvent) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) pause('foco', false); },
   };
 
   return {
+    suppressClick: () => performance.now()<suppressedUntil.current,
     viewportRef, trackRef, running, reduced, reasons, viewportEvents, step, reveal, pause, onTransitionEnd,
     userPaused: reasons.has('usuario'),
     toggleUser: () => pause('usuario', !reasons.has('usuario')),

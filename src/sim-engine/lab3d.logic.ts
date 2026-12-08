@@ -140,3 +140,8 @@ export function labViews(state: SceneState, run: Run | undefined): Record<ViewId
     laboratorio: lab,
   };
 }
+
+/** RNF-15: RAF puede traer una marca anterior a la inicialización costosa de WebGL. */
+export function frameDelta(now: number, previous: number): number {
+  return Math.max(0, Math.min(0.1, (now - previous) / 1000));
+}

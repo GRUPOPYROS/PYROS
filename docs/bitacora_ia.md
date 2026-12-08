@@ -995,3 +995,13 @@ Verificación: lint y build correctos; 188/188 pruebas unitarias. Inicio y Centr
 **Errores detectados.** La primera versión del E2E de RF-49 exigía que ninguna parte de Análisis SI contuviera «porque». Falló porque un texto anterior, ajeno a la interpretación, ya la usa. La comprobación se limitó a los bloques de interpretación, que es lo que garantiza el requisito.
 
 **Revisión humana.** Pendiente: revisión cruzada de Paula o Sebastián.
+
+## 2026-12-08 · Codex · RF-50 y RNF-15
+- Instrucción: revisar Git actualizado, continuar el diseño sin cambiar arquitectura y reubicar la esfera negra.
+- Base: origin/main 8cc82d2, con RF-43 a RF-49. Se guardó el avance anterior en la rama local feat/pyro-interaction (a2b3c8e); no se sobrescribió el nuevo chat ni los datos/exportaciones/hábitats.
+- Inicio Glaciar centrado, dos acciones, controles laterales y gestos, pausa persistente en preferencias, fotografía NASA en la tarjeta del laboratorio con partículas explícitamente ilustrativas. Se mantienen temas y movimiento reducido. Sin dependencias ni cambios de arquitectura.
+- Se corrigió el intervalo negativo del primer RAF 3D detectado durante el trabajo anterior; no se cambia el modelo físico ni se afirma validación científica.
+- Error detectado durante verificación: el servidor de 4173 servía otra compilación. Se reinició con la ruta absoluta del proyecto. La primera prueba contra esa versión antigua se descartó. Una prueba RNF-12 encontró que observar el encabezado del carrusel cerraba Pyro antes de mostrar las tarjetas: se observa ahora su viewport.
+- Verificación inicial: 234 pruebas unitarias pasaron; regresión del reloj y ocho casos del laboratorio pasaron. Lint y build sin errores. El build conserva avisos de tamaño del fragmento Three.js y comentarios de Zod. Verificación final y CI registradas en el PR.
+- Herramientas: Git/gh, PowerShell/Python para ediciones, TypeScript/Vite, ESLint, Node test runner, Playwright y capturas inspeccionadas por el agente. Revisión manual de diff, arquitectura y fuentes; no se atribuye revisión humana. No se usaron skills Emil/Taste/Impeccable: no estaban disponibles en esta sesión.
+- Resultado E2E final local: 27/28 inicialmente. El caso restante de tablet mezclaba pausa por teclado con el puntero estacionado sobre tarjetas tras un scroll; al apartar el puntero se comprueba cada causa por separado y el caso pasa (1/1). No se eliminó la pausa accesible. Capturas finales sin desbordamiento de 320 a 2560 px.

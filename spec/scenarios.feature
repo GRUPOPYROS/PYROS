@@ -361,3 +361,19 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Cuando elijo dos corridas o un hábitat
     Entonces leo una interpretación etiquetada como INTERPRETACIÓN DE IA, hecha con reglas en el navegador y con sus corridas o investigaciones
     Y ninguna frase atribuye causas, predice ni valora la seguridad
+
+  @RF-50
+  Escenario: Inicio limpio con visualización contextual y gestos
+    Dado que abro el inicio de PYROS
+    Entonces el encabezado muestra la marca y las acciones sin fotografía circular
+    Y la fotografía NASA aparece dentro del laboratorio debajo del carrusel
+    Cuando arrastro las tarjetas o uso la rueda del ratón
+    Entonces el carrusel se desplaza sin abrir un detalle accidental
+    Y puedo abrir los detalles con clic o teclado
+    Y con movimiento reducido las partículas quedan quietas
+
+  @RNF-15
+  Escenario: Primer fotograma anterior a la inicialización de WebGL
+    Dado que la marca temporal del fotograma precede al reloj inicial
+    Cuando calculo el avance del laboratorio 3D
+    Entonces el intervalo es cero y la animación no recibe tiempo negativo
