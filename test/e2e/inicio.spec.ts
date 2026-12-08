@@ -93,6 +93,8 @@ test('RF-39 · el carrusel recorre los 12 programas solo y se detiene con punter
   await page.keyboard.press('Escape');
   await expect(region(page)).toHaveAttribute('data-estado', 'en-marcha');
 
+  // Aísla la pausa por teclado: el puntero no debe quedar sobre tarjetas al desplazarse la página.
+  await page.mouse.move(4, 4);
   await tabToCard(page, 1);
   await expect(card(page, 'ACME')).toBeFocused();
   await expect(region(page)).toHaveAttribute('data-estado', 'en-pausa');
