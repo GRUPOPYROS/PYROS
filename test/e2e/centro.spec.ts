@@ -79,3 +79,19 @@ test('RF-36 · la escena 3D compara dos corridas lado a lado, rotuladas como no 
   await expect(page.getByRole('heading', {name: 'Escena B · FLEX-005'})).toBeVisible({timeout: 60_000});
   await expect(page.getByRole('heading', {name: 'Escena A · FLEX-006'})).toBeVisible({timeout: 60_000});
 });
+
+test('RF-46 · Análisis SI ordena las 19 investigaciones por hábitat con desglose y sin hablar de riesgo', async ({page}) => {
+  await openCentro(page);
+  const panel = page.locator('section.habitat');
+  await expect(panel.getByRole('heading', {name: 'Investigaciones más relevantes por hábitat'})).toBeVisible();
+  await expect(panel.locator('tbody tr')).toHaveCount(19);
+  await expect(panel.locator('tbody tr').first()).toContainText('PSI-25');
+  await panel.getByLabel('Hábitat tripulado').selectOption({label: 'Base lunar y rover presurizado'});
+  await expect(panel.locator('.habitat-atm')).toContainText('30 %');
+  await expect(panel.locator('.habitat-atm')).toContainText('70,3 kPa');
+  const first = panel.locator('tbody tr').first();
+  await expect(first).toContainText('PSI-69');
+  await first.locator('summary').click();
+  await expect(first).toContainText('gravedad parcial');
+  await expect(panel).toContainText('No es un riesgo');
+});

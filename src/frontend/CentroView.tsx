@@ -11,6 +11,7 @@ import type { Catalog, Measurement, Run, ScenarioSet } from '../data/schema';
 import { DEFAULT_WEIGHTS } from '../data/ranking';
 import { Chart, type ChartSeries } from './Charts';
 import { EvidenceTag } from './EvidenceTag';
+import { HabitatPanel } from './HabitatPanel';
 import { RecommendationPanel } from './RecommendationPanel';
 import { ScientistConversation } from './ScientistChat';
 import { useCentro, type CentroVM } from './viewmodels/useCentro';
@@ -248,6 +249,7 @@ export default function CentroView({catalog, scenarios, server, program = ''}: {
             : <p className="notice" role="status">{server.checking ? 'Comprobando el servidor de PYROS…' : 'Sin servidor de PYROS: la interpretación con recuperación, modelo abierto propio y verificación no está disponible en esta copia. El resumen anterior es determinista y cita cada fuente; «AI Scientist» ofrece la consulta local.'}</p>}
           <p className="body-note">La SI interpreta la evidencia recuperada; si no basta, se abstiene y dice qué falta. Una respuesta verificada automáticamente no es una certificación ni una garantía de seguridad.</p>
         </section>
+        <HabitatPanel scenarios={scenarios} inventory={inventory} tables={bundledTables}/>
         <section className="panel" aria-labelledby="centro-tabla"><div className="panel-top"><h2 id="centro-tabla">Valores publicados</h2><EvidenceTag kind="DATO PUBLICADO"/></div><EvidenceTable vm={vm} catalog={catalog}/></section>
         <section className="panel" aria-labelledby="centro-graficas"><div className="panel-top"><h2 id="centro-graficas">Gráficas</h2></div>
           {vm.runs.length ? <><ScatterPanel vm={vm} catalog={catalog}/><D2Panel vm={vm} catalog={catalog}/></> : <p className="body-note">Sin corridas seleccionadas: no hay nada que graficar.</p>}</section>
