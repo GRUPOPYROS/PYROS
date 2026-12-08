@@ -9,9 +9,19 @@ Esta guía es para el equipo. El agente **no** crea cuentas, no contrata servido
 
 ## Requisitos externos (los hace el equipo)
 
-1. **Cliente OAuth web de Google.** Créalo en Google Cloud Console con origen autorizado igual a `PUBLIC_ORIGIN`. Copia su ID en `GOOGLE_CLIENT_ID`. Sin él, la app funciona sin cuentas ([ADR 0010](adr/0010-cuentas-google-roles.md)).
+1. **Cliente OAuth web de Google.** Sigue los pasos de [cuentas con Google](#cuentas-con-google-en-local) y registra también el origen HTTPS de producción cuando lo tengas. Sin un ID, PYROS funciona sin cuentas ([ADR 0010](adr/0010-cuentas-google-roles.md)).
 2. **Servidor virtual** de 4 vCPU y 8 GB con Docker y el plugin Compose. Recomendado: Hetzner CX33 o, si no está disponible, CAX21.
 3. **Dominio** con un registro A, y AAAA si hay IPv6, que apunte al servidor.
+
+## Cuentas con Google en local
+
+1. Selecciona el proyecto del equipo en [Google Cloud Console](https://console.cloud.google.com/) y abre **Google Auth Platform**. Completa **Marca/Audiencia** si el proyecto todavía no tiene pantalla de consentimiento. Si está en modo de prueba, agrega la cuenta de prueba en **Audiencia**.
+2. En **Clientes**, pulsa **Crear cliente** y elige **Aplicación web**. En **Orígenes autorizados de JavaScript**, añade `http://localhost` y `http://localhost:8787`, sin barra final ni ruta. Este flujo abre una ventana de Google y recibe la credencial en JavaScript. Deja vacíos los URI de redirección.
+3. Copia `.env.example` a `.env` y rellena `GOOGLE_CLIENT_ID` con el **ID de cliente** que termina en `.apps.googleusercontent.com`. Configura `PUBLIC_ORIGIN=http://localhost:8787` y conserva `STATIC_DIR=dist`. Mantén el archivo local. PYROS solo necesita el ID público del cliente.
+4. Ejecuta `npm run build` y `npm run server`. Abre `http://localhost:8787/#cuenta` tal como está escrito. El host debe coincidir con el autorizado en Google y con `PUBLIC_ORIGIN`.
+5. Con una cuenta de prueba, inicia sesión y confirma que tu nombre aparece en la cabecera. Acepta el aviso, guarda primero una comparación en el navegador y después usa **Cuaderno → Guardar en mi cuenta**. En Cuenta recupera el par, expórtalo en JSON, comprueba sus registros A/B y borra la cuenta de prueba. La comparación local sigue disponible. Si el almacén está en memoria, su contenido remoto dura hasta reiniciar el proceso.
+
+Consulta la [guía oficial de Google Identity Services](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid) para configurar el cliente.
 
 ## Pasos
 
