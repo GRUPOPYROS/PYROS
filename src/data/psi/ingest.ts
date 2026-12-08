@@ -64,9 +64,16 @@ const MISSING = new Set(['–']);
 
 const UTF8 = new TextDecoder('utf-8', {fatal: true});
 const CP1252 = new TextDecoder('windows-1252');
+// Algunos binarios de Node dejan los bytes 0x80–0x9F como controles Latin-1.
+const CP1252_C1 = '€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ';
 /** Texto del archivo: UTF-8 si los bytes lo son; si no, Windows-1252 (así exporta PSI algunas tablas, p. ej. PSI-69). */
 export function decodeText(bytes: Uint8Array): {text: string; encoding: 'utf-8' | 'windows-1252'} {
-  try { return {text: UTF8.decode(bytes), encoding: 'utf-8'}; } catch { return {text: CP1252.decode(bytes), encoding: 'windows-1252'}; }
+  try {
+    return {text: UTF8.decode(bytes), encoding: 'utf-8'};
+  } catch {
+    const text = CP1252.decode(bytes).replace(/[\u0080-\u009f]/g, c => CP1252_C1[c.charCodeAt(0) - 0x80]);
+    return {text, encoding: 'windows-1252'};
+  }
 }
 
 /** Analiza una tabla delimitada. Celda vacía → null. Una columna es numérica solo si todos sus valores presentes lo son. */
