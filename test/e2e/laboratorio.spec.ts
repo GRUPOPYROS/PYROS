@@ -216,11 +216,14 @@ test('RF-31 · los controles del laboratorio 3D están en un HUD dentro de la es
   await page.getByRole('button',{name:'Laboratorio 3D'}).click();
   const lab=page.locator('.lab3d');
   await expect(lab.getByRole('img',{name:/laboratorio completo/})).toBeVisible({timeout:20_000});
-  // Los cuatro paneles del HUD quedan dentro del rectángulo de la escena.
-  const stage=await lab.locator('.scene3d-stage').boundingBox();
+  // Los cuatro paneles del HUD empiezan dentro del marco de la escena; la consola entera cabe en él y, si su
+  // contenido es más alto, se desplaza dentro de su columna (RNF-16).
+  const stage=(await lab.locator('.scene3d-stage').boundingBox())!;
+  const inside=(b:{x:number;y:number;width:number;height:number},full:boolean)=>b.x>=stage.x&&b.y>=stage.y&&b.x+b.width<=stage.x+stage.width+1&&(!full||b.y+b.height<=stage.y+stage.height+1);
+  expect(inside((await lab.locator('.scene3d-stage > .hud').boundingBox())!,true),'consola').toBe(true);
   for (const name of ['Misión','Parámetros','Telemetría','Vista']) {
-    const box=await lab.getByRole('group',{name}).boundingBox();
-    expect(box && stage && box.x>=stage.x && box.y>=stage.y && box.x+box.width<=stage.x+stage.width+1 && box.y+box.height<=stage.y+stage.height+1,name).toBe(true);
+    const box=(await lab.getByRole('group',{name}).boundingBox())!;
+    expect(inside(box,name==='Vista'),name).toBe(true);
   }
   const video=lab.getByRole('button',{name:'Cámara de vídeo'});
   await video.click();
@@ -240,6 +243,31 @@ test('RF-31 · los controles del laboratorio 3D están en un HUD dentro de la es
   await expect(lab.getByRole('group',{name:'Telemetría'})).toContainText('Gravedad: 3,7');
   await expect(lab.locator('.scene3d-hud')).toHaveText(/t = \d+,\d s/);
   expect(errors).toEqual([]);
+});
+test('RNF-16 · el HUD del laboratorio 3D no tapa la escena: consola al lado en escritorio y debajo en móvil',async({page})=>{
+  test.slow(); // WebGL por software (SwiftShader)
+  type Box={x:number;y:number;width:number;height:number};
+  const apart=(a:Box,b:Box)=>a.x+a.width<=b.x+1||b.x+b.width<=a.x+1||a.y+a.height<=b.y+1||b.y+b.height<=a.y+1;
+  for (const [width,height] of [[1440,900],[390,844]]) {
+    await page.setViewportSize({width,height});
+    await page.goto('/#laboratorio-3d');
+    const lab=page.locator('.lab3d');
+    await expect(lab.locator('.scene3d-canvas canvas')).toBeVisible({timeout:20_000});
+    const screen=(await lab.locator('.scene3d-canvas').boundingBox())!;
+    for (const name of ['Misión','Parámetros','Telemetría','Vista']) {
+      const box=(await lab.getByRole('group',{name}).boundingBox())!;
+      expect(apart(screen,box),`${width} px · ${name} no tapa la escena`).toBe(true);
+    }
+    const hud=(await lab.locator('.scene3d-stage > .hud').boundingBox())!;
+    if (width>=1024) {
+      expect(hud.x,'la consola va al lado').toBeGreaterThanOrEqual(screen.x+screen.width-1);
+      expect(hud.height,'la consola no es más alta que la escena').toBeLessThanOrEqual(screen.height+1);
+    } else expect(hud.y,'la consola baja bajo la escena').toBeGreaterThanOrEqual(screen.y+screen.height-1);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${width} px sin desplazamiento horizontal`).toBe(true);
+  }
+  // Los controles siguen operativos desde la consola.
+  await page.getByLabel('Oxígeno (%), valor exacto').fill('19');
+  await expect(page.getByRole('group',{name:'Parámetros'}).locator('output').first()).toHaveText('19 %');
 });
 test('RF-25 · sin WebGL el laboratorio 3D muestra la tabla de parámetros y el aviso de respaldo',async({page})=>{
   await page.addInitScript(()=>{

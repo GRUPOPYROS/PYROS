@@ -1,0 +1,6 @@
+
+Running 2 tests using 1 worker
+
+[1/2] [escritorio] › test\e2e\laboratorio.spec.ts:244:1 › RNF-16 · el HUD del laboratorio 3D no tapa la escena: consola al lado en escritorio y debajo en móvil
+[2/2] [tablet] › test\e2e\laboratorio.spec.ts:244:1 › RNF-16 · el HUD del laboratorio 3D no tapa la escena: consola al lado en escritorio y debajo en móvil
+  2 passed (1.1m)
