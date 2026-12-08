@@ -1,0 +1,56 @@
+Vite exposes only BASE_URL, DEV, MODE and PROD.
+vite v7.3.8 building client environment for production...
+transforming...
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 226 modules transformed.
+rendering chunks...
+computing gzip size...
+build/pages-smoke/index.html                          0.93 kB │ gzip:   0.53 kB
+build/pages-smoke/assets/engine.worker-DzOIa2So.js    1.90 kB
+build/pages-smoke/assets/index-CfVT3zqL.css          80.84 kB │ gzip:  17.55 kB
+build/pages-smoke/assets/PSI-102-B9YD7Y0K.js          1.65 kB │ gzip:   0.88 kB
+build/pages-smoke/assets/PSI-100-DjfC-dJz.js          1.75 kB │ gzip:   0.85 kB
+build/pages-smoke/assets/PSI-47-Bjf4tseN.js           1.77 kB │ gzip:   0.93 kB
+build/pages-smoke/assets/PSI-106-Q6lg3M42.js          1.81 kB │ gzip:   0.93 kB
+build/pages-smoke/assets/PSI-98-Bj1wt0dq.js           2.34 kB │ gzip:   1.01 kB
+build/pages-smoke/assets/PSI-68-DhrsLcS9.js           2.52 kB │ gzip:   0.98 kB
+build/pages-smoke/assets/PSI-20-BTgAYTjn.js           2.71 kB │ gzip:   1.19 kB
+build/pages-smoke/assets/inventory-BS5Lochc.js        3.94 kB │ gzip:   1.79 kB
+build/pages-smoke/assets/PSI-21-CxkJWuY8.js           4.15 kB │ gzip:   1.51 kB
+build/pages-smoke/assets/PSI-99-CpYpHWmK.js           4.70 kB │ gzip:   1.56 kB
+build/pages-smoke/assets/PSI-22-B82eExEX.js           4.71 kB │ gzip:   1.41 kB
+build/pages-smoke/assets/PitchView-CzcW2xgY.js        4.91 kB │ gzip:   2.08 kB
+build/pages-smoke/assets/PSI-26-Cj7cX0P-.js           6.86 kB │ gzip:   1.98 kB
+build/pages-smoke/assets/PsiDataView-DymcIZkX.js      7.37 kB │ gzip:   2.65 kB
+build/pages-smoke/assets/lab3d.logic-CZ9gJ3KL.js      7.76 kB │ gzip:   3.32 kB
+build/pages-smoke/assets/PSI-101-DzMxnJcP.js          8.94 kB │ gzip:   2.16 kB
+build/pages-smoke/assets/PSI-39-CYMFNIqi.js          10.50 kB │ gzip:   2.10 kB
+build/pages-smoke/assets/PSI-25-DFaVuvLx.js          22.58 kB │ gzip:   6.35 kB
+build/pages-smoke/assets/insights-Bm7G33QP.js        25.85 kB │ gzip:   9.94 kB
+build/pages-smoke/assets/PSI-69-Cuh_Dpkx.js          31.00 kB │ gzip:   8.12 kB
+build/pages-smoke/assets/PSI-107-D0dg_99B.js         36.36 kB │ gzip:   6.96 kB
+build/pages-smoke/assets/CentroView-s30W3N9P.js      43.48 kB │ gzip:  13.50 kB
+build/pages-smoke/assets/PyroChat-Oiqac4KT.js        49.03 kB │ gzip:  17.40 kB
+build/pages-smoke/assets/PSI-10-BMQJMobv.js          54.40 kB │ gzip:  17.10 kB
+build/pages-smoke/assets/PSI-159-UJ-LU3_x.js         56.48 kB │ gzip:  13.61 kB
+build/pages-smoke/assets/index-BRL1KMa6.js          489.61 kB │ gzip: 150.97 kB
+build/pages-smoke/assets/Scene3D-Cgvtr5Ju.js        621.79 kB │ gzip: 159.45 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 5.17s
+escritorio: home, pitch, local NASA source and offline account verified at /PYROS/.
+tablet: home, pitch, local NASA source and offline account verified at /PYROS/.

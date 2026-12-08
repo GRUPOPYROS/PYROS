@@ -1,6 +1,7 @@
 # PYROS · Fuego en microgravedad
 
 [![CI de PYROS](https://github.com/GRUPOPYROS/PYROS/actions/workflows/ci.yml/badge.svg)](https://github.com/GRUPOPYROS/PYROS/actions/workflows/ci.yml)
+[Cobertura de la suite de Node · 99,16 % de líneas](evidencias/paula-cobertura.txt)
 
 ¿Cómo cambia la forma de una llama en microgravedad? Compara datos publicados por la NASA, consulta sus fuentes y repite la comparación en dos cámaras sincronizadas de un modelo educativo.
 

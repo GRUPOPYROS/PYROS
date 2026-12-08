@@ -25,7 +25,7 @@ Consulta la [guía oficial de Google Identity Services](https://developers.googl
 
 ## Demo estática en GitHub Pages
 
-En el repositorio del equipo, abre **Settings → Pages** y selecciona **GitHub Actions** como origen de publicación. El [workflow de la demo](../.github/workflows/pages.yml) compila y publica `dist/` cuando se integra código a `main`. También se puede ejecutar desde **Actions → Demo pública** en esa rama. La URL esperada es [grupopyros.github.io/PYROS](https://grupopyros.github.io/PYROS/). La primera ejecución indica la URL confirmada.
+El repositorio del equipo ya tiene **GitHub Actions** como origen en **Settings → Pages**. El [workflow de la demo](../.github/workflows/pages.yml) compila y publica `dist/` cuando se integra código a `main`. También se puede ejecutar desde **Actions → Demo pública** en esa rama. GitHub asignó [grupopyros.github.io/PYROS](https://grupopyros.github.io/PYROS/). La primera ejecución del workflow confirma el despliegue.
 
 La demo incluye el recorrido `#pitch`, los datos del comparador y Análisis SI, Pyro con citas locales, las dos cámaras, el laboratorio 3D y el cuaderno del navegador. Cuenta y las consultas de AI Scientist con memoria remota requieren el servicio HTTP y muestran el aviso de modo estático. El build usa la ruta base de Pages para los recursos y las fuentes locales. Vite ignora el archivo de entorno y las variables de aplicación al compilar el navegador. El workflow publica solo `dist/`.
 

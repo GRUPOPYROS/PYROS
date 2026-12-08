@@ -1,0 +1,1642 @@
+
+> pyros-microgravity-lab@2.1.0 test:coverage
+> node scripts/tests.mjs --coverage
+
+TAP version 13
+# (node:14176) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Contrato Store · MemoryStore · salud, usuarios y upsert por google_sub
+ok 1 - Contrato Store · MemoryStore · salud, usuarios y upsert por google_sub
+  ---
+  duration_ms: 18.3604
+  type: 'test'
+  ...
+# Subtest: Contrato Store · MemoryStore · sesiones con caducidad y borrado
+ok 2 - Contrato Store · MemoryStore · sesiones con caducidad y borrado
+  ---
+  duration_ms: 2.1474
+  type: 'test'
+  ...
+# Subtest: Contrato Store · MemoryStore · elementos: crear, actualizar, filtrar, aislar y borrar
+ok 3 - Contrato Store · MemoryStore · elementos: crear, actualizar, filtrar, aislar y borrar
+  ---
+  duration_ms: 44.5863
+  type: 'test'
+  ...
+# Subtest: Contrato Store · MemoryStore · borrar la cuenta elimina sesiones y elementos en cascada
+ok 4 - Contrato Store · MemoryStore · borrar la cuenta elimina sesiones y elementos en cascada
+  ---
+  duration_ms: 2.2397
+  type: 'test'
+  ...
+# Subtest: Contrato Store · MemoryStore · cuota, ajustes y uso diario
+ok 5 - Contrato Store · MemoryStore · cuota, ajustes y uso diario
+  ---
+  duration_ms: 9.4314
+  type: 'test'
+  ...
+# Subtest: Contrato Store · PostgresStore (PGlite) · salud, usuarios y upsert por google_sub
+ok 6 - Contrato Store · PostgresStore (PGlite) · salud, usuarios y upsert por google_sub
+  ---
+  duration_ms: 9312.6231
+  type: 'test'
+  ...
+# Subtest: Contrato Store · PostgresStore (PGlite) · sesiones con caducidad y borrado
+ok 7 - Contrato Store · PostgresStore (PGlite) · sesiones con caducidad y borrado
+  ---
+  duration_ms: 3579.7406
+  type: 'test'
+  ...
+# Subtest: Contrato Store · PostgresStore (PGlite) · elementos: crear, actualizar, filtrar, aislar y borrar
+ok 8 - Contrato Store · PostgresStore (PGlite) · elementos: crear, actualizar, filtrar, aislar y borrar
+  ---
+  duration_ms: 2592.7759
+  type: 'test'
+  ...
+# Subtest: Contrato Store · PostgresStore (PGlite) · borrar la cuenta elimina sesiones y elementos en cascada
+ok 9 - Contrato Store · PostgresStore (PGlite) · borrar la cuenta elimina sesiones y elementos en cascada
+  ---
+  duration_ms: 2981.9999
+  type: 'test'
+  ...
+# Subtest: Contrato Store · PostgresStore (PGlite) · cuota, ajustes y uso diario
+ok 10 - Contrato Store · PostgresStore (PGlite) · cuota, ajustes y uso diario
+  ---
+  duration_ms: 2405.6104
+  type: 'test'
+  ...
+# (node:6920) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: MCP por stdio descubre herramientas, devuelve evidencia de FLEX y rechaza otros identificadores
+ok 11 - MCP por stdio descubre herramientas, devuelve evidencia de FLEX y rechaza otros identificadores
+  ---
+  duration_ms: 5728.5915
+  type: 'test'
+  ...
+# (node:14684) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-19 · la estadística descriptiva se reproduce a mano y excluye ausentes sin imputar
+ok 12 - RF-19 · la estadística descriptiva se reproduce a mano y excluye ausentes sin imputar
+  ---
+  duration_ms: 26.7033
+  type: 'test'
+  ...
+# Subtest: RF-19 · sin datos o con un solo valor no se inventa dispersión
+ok 13 - RF-19 · sin datos o con un solo valor no se inventa dispersión
+  ---
+  duration_ms: 2.5528
+  type: 'test'
+  ...
+# Subtest: RF-19 · la tendencia lineal recupera una recta exacta con R² = 1
+ok 14 - RF-19 · la tendencia lineal recupera una recta exacta con R² = 1
+  ---
+  duration_ms: 5.3656
+  type: 'test'
+  ...
+# Subtest: RF-19 · la tendencia se niega con n insuficiente, x constante o pares incompletos
+ok 15 - RF-19 · la tendencia se niega con n insuficiente, x constante o pares incompletos
+  ---
+  duration_ms: 1.5985
+  type: 'test'
+  ...
+# Subtest: RF-19 · las conversiones registradas se aplican y las desconocidas se rechazan
+ok 16 - RF-19 · las conversiones registradas se aplican y las desconocidas se rechazan
+  ---
+  duration_ms: 2.248
+  type: 'test'
+  ...
+# Subtest: RF-19 · una columna de la tabla FLEX se describe con su unidad original y su procedencia
+ok 17 - RF-19 · una columna de la tabla FLEX se describe con su unidad original y su procedencia
+  ---
+  duration_ms: 1.9749
+  type: 'test'
+  ...
+# Subtest: RNF-11 · cada imagen lleva versión exacta y el Dockerfile usa la misma base de Node en sus dos etapas
+ok 18 - RNF-11 · cada imagen lleva versión exacta y el Dockerfile usa la misma base de Node en sus dos etapas
+  ---
+  duration_ms: 9.6565
+  type: 'test'
+  ...
+# Subtest: RNF-11 · la instalación sale del lockfile, la ejecución no lleva dependencias de desarrollo y corre sin privilegios
+ok 19 - RNF-11 · la instalación sale del lockfile, la ejecución no lleva dependencias de desarrollo y corre sin privilegios
+  ---
+  duration_ms: 1.328
+  type: 'test'
+  ...
+# Subtest: RNF-11 · solo la API publica un puerto, en loopback, con contenedor de solo lectura y sin capacidades
+ok 20 - RNF-11 · solo la API publica un puerto, en loopback, con contenedor de solo lectura y sin capacidades
+  ---
+  duration_ms: 2.8831
+  type: 'test'
+  ...
+# Subtest: RNF-11 · los secretos obligatorios detienen compose y cada variable de compose figura en el archivo de ejemplo
+ok 21 - RNF-11 · los secretos obligatorios detienen compose y cada variable de compose figura en el archivo de ejemplo
+  ---
+  duration_ms: 2.2664
+  type: 'test'
+  ...
+# Subtest: RNF-11 · la guía recomienda secretos sin caracteres reservados de URL, porque la contraseña va dentro de DATABASE_URL
+ok 22 - RNF-11 · la guía recomienda secretos sin caracteres reservados de URL, porque la contraseña va dentro de DATABASE_URL
+  ---
+  duration_ms: 0.6462
+  type: 'test'
+  ...
+# (node:19964) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-20/RF-21 · en modo evidencia las 20 preguntas etiquetadas responden o se abstienen como se esperaba
+ok 23 - RF-20/RF-21 · en modo evidencia las 20 preguntas etiquetadas responden o se abstienen como se esperaba
+  ---
+  duration_ms: 2117.4691
+  type: 'test'
+  ...
+# (node:5460) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-21 · los números se extraen ignorando identificadores, DOI y fechas de ensayo
+ok 24 - RF-21 · los números se extraen ignorando identificadores, DOI y fechas de ensayo
+  ---
+  duration_ms: 15.7093
+  type: 'test'
+  ...
+# Subtest: RF-21 · una afirmación con un número que no está en la fuente citada se rechaza con motivo
+ok 25 - RF-21 · una afirmación con un número que no está en la fuente citada se rechaza con motivo
+  ---
+  duration_ms: 5.5543
+  type: 'test'
+  ...
+# Subtest: RF-21 · una cita a una evidencia no recuperada, lenguaje de riesgo o extrapolación a la Luna se rechazan
+ok 26 - RF-21 · una cita a una evidencia no recuperada, lenguaje de riesgo o extrapolación a la Luna se rechazan
+  ---
+  duration_ms: 1.529
+  type: 'test'
+  ...
+# Subtest: RF-20 · la recuperación encuentra la corrida y la variable y declara lo que falta
+ok 27 - RF-20 · la recuperación encuentra la corrida y la variable y declara lo que falta
+  ---
+  duration_ms: 1690.9318
+  type: 'test'
+  ...
+# Subtest: RF-20 · «¿Cuánto duró FLEX-005?» y sus paráfrasis priorizan MED:FLEX-005:burnTime frente al resumen RES:
+ok 28 - RF-20 · «¿Cuánto duró FLEX-005?» y sus paráfrasis priorizan MED:FLEX-005:burnTime frente al resumen RES:
+  ---
+  duration_ms: 259.5051
+  type: 'test'
+  ...
+# Subtest: RF-20 · la memoria de la sesión resuelve «¿y su presión?» con la corrida anterior
+ok 29 - RF-20 · la memoria de la sesión resuelve «¿y su presión?» con la corrida anterior
+  ---
+  duration_ms: 7.2634
+  type: 'test'
+  ...
+# Subtest: RF-20 · sin modelo responde en modo evidencia con citas y etiqueta de origen
+ok 30 - RF-20 · sin modelo responde en modo evidencia con citas y etiqueta de origen
+  ---
+  duration_ms: 6.8456
+  type: 'test'
+  ...
+# Subtest: RF-21 · el generador honesto pasa y el verificador independiente sube la confianza
+ok 31 - RF-21 · el generador honesto pasa y el verificador independiente sube la confianza
+  ---
+  duration_ms: 18.1026
+  type: 'test'
+  ...
+# Subtest: RF-21 · un generador que inventa un valor queda retenido aunque su propio voto diga que es correcto
+ok 32 - RF-21 · un generador que inventa un valor queda retenido aunque su propio voto diga que es correcto
+  ---
+  duration_ms: 4.7641
+  type: 'test'
+  ...
+# Subtest: RF-21 · con el verificador del mismo modelo la confianza nunca es alta
+ok 33 - RF-21 · con el verificador del mismo modelo la confianza nunca es alta
+  ---
+  duration_ms: 3.9608
+  type: 'test'
+  ...
+# Subtest: RF-21 · un proveedor caído o con JSON inválido degrada a modo evidencia, sin inventar
+ok 34 - RF-21 · un proveedor caído o con JSON inválido degrada a modo evidencia, sin inventar
+  ---
+  duration_ms: 11.2371
+  type: 'test'
+  ...
+# Subtest: RF-22 · las preguntas de riesgo o de Luna/Marte se abstienen y dicen qué dato falta
+ok 35 - RF-22 · las preguntas de riesgo o de Luna/Marte se abstienen y dicen qué dato falta
+  ---
+  duration_ms: 9.271
+  type: 'test'
+  ...
+# Subtest: RF-18/RF-20 · la estadística de una tabla PSI ingerida se cita como cálculo reproducible
+ok 36 - RF-18/RF-20 · la estadística de una tabla PSI ingerida se cita como cálculo reproducible
+  ---
+  duration_ms: 4.2274
+  type: 'test'
+  ...
+# Subtest: Verificación cruzada · FLEX-005 del catálogo coincide con la fila 30CAL03 de la tabla pública de PSI-69
+ok 37 - Verificación cruzada · FLEX-005 del catálogo coincide con la fila 30CAL03 de la tabla pública de PSI-69
+  ---
+  duration_ms: 1.08
+  type: 'test'
+  ...
+# (node:10748) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-15 · MCP lista escenarios con la procedencia de cada parámetro
+ok 38 - RF-15 · MCP lista escenarios con la procedencia de cada parámetro
+  ---
+  duration_ms: 5137.0688
+  type: 'test'
+  ...
+# (node:12616) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-15 · MCP calcula el ranking determinista con límite de resultados y lo rotula como similitud
+ok 39 - RF-15 · MCP calcula el ranking determinista con límite de resultados y lo rotula como similitud
+  ---
+  duration_ms: 1746.5408
+  type: 'test'
+  ...
+# (node:32176) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-15 · MCP rechaza entradas inválidas con errores tipados y no inventa resultados
+ok 40 - RF-15 · MCP rechaza entradas inválidas con errores tipados y no inventa resultados
+  ---
+  duration_ms: 1613.5075
+  type: 'test'
+  ...
+# (node:34724) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-17 · el inventario cubre los 12 programas del reto y cada investigación pertenece a su programa
+ok 41 - RF-17 · el inventario cubre los 12 programas del reto y cada investigación pertenece a su programa
+  ---
+  duration_ms: 8.5676
+  type: 'test'
+  ...
+# Subtest: RF-17 · el esquema rechaza una investigación huérfana o un programa sin investigaciones
+ok 42 - RF-17 · el esquema rechaza una investigación huérfana o un programa sin investigaciones
+  ---
+  duration_ms: 15.2351
+  type: 'test'
+  ...
+# Subtest: RF-17 · los tamaños declarados se convierten en base binaria, como los muestra PSI
+ok 43 - RF-17 · los tamaños declarados se convierten en base binaria, como los muestra PSI
+  ---
+  duration_ms: 1.3285
+  type: 'test'
+  ...
+# Subtest: RF-17 · sin archivos ingeridos ningún programa figura como integrado
+ok 44 - RF-17 · sin archivos ingeridos ningún programa figura como integrado
+  ---
+  duration_ms: 3.0272
+  type: 'test'
+  ...
+# Subtest: RF-17 · integrar solo la tabla de FLEX deja el programa como parcial, no como completo
+ok 45 - RF-17 · integrar solo la tabla de FLEX deja el programa como parcial, no como completo
+  ---
+  duration_ms: 2.0145
+  type: 'test'
+  ...
+# Subtest: RF-18 · la cabecera conserva nombre y unidad original en sus tres formas
+ok 46 - RF-18 · la cabecera conserva nombre y unidad original en sus tres formas
+  ---
+  duration_ms: 1.5663
+  type: 'test'
+  ...
+# Subtest: RF-18 · la tabla de FLEX se analiza con unidades, tipos y la celda vacía como null
+ok 47 - RF-18 · la tabla de FLEX se analiza con unidades, tipos y la celda vacía como null
+  ---
+  duration_ms: 5.1262
+  type: 'test'
+  ...
+# Subtest: RF-18 · BOM, CRLF, comillas y filas irregulares se registran sin inventar valores
+ok 48 - RF-18 · BOM, CRLF, comillas y filas irregulares se registran sin inventar valores
+  ---
+  duration_ms: 1.4488
+  type: 'test'
+  ...
+# Subtest: RF-18 · el formato se detecta por la firma del archivo, no solo por la extensión
+ok 49 - RF-18 · el formato se detecta por la firma del archivo, no solo por la extensión
+  ---
+  duration_ms: 1.6017
+  type: 'test'
+  ...
+# Subtest: RF-18 · la ingesta registra SHA-256, tamaño, procesador y la discrepancia de filas esperadas
+ok 50 - RF-18 · la ingesta registra SHA-256, tamaño, procesador y la discrepancia de filas esperadas
+  ---
+  duration_ms: 5.7708
+  type: 'test'
+  ...
+# Subtest: RF-18 · Windows-1252: el guion largo 0x96 queda como null y el texto conserva sus tildes
+ok 51 - RF-18 · Windows-1252: el guion largo 0x96 queda como null y el texto conserva sus tildes
+  ---
+  duration_ms: 2.6493
+  type: 'test'
+  ...
+# Subtest: RF-18 · las filas que solo tienen separadores se omiten y se cuentan
+ok 52 - RF-18 · las filas que solo tienen separadores se omiten y se cuentan
+  ---
+  duration_ms: 0.9043
+  type: 'test'
+  ...
+# Subtest: RF-17 · la cobertura de una tabla suma las filas de datos de sus archivos y explica que PSI cuenta la cabecera
+ok 53 - RF-17 · la cobertura de una tabla suma las filas de datos de sus archivos y explica que PSI cuenta la cabecera
+  ---
+  duration_ms: 1.3397
+  type: 'test'
+  ...
+# (node:5348) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-23 · un escenario orbital con evidencia suficiente habilita una RECOMENDACIÓN con fuentes, supuestos, aplicabilidad e incertidumbre
+ok 54 - RF-23 · un escenario orbital con evidencia suficiente habilita una RECOMENDACIÓN con fuentes, supuestos, aplicabilidad e incertidumbre
+  ---
+  duration_ms: 13.3766
+  type: 'test'
+  ...
+# Subtest: RF-23 · con umbrales exigentes o en la Luna PYROS retiene la recomendación y dice qué falta
+ok 55 - RF-23 · con umbrales exigentes o en la Luna PYROS retiene la recomendación y dice qué falta
+  ---
+  duration_ms: 1.9285
+  type: 'test'
+  ...
+# Subtest: RF-23 · los umbrales inválidos se rechazan
+ok 56 - RF-23 · los umbrales inválidos se rechazan
+  ---
+  duration_ms: 4.8528
+  type: 'test'
+  ...
+# Subtest: RF-22 · la estimación de riesgo está separada de la similitud y no se calcula sin los datos necesarios
+ok 57 - RF-22 · la estimación de riesgo está separada de la similitud y no se calcula sin los datos necesarios
+  ---
+  duration_ms: 0.7837
+  type: 'test'
+  ...
+# Subtest: RF-24 · el informe incluye preguntas, respuestas, citas, verificación, versiones, límites y escapa el HTML
+ok 58 - RF-24 · el informe incluye preguntas, respuestas, citas, verificación, versiones, límites y escapa el HTML
+  ---
+  duration_ms: 4.2933
+  type: 'test'
+  ...
+# (node:30448) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RNF-09 · /api/health informa almacén, IA en modo evidencia y versión, con encabezados de seguridad
+ok 59 - RNF-09 · /api/health informa almacén, IA en modo evidencia y versión, con encabezados de seguridad
+  ---
+  duration_ms: 309.6519
+  type: 'test'
+  ...
+# Subtest: RF-26 · /api/config expone el cliente de Google y la cuota anónima sin el sujeto con hash de IP
+ok 60 - RF-26 · /api/config expone el cliente de Google y la cuota anónima sin el sujeto con hash de IP
+  ---
+  duration_ms: 71.3679
+  type: 'test'
+  ...
+# Subtest: RF-26 · la página de login en localhost usa la política de referencia requerida por Google
+ok 61 - RF-26 · la página de login en localhost usa la política de referencia requerida por Google
+  ---
+  duration_ms: 266.895
+  type: 'test'
+  ...
+# Subtest: RNF-08 · CSRF: un POST sin x-pyros-csrf o con Origin ajeno o ausente devuelve 403
+ok 62 - RNF-08 · CSRF: un POST sin x-pyros-csrf o con Origin ajeno o ausente devuelve 403
+  ---
+  duration_ms: 670.8494
+  type: 'test'
+  ...
+# Subtest: RNF-08 · cuerpo: 415 si no es JSON, 400 si el JSON es inválido o no cumple el esquema, 413 si supera el límite
+ok 63 - RNF-08 · cuerpo: 415 si no es JSON, 400 si el JSON es inválido o no cumple el esquema, 413 si supera el límite
+  ---
+  duration_ms: 51.1354
+  type: 'test'
+  ...
+# Subtest: RF-20 · /api/ia/preguntar entiende «¿Cuánto duró FLEX-005?» enviado en UTF-8 o en Latin-1 (PowerShell 5.1)
+ok 64 - RF-20 · /api/ia/preguntar entiende «¿Cuánto duró FLEX-005?» enviado en UTF-8 o en Latin-1 (PowerShell 5.1)
+  ---
+  duration_ms: 155.7719
+  type: 'test'
+  ...
+# Subtest: RNF-08 · límite de tasa: la solicitud 121 en el mismo minuto recibe 429
+ok 65 - RNF-08 · límite de tasa: la solicitud 121 en el mismo minuto recibe 429
+  ---
+  duration_ms: 957.808
+  type: 'test'
+  ...
+# Subtest: RNF-08 · detrás del proxy de confianza la cuota anónima y la tasa se cuentan por la IP que añade el proxy; sin TRUST_PROXY se ignora X-Forwarded-For
+ok 66 - RNF-08 · detrás del proxy de confianza la cuota anónima y la tasa se cuentan por la IP que añade el proxy; sin TRUST_PROXY se ignora X-Forwarded-For
+  ---
+  duration_ms: 866.6039
+  type: 'test'
+  ...
+# Subtest: RNF-08 · una ruta mal codificada responde 400 sin error interno y las rutas desconocidas comparten una métrica
+ok 67 - RNF-08 · una ruta mal codificada responde 400 sin error interno y las rutas desconocidas comparten una métrica
+  ---
+  duration_ms: 45.6714
+  type: 'test'
+  ...
+# Subtest: RF-26 · inicio de sesión con Google: cookie HttpOnly SameSite=Strict, /api/yo y cierre de sesión
+ok 68 - RF-26 · inicio de sesión con Google: cookie HttpOnly SameSite=Strict, /api/yo y cierre de sesión
+  ---
+  duration_ms: 164.0206
+  type: 'test'
+  ...
+# Subtest: RF-26 · se rechazan tokens con otra audiencia, otro emisor, caducados o con correo sin verificar
+ok 69 - RF-26 · se rechazan tokens con otra audiencia, otro emisor, caducados o con correo sin verificar
+  ---
+  duration_ms: 326.7593
+  type: 'test'
+  ...
+# Subtest: RF-26 · sin GOOGLE_CLIENT_ID el inicio de sesión responde 503
+ok 70 - RF-26 · sin GOOGLE_CLIENT_ID el inicio de sesión responde 503
+  ---
+  duration_ms: 43.6995
+  type: 'test'
+  ...
+# Subtest: RF-27 · guardar elementos exige sesión y consentimiento; CRUD por usuario
+ok 71 - RF-27 · guardar elementos exige sesión y consentimiento; CRUD por usuario
+  ---
+  duration_ms: 442.194
+  type: 'test'
+  ...
+# Subtest: RF-27 · un id inexistente no crea un elemento nuevo y un elemento sin data se rechaza
+ok 72 - RF-27 · un id inexistente no crea un elemento nuevo y un elemento sin data se rechaza
+  ---
+  duration_ms: 110.1211
+  type: 'test'
+  ...
+# Subtest: RF-27 · máximo 500 elementos por usuario: el 501 devuelve 409, pero se puede actualizar uno existente
+ok 73 - RF-27 · máximo 500 elementos por usuario: el 501 devuelve 409, pero se puede actualizar uno existente
+  ---
+  duration_ms: 212.7974
+  type: 'test'
+  ...
+# Subtest: RF-27 · exportar devuelve un adjunto con los datos y borrar la cuenta elimina usuario, sesión y elementos
+ok 74 - RF-27 · exportar devuelve un adjunto con los datos y borrar la cuenta elimina usuario, sesión y elementos
+  ---
+  duration_ms: 100.7313
+  type: 'test'
+  ...
+# Subtest: RF-27 · /api/admin/* responde 401 sin sesión, 403 a un usuario y 200 a un correo de ADMIN_EMAILS
+ok 75 - RF-27 · /api/admin/* responde 401 sin sesión, 403 a un usuario y 200 a un correo de ADMIN_EMAILS
+  ---
+  duration_ms: 292.1394
+  type: 'test'
+  ...
+# Subtest: RF-27 · cuota diaria de IA: al agotarse devuelve 429 con resetAt y la cuota de usuario es aparte
+ok 76 - RF-27 · cuota diaria de IA: al agotarse devuelve 429 con resetAt y la cuota de usuario es aparte
+  ---
+  duration_ms: 193.3746
+  type: 'test'
+  ...
+# Subtest: RF-23 · /api/escenarios/recomendacion devuelve ranking, recomendación y riesgo «no disponible»
+ok 77 - RF-23 · /api/escenarios/recomendacion devuelve ranking, recomendación y riesgo «no disponible»
+  ---
+  duration_ms: 68.0204
+  type: 'test'
+  ...
+# Subtest: RNF-07 · el servidor de la demo envía CSP y cabeceras de seguridad en cada respuesta
+ok 78 - RNF-07 · el servidor de la demo envía CSP y cabeceras de seguridad en cada respuesta
+  ---
+  duration_ms: 490.7105
+  type: 'test'
+  ...
+# Subtest: RNF-07 · el servidor rechaza escapar de dist/, otros métodos y rutas inexistentes
+ok 79 - RNF-07 · el servidor rechaza escapar de dist/, otros métodos y rutas inexistentes
+  ---
+  duration_ms: 153.7672
+  type: 'test'
+  ...
+# (node:4332) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-08 · el comparador lee el catálogo v2 y obtiene exactamente los registros v1
+ok 80 - RF-08 · el comparador lee el catálogo v2 y obtiene exactamente los registros v1
+  ---
+  duration_ms: 112.1622
+  type: 'test'
+  ...
+# Subtest: RF-08 · cada corrida conserva su campaña y la plataforma de su investigación
+ok 81 - RF-08 · cada corrida conserva su campaña y la plataforma de su investigación
+  ---
+  duration_ms: 1.3858
+  type: 'test'
+  ...
+# (node:33556) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RNF-08 · el cliente envía CSRF y JSON solo en métodos que modifican, con cookies del mismo origen
+ok 82 - RNF-08 · el cliente envía CSRF y JSON solo en métodos que modifican, con cookies del mismo origen
+  ---
+  duration_ms: 184.708
+  type: 'test'
+  ...
+# Subtest: RF-27 · un 429 de cuota se convierte en ApiError con el estado de cuota; otros errores conservan el mensaje del servidor
+ok 83 - RF-27 · un 429 de cuota se convierte en ApiError con el estado de cuota; otros errores conservan el mensaje del servidor
+  ---
+  duration_ms: 5.5636
+  type: 'test'
+  ...
+# Subtest: RF-26 · el cliente no acepta identificadores de elementos con forma inesperada
+ok 84 - RF-26 · el cliente no acepta identificadores de elementos con forma inesperada
+  ---
+  duration_ms: 1.5866
+  type: 'test'
+  ...
+# Subtest: Sin servidor · probeServer devuelve offline ante 404 estático, HTML, error de red o JSON sin versión
+ok 85 - Sin servidor · probeServer devuelve offline ante 404 estático, HTML, error de red o JSON sin versión
+  ---
+  duration_ms: 7.3572
+  type: 'test'
+  ...
+# Subtest: RF-20 · el historial que se envía alterna usuario/asistente, conserva las entidades y se limita a 12 mensajes
+ok 86 - RF-20 · el historial que se envía alterna usuario/asistente, conserva las entidades y se limita a 12 mensajes
+  ---
+  duration_ms: 1.9112
+  type: 'test'
+  ...
+# Subtest: RF-27 · el texto de cuota dice cuántas quedan y, si se agotó, cuándo se reinicia (hora UTC)
+ok 87 - RF-27 · el texto de cuota dice cuántas quedan y, si se agotó, cuándo se reinicia (hora UTC)
+  ---
+  duration_ms: 1.1724
+  type: 'test'
+  ...
+# Subtest: RF-24 · el nombre del informe es seguro y lleva la fecha
+ok 88 - RF-24 · el nombre del informe es seguro y lleva la fecha
+  ---
+  duration_ms: 42.1858
+  type: 'test'
+  ...
+# (node:31724) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-01 · recuperar cada corrida, su unidad y su fuente publicada
+ok 89 - RF-01 · recuperar cada corrida, su unidad y su fuente publicada
+  ---
+  duration_ms: 445.6492
+  type: 'test'
+  ...
+# Subtest: RF-01 · distinguir el diámetro de una gota de la longitud de una llama
+ok 90 - RF-01 · distinguir el diámetro de una gota de la longitud de una llama
+  ---
+  duration_ms: 55.3172
+  type: 'test'
+  ...
+# (node:31280) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-32 · solo aparecen facetas con al menos dos valores y el entorno se informa sin filtro
+ok 91 - RF-32 · solo aparecen facetas con al menos dos valores y el entorno se informa sin filtro
+  ---
+  duration_ms: 52.7766
+  type: 'test'
+  ...
+# Subtest: RF-32 · filtrar por programa, combustible o rango de O₂ cambia la selección; un programa sin corridas queda vacío
+ok 92 - RF-32 · filtrar por programa, combustible o rango de O₂ cambia la selección; un programa sin corridas queda vacío
+  ---
+  duration_ms: 5.2532
+  type: 'test'
+  ...
+# Subtest: RF-32 · la cobertura PSI sale del manifiesto real: las tablas experimentales están integradas y cada programa queda parcial
+ok 93 - RF-32 · la cobertura PSI sale del manifiesto real: las tablas experimentales están integradas y cada programa queda parcial
+  ---
+  duration_ms: 9.695
+  type: 'test'
+  ...
+# Subtest: RF-33 · la dispersión usa valores publicados con unidad, fuente por punto, n y corridas sin dato
+ok 94 - RF-33 · la dispersión usa valores publicados con unidad, fuente por punto, n y corridas sin dato
+  ---
+  duration_ms: 7.8226
+  type: 'test'
+  ...
+# Subtest: RF-33 · la presión se compara en kPa normalizados cuando las unidades originales difieren
+ok 95 - RF-33 · la presión se compara en kPa normalizados cuando las unidades originales difieren
+  ---
+  duration_ms: 1.478
+  type: 'test'
+  ...
+# Subtest: RF-33 · la ley d² se calcula con D₀ y K publicados y se contrasta con el tiempo publicado
+ok 96 - RF-33 · la ley d² se calcula con D₀ y K publicados y se contrasta con el tiempo publicado
+  ---
+  duration_ms: 5.5754
+  type: 'test'
+  ...
+# Subtest: RF-33 · una tabla PSI ingerida se grafica con archivo y sha256; sin tabla no hay puntos
+ok 97 - RF-33 · una tabla PSI ingerida se grafica con archivo y sha256; sin tabla no hay puntos
+  ---
+  duration_ms: 11.2477
+  type: 'test'
+  ...
+# Subtest: RF-33 · la tabla PSI-69 ingerida conserva fila, unidad y fuente, y coincide con FLEX-005 del catálogo
+ok 98 - RF-33 · la tabla PSI-69 ingerida conserva fila, unidad y fuente, y coincide con FLEX-005 del catálogo
+  ---
+  duration_ms: 79.6606
+  type: 'test'
+  ...
+# Subtest: RF-33 · los ensayos comparables declaran criterios y separan lo que no cumple
+ok 99 - RF-33 · los ensayos comparables declaran criterios y separan lo que no cumple
+  ---
+  duration_ms: 8.6374
+  type: 'test'
+  ...
+# Subtest: RF-34 · cobertura de evidencia, similitud y riesgo quedan separados y ninguno se llama riesgo salvo el riesgo
+ok 100 - RF-34 · cobertura de evidencia, similitud y riesgo quedan separados y ninguno se llama riesgo salvo el riesgo
+  ---
+  duration_ms: 6.4539
+  type: 'test'
+  ...
+# Subtest: RF-35 · el resumen enlaza cada cifra a una fuente o a un cálculo y la pregunta sugerida nombra la selección
+ok 101 - RF-35 · el resumen enlaza cada cifra a una fuente o a un cálculo y la pregunta sugerida nombra la selección
+  ---
+  duration_ms: 45.6772
+  type: 'test'
+  ...
+# (node:24664) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-14 · el recuperador local acierta el conjunto etiquetado: abstención, citas y valores
+ok 102 - RF-14 · el recuperador local acierta el conjunto etiquetado: abstención, citas y valores
+  ---
+  duration_ms: 37.0882
+  type: 'test'
+  ...
+# (node:29660) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-09 · sin filtros aparecen todas las corridas; los filtros categóricos combinan
+ok 103 - RF-09 · sin filtros aparecen todas las corridas; los filtros categóricos combinan
+  ---
+  duration_ms: 22.8044
+  type: 'test'
+  ...
+# Subtest: RF-09 · los rangos usan valores normalizados (kPa, %, m/s) y respetan los faltantes
+ok 104 - RF-09 · los rangos usan valores normalizados (kPa, %, m/s) y respetan los faltantes
+  ---
+  duration_ms: 7.3789
+  type: 'test'
+  ...
+# Subtest: RF-09 · comparar tres corridas marca igualdades, diferencias y faltantes con unidad original
+ok 105 - RF-09 · comparar tres corridas marca igualdades, diferencias y faltantes con unidad original
+  ---
+  duration_ms: 5.8635
+  type: 'test'
+  ...
+# Subtest: RF-09 · presión en mmHg y kPa se compara por su valor normalizado sin perder la unidad original
+ok 106 - RF-09 · presión en mmHg y kPa se compara por su valor normalizado sin perder la unidad original
+  ---
+  duration_ms: 1.1678
+  type: 'test'
+  ...
+# Subtest: RF-09 · los avisos explican por qué el conjunto no es un experimento controlado
+ok 107 - RF-09 · los avisos explican por qué el conjunto no es un experimento controlado
+  ---
+  duration_ms: 1.5451
+  type: 'test'
+  ...
+# Subtest: RF-09 · la comparación exige de 2 a MAX_COMPARE corridas distintas y conocidas
+ok 108 - RF-09 · la comparación exige de 2 a MAX_COMPARE corridas distintas y conocidas
+  ---
+  duration_ms: 1.8568
+  type: 'test'
+  ...
+# Subtest: RF-09 · un rango abierto por un lado funciona y uno con texto no numérico se rechaza
+ok 109 - RF-09 · un rango abierto por un lado funciona y uno con texto no numérico se rechaza
+  ---
+  duration_ms: 0.9707
+  type: 'test'
+  ...
+# (node:25212) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-45 · el CSV conserva la cabecera original con unidades, deja vacío lo ausente y escapa comas, comillas y saltos
+ok 110 - RF-45 · el CSV conserva la cabecera original con unidades, deja vacío lo ausente y escapa comas, comillas y saltos
+  ---
+  duration_ms: 7.9232
+  type: 'test'
+  ...
+# Subtest: RF-45 · el CSV neutraliza fórmulas en celdas de texto, pero no altera los números negativos
+ok 111 - RF-45 · el CSV neutraliza fórmulas en celdas de texto, pero no altera los números negativos
+  ---
+  duration_ms: 0.7004
+  type: 'test'
+  ...
+# Subtest: RF-45 · la tabla real de PSI-69 se exporta con todas sus filas y columnas
+ok 112 - RF-45 · la tabla real de PSI-69 se exporta con todas sus filas y columnas
+  ---
+  duration_ms: 4.126
+  type: 'test'
+  ...
+# Subtest: RF-45 · el JSON lleva la procedencia verificable (DOI, licencia, PSI, SHA-256) y los datos sin cambios
+ok 113 - RF-45 · el JSON lleva la procedencia verificable (DOI, licencia, PSI, SHA-256) y los datos sin cambios
+  ---
+  duration_ms: 13.8007
+  type: 'test'
+  ...
+# Subtest: RF-45 · el nombre del archivo es seguro y dice de qué tabla sale
+ok 114 - RF-45 · el nombre del archivo es seguro y dice de qué tabla sale
+  ---
+  duration_ms: 1.4853
+  type: 'test'
+  ...
+# (node:34188) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-46 · los perfiles cubren los cinco hábitats del reto y toman su atmósfera de los escenarios con fuente o SUPUESTO
+ok 115 - RF-46 · los perfiles cubren los cinco hábitats del reto y toman su atmósfera de los escenarios con fuente o SUPUESTO
+  ---
+  duration_ms: 99.6281
+  type: 'test'
+  ...
+# Subtest: RF-46 · ordena las 19 investigaciones de forma determinista, con desglose que suma la puntuación
+ok 116 - RF-46 · ordena las 19 investigaciones de forma determinista, con desglose que suma la puntuación
+  ---
+  duration_ms: 16.841
+  type: 'test'
+  ...
+# Subtest: RF-46 · los rangos de O₂ y presión salen de columnas numéricas de las tablas, convertidos a % y kPa
+ok 117 - RF-46 · los rangos de O₂ y presión salen de columnas numéricas de las tablas, convertidos a % y kPa
+  ---
+  duration_ms: 3.2782
+  type: 'test'
+  ...
+# Subtest: RF-46 · en la base lunar puntúan las investigaciones que ensayaron 30 % de O₂ o más y 70,3 kPa
+ok 118 - RF-46 · en la base lunar puntúan las investigaciones que ensayaron 30 % de O₂ o más y 70,3 kPa
+  ---
+  duration_ms: 18.3455
+  type: 'test'
+  ...
+# Subtest: RF-46 · la gravedad parcial no se puntúa: PSI no tiene datos y el desglose lo dice
+ok 119 - RF-46 · la gravedad parcial no se puntúa: PSI no tiene datos y el desglose lo dice
+  ---
+  duration_ms: 27.1795
+  type: 'test'
+  ...
+# Subtest: RF-46 · cada criterio declara su origen y peso, y la subárea de PSI distingue la seguridad contra incendios
+ok 120 - RF-46 · cada criterio declara su origen y peso, y la subárea de PSI distingue la seguridad contra incendios
+  ---
+  duration_ms: 10.8285
+  type: 'test'
+  ...
+# (node:14832) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-38 · cada módulo tiene un hash que se lee y se escribe igual; un hash desconocido abre el inicio
+ok 121 - RF-38 · cada módulo tiene un hash que se lee y se escribe igual; un hash desconocido abre el inicio
+  ---
+  duration_ms: 11.1004
+  type: 'test'
+  ...
+# Subtest: RF-39 · una tarjeta por programa del inventario, con su estado real en PYROS
+ok 122 - RF-39 · una tarjeta por programa del inventario, con su estado real en PYROS
+  ---
+  duration_ms: 3.5521
+  type: 'test'
+  ...
+# Subtest: RF-40 · la previsualización usa solo campos del inventario y marca «no reportado» lo que falta
+ok 123 - RF-40 · la previsualización usa solo campos del inventario y marca «no reportado» lo que falta
+  ---
+  duration_ms: 4.1179
+  type: 'test'
+  ...
+# Subtest: RF-39 · el carrusel avanza de forma continua, da la vuelta sin saltos y los pasos encajan en una tarjeta
+ok 124 - RF-39 · el carrusel avanza de forma continua, da la vuelta sin saltos y los pasos encajan en una tarjeta
+  ---
+  duration_ms: 1.2308
+  type: 'test'
+  ...
+# Subtest: RF-39 · el carrusel solo se mueve sin motivos de pausa y sin movimiento reducido
+ok 125 - RF-39 · el carrusel solo se mueve sin motivos de pausa y sin movimiento reducido
+  ---
+  duration_ms: 0.9064
+  type: 'test'
+  ...
+# Subtest: RF-39 · un programa sin corridas pero con su tabla PSI ingerida figura como integrado, con sus filas de datos
+ok 126 - RF-39 · un programa sin corridas pero con su tabla PSI ingerida figura como integrado, con sus filas de datos
+  ---
+  duration_ms: 1.6459
+  type: 'test'
+  ...
+# (node:15980) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-49 · el método se declara: reglas en el navegador, sin modelo
+ok 127 - RF-49 · el método se declara: reglas en el navegador, sin modelo
+  ---
+  duration_ms: 5.2719
+  type: 'test'
+  ...
+# Subtest: RF-49 · con una sola condición cambiada describe una covariación entre dos ensayos, no una causa
+ok 128 - RF-49 · con una sola condición cambiada describe una covariación entre dos ensayos, no una causa
+  ---
+  duration_ms: 19.4457
+  type: 'test'
+  ...
+# Subtest: RF-49 · con varias condiciones o campañas distintas no atribuye la diferencia a ninguna
+ok 129 - RF-49 · con varias condiciones o campañas distintas no atribuye la diferencia a ninguna
+  ---
+  duration_ms: 1.3993
+  type: 'test'
+  ...
+# Subtest: RF-49 · la selección se interpreta por grupos comparables y, sin ellos, con todas sus corridas
+ok 130 - RF-49 · la selección se interpreta por grupos comparables y, sin ellos, con todas sus corridas
+  ---
+  duration_ms: 6.1309
+  type: 'test'
+  ...
+# Subtest: RF-49 · hábitat lunar: tablas que cubren 30 % de O₂ y vacío de sólidos, con gravedad parcial sin datos
+ok 131 - RF-49 · hábitat lunar: tablas que cubren 30 % de O₂ y vacío de sólidos, con gravedad parcial sin datos
+  ---
+  duration_ms: 102.2786
+  type: 'test'
+  ...
+# Subtest: RF-49 · en microgravedad no habla de gravedad parcial y avisa si el O₂ del hábitat es un SUPUESTO
+ok 132 - RF-49 · en microgravedad no habla de gravedad parcial y avisa si el O₂ del hábitat es un SUPUESTO
+  ---
+  duration_ms: 9.0866
+  type: 'test'
+  ...
+# (node:8524) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: el proveedor local solo reordena citas conocidas y conserva el resto
+ok 133 - el proveedor local solo reordena citas conocidas y conserva el resto
+  ---
+  duration_ms: 136.1316
+  type: 'test'
+  ...
+# Subtest: una referencia inventada por el proveedor nunca llega al resultado
+ok 134 - una referencia inventada por el proveedor nunca llega al resultado
+  ---
+  duration_ms: 7.174
+  type: 'test'
+  ...
+# Subtest: RF-14 · la petición trata pregunta y fragmentos como datos y respeta los límites
+ok 135 - RF-14 · la petición trata pregunta y fragmentos como datos y respeta los límites
+  ---
+  duration_ms: 3.3259
+  type: 'test'
+  ...
+# Subtest: RF-14 · texto inyectado en la respuesta del modelo se ignora: solo pasan identificadores conocidos
+ok 136 - RF-14 · texto inyectado en la respuesta del modelo se ignora: solo pasan identificadores conocidos
+  ---
+  duration_ms: 2.9387
+  type: 'test'
+  ...
+# Subtest: RF-14 · errores del proveedor no dejan pasar nada: HTTP fallido, JSON roto, lista vacía y cancelación
+ok 137 - RF-14 · errores del proveedor no dejan pasar nada: HTTP fallido, JSON roto, lista vacía y cancelación
+  ---
+  duration_ms: 6.7312
+  type: 'test'
+  ...
+# (node:6276) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-43 · panorama: cuenta corridas, programas, investigaciones y tablas, cada dato con su fuente
+ok 138 - RF-43 · panorama: cuenta corridas, programas, investigaciones y tablas, cada dato con su fuente
+  ---
+  duration_ms: 2367.4592
+  type: 'test'
+  ...
+# Subtest: RF-43 · lista los 12 programas y las 6 corridas cuando se pide
+ok 139 - RF-43 · lista los 12 programas y las 6 corridas cuando se pide
+  ---
+  duration_ms: 332.5688
+  type: 'test'
+  ...
+# Subtest: RF-43 · «¿qué pasó en la comparación?» describe la pareja del comparador: qué cambió y qué se observó, con unidades
+ok 140 - RF-43 · «¿qué pasó en la comparación?» describe la pareja del comparador: qué cambió y qué se observó, con unidades
+  ---
+  duration_ms: 15.9696
+  type: 'test'
+  ...
+# Subtest: RF-43 · compara corridas nombradas en la pregunta y avisa cuando cambian varias condiciones
+ok 141 - RF-43 · compara corridas nombradas en la pregunta y avisa cuando cambian varias condiciones
+  ---
+  duration_ms: 258.6836
+  type: 'test'
+  ...
+# Subtest: RF-43 · sin pareja ni corridas nombradas, la comparación pide elegirlas
+ok 142 - RF-43 · sin pareja ni corridas nombradas, la comparación pide elegirlas
+  ---
+  duration_ms: 4.3917
+  type: 'test'
+  ...
+# Subtest: RF-43 · máximo y mínimo de una magnitud publicada entre las corridas que la reportan
+ok 143 - RF-43 · máximo y mínimo de una magnitud publicada entre las corridas que la reportan
+  ---
+  duration_ms: 9.5474
+  type: 'test'
+  ...
+# Subtest: RF-43 · responde sobre una investigación PSI y las estadísticas de su tabla ingerida
+ok 144 - RF-43 · responde sobre una investigación PSI y las estadísticas de su tabla ingerida
+  ---
+  duration_ms: 20.5837
+  type: 'test'
+  ...
+# Subtest: RF-43 · seguimiento: recuerda las entidades de la respuesta anterior
+ok 145 - RF-43 · seguimiento: recuerda las entidades de la respuesta anterior
+  ---
+  duration_ms: 10.9109
+  type: 'test'
+  ...
+# Subtest: RF-43 · se abstiene ante causas, hipótesis, riesgo o magnitudes sin fuente y dice qué falta
+ok 146 - RF-43 · se abstiene ante causas, hipótesis, riesgo o magnitudes sin fuente y dice qué falta
+  ---
+  duration_ms: 11.8834
+  type: 'test'
+  ...
+# Subtest: RF-43 · saludo y entradas inválidas
+ok 147 - RF-43 · saludo y entradas inválidas
+  ---
+  duration_ms: 0.8972
+  type: 'test'
+  ...
+# Subtest: RF-43 · las sugerencias responden con datos y ninguna respuesta reinterpreta
+ok 148 - RF-43 · las sugerencias responden con datos y ninguna respuesta reinterpreta
+  ---
+  duration_ms: 16.049
+  type: 'test'
+  ...
+# Subtest: RF-43 · una magnitud sin corrida nombrada lista su valor en cada corrida, aunque haya memoria
+ok 149 - RF-43 · una magnitud sin corrida nombrada lista su valor en cada corrida, aunque haya memoria
+  ---
+  duration_ms: 6.0382
+  type: 'test'
+  ...
+# Subtest: RF-43 · un tema busca literalmente en títulos, subáreas y objetivos publicados de PSI
+ok 150 - RF-43 · un tema busca literalmente en títulos, subáreas y objetivos publicados de PSI
+  ---
+  duration_ms: 4.4224
+  type: 'test'
+  ...
+# Subtest: RF-43 · «¿qué es…?» de un programa incluye el objetivo publicado de sus investigaciones
+ok 151 - RF-43 · «¿qué es…?» de un programa incluye el objetivo publicado de sus investigaciones
+  ---
+  duration_ms: 6.774
+  type: 'test'
+  ...
+# Subtest: RF-43 · las filas declaradas por PSI cuentan la cabecera y se distinguen de las filas ingeridas
+ok 152 - RF-43 · las filas declaradas por PSI cuentan la cabecera y se distinguen de las filas ingeridas
+  ---
+  duration_ms: 6.4322
+  type: 'test'
+  ...
+# Subtest: RF-49 · la comparación añade una interpretación etiquetada, prudente y con advertencia
+ok 153 - RF-49 · la comparación añade una interpretación etiquetada, prudente y con advertencia
+  ---
+  duration_ms: 2.6283
+  type: 'test'
+  ...
+# Subtest: RF-49 · «¿qué investigaciones sirven para la base lunar?» ordena la evidencia y señala el vacío de sólidos
+ok 154 - RF-49 · «¿qué investigaciones sirven para la base lunar?» ordena la evidencia y señala el vacío de sólidos
+  ---
+  duration_ms: 21.0657
+  type: 'test'
+  ...
+# Subtest: RF-47 · «¿qué investigación sirve para detectar humo?» responde con los vínculos del reto y la clasificación PYROS aparte
+ok 155 - RF-47 · «¿qué investigación sirve para detectar humo?» responde con los vínculos del reto y la clasificación PYROS aparte
+  ---
+  duration_ms: 4.4653
+  type: 'test'
+  ...
+# Subtest: RF-48 · «¿qué aplicaciones hay en la Tierra?» cita las tres del reto sin inventar vínculos
+ok 156 - RF-48 · «¿qué aplicaciones hay en la Tierra?» cita las tres del reto sin inventar vínculos
+  ---
+  duration_ms: 1.5287
+  type: 'test'
+  ...
+# Subtest: RF-51 · «explícame el FLEX-2» abre con una explicación en español, sin mezclarlo con FLEX
+ok 157 - RF-51 · «explícame el FLEX-2» abre con una explicación en español, sin mezclarlo con FLEX
+  ---
+  duration_ms: 7.5325
+  type: 'test'
+  ...
+# Subtest: RF-51 · «dame los datos sobre flex 2» muestra los 8 ensayos de su tabla
+ok 158 - RF-51 · «dame los datos sobre flex 2» muestra los 8 ensayos de su tabla
+  ---
+  duration_ms: 9.857
+  type: 'test'
+  ...
+# Subtest: RF-51 · una tabla grande muestra columnas y algunas filas; un programa con varias investigaciones las resume
+ok 159 - RF-51 · una tabla grande muestra columnas y algunas filas; un programa con varias investigaciones las resume
+  ---
+  duration_ms: 14.4481
+  type: 'test'
+  ...
+# Subtest: RF-51 · un nombre corto se reconoce si aparece por separado del largo
+ok 160 - RF-51 · un nombre corto se reconoce si aparece por separado del largo
+  ---
+  duration_ms: 9.1665
+  type: 'test'
+  ...
+# Subtest: RF-51 · cada investigación del inventario tiene su objetivo traducido
+ok 161 - RF-51 · cada investigación del inventario tiene su objetivo traducido
+  ---
+  duration_ms: 2.9284
+  type: 'test'
+  ...
+# Subtest: RF-54 · qué es PYROS, qué se puede hacer y cómo funciona el simulador, sin abstenerse
+ok 162 - RF-54 · qué es PYROS, qué se puede hacer y cómo funciona el simulador, sin abstenerse
+  ---
+  duration_ms: 1.7507
+  type: 'test'
+  ...
+# Subtest: RF-54 · de dónde salen los datos: cada origen con su fuente
+ok 163 - RF-54 · de dónde salen los datos: cada origen con su fuente
+  ---
+  duration_ms: 1.7426
+  type: 'test'
+  ...
+# Subtest: RF-54 · glosario: la definición se marca como explicación de PYROS y se apoya en datos citados
+ok 164 - RF-54 · glosario: la definición se marca como explicación de PYROS y se apoya en datos citados
+  ---
+  duration_ms: 7.7594
+  type: 'test'
+  ...
+# Subtest: RF-54 · superlativos: nombra la corrida y su valor
+ok 165 - RF-54 · superlativos: nombra la corrida y su valor
+  ---
+  duration_ms: 9.0193
+  type: 'test'
+  ...
+# Subtest: RF-54 · material de cada corrida y programas por separado
+ok 166 - RF-54 · material de cada corrida y programas por separado
+  ---
+  duration_ms: 10.9884
+  type: 'test'
+  ...
+# Subtest: RF-54 · humo y apagar un incendio usan el mapa de seguridad del reto
+ok 167 - RF-54 · humo y apagar un incendio usan el mapa de seguridad del reto
+  ---
+  duration_ms: 1.7837
+  type: 'test'
+  ...
+# Subtest: RF-54 · qué pasó en microgravedad resume lo observado; gracias responde corto y sin datos
+ok 168 - RF-54 · qué pasó en microgravedad resume lo observado; gracias responde corto y sin datos
+  ---
+  duration_ms: 84.5241
+  type: 'test'
+  ...
+# Subtest: RF-54 · la batería completa responde sin reinterpretar y la pregunta de seguimiento sigue usando la memoria
+ok 169 - RF-54 · la batería completa responde sin reinterpretar y la pregunta de seguimiento sigue usando la memoria
+  ---
+  duration_ms: 16.3431
+  type: 'test'
+  ...
+# (node:25000) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-10 · los escenarios versionados resuelven sus fuentes y declaran cada supuesto
+ok 170 - RF-10 · los escenarios versionados resuelven sus fuentes y declaran cada supuesto
+  ---
+  duration_ms: 5.3114
+  type: 'test'
+  ...
+# Subtest: RF-12 · misma entrada, mismo orden y mismo desglose
+ok 171 - RF-12 · misma entrada, mismo orden y mismo desglose
+  ---
+  duration_ms: 9.1092
+  type: 'test'
+  ...
+# Subtest: RF-12 · una variable ausente no se imputa: reduce la cobertura y queda marcada
+ok 172 - RF-12 · una variable ausente no se imputa: reduce la cobertura y queda marcada
+  ---
+  duration_ms: 1.1599
+  type: 'test'
+  ...
+# Subtest: RF-12 · el desglose usa los valores normalizados publicados y sus unidades
+ok 173 - RF-12 · el desglose usa los valores normalizados publicados y sus unidades
+  ---
+  duration_ms: 1.2492
+  type: 'test'
+  ...
+# Subtest: RF-12 · un peso cero elimina la variable del cálculo; pesos inválidos se rechazan
+ok 174 - RF-12 · un peso cero elimina la variable del cálculo; pesos inválidos se rechazan
+  ---
+  duration_ms: 3.1849
+  type: 'test'
+  ...
+# Subtest: RF-12 · sin datos de gravedad parcial, Luna y Marte no se extrapolan desde microgravedad
+ok 175 - RF-12 · sin datos de gravedad parcial, Luna y Marte no se extrapolan desde microgravedad
+  ---
+  duration_ms: 2.6067
+  type: 'test'
+  ...
+# Subtest: RF-12 · la similitud está acotada en [0, 1], nunca es NaN y el resultado se rotula como RANKING
+ok 176 - RF-12 · la similitud está acotada en [0, 1], nunca es NaN y el resultado se rotula como RANKING
+  ---
+  duration_ms: 3.0986
+  type: 'test'
+  ...
+# Subtest: RF-44 · la atmósfera de exploración lunar usa las cotas publicadas en el reto oficial (O₂ ≥ 30 %, ≤ 10,2 psi)
+ok 177 - RF-44 · la atmósfera de exploración lunar usa las cotas publicadas en el reto oficial (O₂ ≥ 30 %, ≤ 10,2 psi)
+  ---
+  duration_ms: 37.3755
+  type: 'test'
+  ...
+# (node:16724) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: una variable ausente queda sin comparar, aunque haya una medición en A
+ok 178 - una variable ausente queda sin comparar, aunque haya una medición en A
+  ---
+  duration_ms: 9.1501
+  type: 'test'
+  ...
+# Subtest: unidades incompatibles impiden interpretar los números como una diferencia
+ok 179 - unidades incompatibles impiden interpretar los números como una diferencia
+  ---
+  duration_ms: 0.6376
+  type: 'test'
+  ...
+# Subtest: la recuperación local devuelve la presión de ambas corridas con sus dos fragmentos
+ok 180 - la recuperación local devuelve la presión de ambas corridas con sus dos fragmentos
+  ---
+  duration_ms: 8.6778
+  type: 'test'
+  ...
+# Subtest: una pregunta sobre temperatura no hereda el valor de la presión
+ok 181 - una pregunta sobre temperatura no hereda el valor de la presión
+  ---
+  duration_ms: 5.3547
+  type: 'test'
+  ...
+# Subtest: una palabra compartida no convierte una hipótesis, un consejo ni otra corrida en una respuesta
+ok 182 - una palabra compartida no convierte una hipótesis, un consejo ni otra corrida en una respuesta
+  ---
+  duration_ms: 3.5762
+  type: 'test'
+  ...
+# Subtest: la comparación con materiales y aparatos diferentes explica esa limitación aun cuando todas las presiones coincidan
+ok 183 - la comparación con materiales y aparatos diferentes explica esa limitación aun cuando todas las presiones coincidan
+  ---
+  duration_ms: 1.7381
+  type: 'test'
+  ...
+# (node:4952) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-08 · el catálogo v2 cumple el esquema versionado
+ok 184 - RF-08 · el catálogo v2 cumple el esquema versionado
+  ---
+  duration_ms: 74.1466
+  type: 'test'
+  ...
+# Subtest: RF-08 · la migración no pierde ni altera ninguna medición del catálogo v1
+ok 185 - RF-08 · la migración no pierde ni altera ninguna medición del catálogo v1
+  ---
+  duration_ms: 103.7298
+  type: 'test'
+  ...
+# Subtest: RF-08 · cada dato científico resuelve su fuente con organización, año y página
+ok 186 - RF-08 · cada dato científico resuelve su fuente con organización, año y página
+  ---
+  duration_ms: 171.4077
+  type: 'test'
+  ...
+# Subtest: RF-08 · cada valor normalizado se reproduce desde el original con su fórmula
+ok 187 - RF-08 · cada valor normalizado se reproduce desde el original con su fórmula
+  ---
+  duration_ms: 48.9596
+  type: 'test'
+  ...
+# Subtest: RF-08 · el esquema rechaza referencias rotas, IDs duplicados y normalizaciones sin dato
+ok 188 - RF-08 · el esquema rechaza referencias rotas, IDs duplicados y normalizaciones sin dato
+  ---
+  duration_ms: 15.2865
+  type: 'test'
+  ...
+# Subtest: RF-10 · un parámetro de escenario sin fuente debe declararse SUPUESTO DE ESCENARIO
+ok 189 - RF-10 · un parámetro de escenario sin fuente debe declararse SUPUESTO DE ESCENARIO
+  ---
+  duration_ms: 8.6289
+  type: 'test'
+  ...
+# (node:15732) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-47 · cada control cita la página del reto y solo vincula investigaciones del inventario
+ok 190 - RF-47 · cada control cita la página del reto y solo vincula investigaciones del inventario
+  ---
+  duration_ms: 7.3549
+  type: 'test'
+  ...
+# Subtest: RF-47 · los vínculos del reto: BASS, BASS-II y Saffire en materiales; SAME y SAME-R en humo; FLEX en dilución; CFI-G en oxígeno
+ok 191 - RF-47 · los vínculos del reto: BASS, BASS-II y Saffire en materiales; SAME y SAME-R en humo; FLEX en dilución; CFI-G en oxígeno
+  ---
+  duration_ms: 1.0176
+  type: 'test'
+  ...
+# Subtest: RF-47 · separa los vínculos del reto de la clasificación PYROS por eje e indica la tabla ingerida
+ok 192 - RF-47 · separa los vínculos del reto de la clasificación PYROS por eje e indica la tabla ingerida
+  ---
+  duration_ms: 2.6096
+  type: 'test'
+  ...
+# Subtest: RF-47 · el tipo de combustible por programa sale de la página del reto
+ok 193 - RF-47 · el tipo de combustible por programa sale de la página del reto
+  ---
+  duration_ms: 1.1014
+  type: 'test'
+  ...
+# Subtest: RF-48 · tres aplicaciones en la Tierra citadas, sin vínculo inventado con investigaciones PSI
+ok 194 - RF-48 · tres aplicaciones en la Tierra citadas, sin vínculo inventado con investigaciones PSI
+  ---
+  duration_ms: 1.2086
+  type: 'test'
+  ...
+# (node:21616) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-13 · una sesión guarda corridas, filtros, nota y citas con fecha y clave estables
+ok 195 - RF-13 · una sesión guarda corridas, filtros, nota y citas con fecha y clave estables
+  ---
+  duration_ms: 9.8205
+  type: 'test'
+  ...
+# Subtest: RF-13 · se rechazan corridas o citas inexistentes y notas demasiado largas
+ok 196 - RF-13 · se rechazan corridas o citas inexistentes y notas demasiado largas
+  ---
+  duration_ms: 3.6901
+  type: 'test'
+  ...
+# Subtest: RF-13 · al leer del navegador se valida la sesión y se descartan datos dañados
+ok 197 - RF-13 · al leer del navegador se valida la sesión y se descartan datos dañados
+  ---
+  duration_ms: 1.831
+  type: 'test'
+  ...
+# Subtest: RF-13 · la exportación JSON incluye cada cita con su fuente completa
+ok 198 - RF-13 · la exportación JSON incluye cada cita con su fuente completa
+  ---
+  duration_ms: 5.7327
+  type: 'test'
+  ...
+# (node:14152) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-28 · los tokens viven en un solo archivo y el tema oscuro conserva la identidad grafito de v1
+ok 199 - RF-28 · los tokens viven en un solo archivo y el tema oscuro conserva la identidad grafito de v1
+  ---
+  duration_ms: 11.0333
+  type: 'test'
+  ...
+# Subtest: RF-28 · ninguna hoja de estilos de la app declara colores fuera de tokens.css
+ok 200 - RF-28 · ninguna hoja de estilos de la app declara colores fuera de tokens.css
+  ---
+  duration_ms: 78.3526
+  type: 'test'
+  ...
+# Subtest: RF-28 · contraste AA en ambos temas y en las pantallas de instrumento
+ok 201 - RF-28 · contraste AA en ambos temas y en las pantallas de instrumento
+  ---
+  duration_ms: 5.7625
+  type: 'test'
+  ...
+# Subtest: RF-28 · preferencia de tema: sistema por defecto, datos corruptos se ignoran y el selector recorre los tres estados
+ok 202 - RF-28 · preferencia de tema: sistema por defecto, datos corruptos se ignoran y el selector recorre los tres estados
+  ---
+  duration_ms: 1.3463
+  type: 'test'
+  ...
+# Subtest: RF-29 · Pyro ofrece una burbuja por contexto y no la repite una vez vista
+ok 203 - RF-29 · Pyro ofrece una burbuja por contexto y no la repite una vez vista
+  ---
+  duration_ms: 2.0347
+  type: 'test'
+  ...
+# Subtest: RF-52 · preferencias de Pyro: sin voz, animación activa por defecto y lectura validada del navegador
+ok 204 - RF-52 · preferencias de Pyro: sin voz, animación activa por defecto y lectura validada del navegador
+  ---
+  duration_ms: 3.0266
+  type: 'test'
+  ...
+# Subtest: RF-52 · las burbujas duran 4 s y Pyro ya no usa síntesis de voz
+ok 205 - RF-52 · las burbujas duran 4 s y Pyro ya no usa síntesis de voz
+  ---
+  duration_ms: 15.4896
+  type: 'test'
+  ...
+# Subtest: RNF-12 · en el inicio Pyro no abre su burbuja por iniciativa propia: el carrusel queda libre y la ayuda sigue a un toque
+ok 206 - RNF-12 · en el inicio Pyro no abre su burbuja por iniciativa propia: el carrusel queda libre y la ayuda sigue a un toque
+  ---
+  duration_ms: 1.2139
+  type: 'test'
+  ...
+# (node:20232) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: ViewModel de comparación: asignar un ID a A conserva B o intercambia si coincide
+ok 207 - ViewModel de comparación: asignar un ID a A conserva B o intercambia si coincide
+  ---
+  duration_ms: 8.4835
+  type: 'test'
+  ...
+# Subtest: ViewModel de comparación: guardar un par existente lo mueve al inicio sin duplicarlo
+ok 208 - ViewModel de comparación: guardar un par existente lo mueve al inicio sin duplicarlo
+  ---
+  duration_ms: 1.2087
+  type: 'test'
+  ...
+# Subtest: ViewModel del catálogo: filtra por combustible, tipo, oxígeno y texto sin tildes
+ok 209 - ViewModel del catálogo: filtra por combustible, tipo, oxígeno y texto sin tildes
+  ---
+  duration_ms: 2.727
+  type: 'test'
+  ...
+# Subtest: ViewModel del científico: ordena citas según el ranking y conserva las no mencionadas al final
+ok 210 - ViewModel del científico: ordena citas según el ranking y conserva las no mencionadas al final
+  ---
+  duration_ms: 1.6937
+  type: 'test'
+  ...
+# Subtest: ViewModel de simulación: la sesión guardada se valida antes de restaurarla
+ok 211 - ViewModel de simulación: la sesión guardada se valida antes de restaurarla
+  ---
+  duration_ms: 4.792
+  type: 'test'
+  ...
+# Subtest: ViewModel de escenarios: editar un valor con fuente lo convierte en SUPUESTO DE ESCENARIO
+ok 212 - ViewModel de escenarios: editar un valor con fuente lo convierte en SUPUESTO DE ESCENARIO
+  ---
+  duration_ms: 2.236
+  type: 'test'
+  ...
+# Subtest: PreToolUse bloquea leer, editar o usar en Bash un archivo .env (código 2 y motivo en stderr)
+ok 213 - PreToolUse bloquea leer, editar o usar en Bash un archivo .env (código 2 y motivo en stderr)
+  ---
+  duration_ms: 2149.2394
+  type: 'test'
+  ...
+# Subtest: PreToolUse permite .env.example y archivos normales (código 0)
+ok 214 - PreToolUse permite .env.example y archivos normales (código 0)
+  ---
+  duration_ms: 756.5071
+  type: 'test'
+  ...
+# Subtest: PreToolUse falla cerrado ante una entrada que no es JSON
+ok 215 - PreToolUse falla cerrado ante una entrada que no es JSON
+  ---
+  duration_ms: 172.8913
+  type: 'test'
+  ...
+# Subtest: PostToolUse devuelve decision=block con los errores de ESLint del archivo editado
+ok 216 - PostToolUse devuelve decision=block con los errores de ESLint del archivo editado
+  ---
+  duration_ms: 10674.3743
+  type: 'test'
+  ...
+# Subtest: PostToolUse ignora archivos que ESLint no analiza o que están fuera del proyecto
+ok 217 - PostToolUse ignora archivos que ESLint no analiza o que están fuera del proyecto
+  ---
+  duration_ms: 2455.2171
+  type: 'test'
+  ...
+# (node:33980) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Contrato del motor: cada entrada tiene rango, unidad y explicación en un único lugar
+ok 218 - Contrato del motor: cada entrada tiene rango, unidad y explicación en un único lugar
+  ---
+  duration_ms: 11.7508
+  type: 'test'
+  ...
+# Subtest: Barrido de esquinas del dominio: sin NaN, sin desbordes y con medidas coherentes
+ok 219 - Barrido de esquinas del dominio: sin NaN, sin desbordes y con medidas coherentes
+  ---
+  duration_ms: 4322.0162
+  type: 'test'
+  ...
+# Subtest: Reloj extremo: el instante máximo seguro no produce NaN ni cambia el tamaño del campo
+ok 220 - Reloj extremo: el instante máximo seguro no produce NaN ni cambia el tamaño del campo
+  ---
+  duration_ms: 36.6858
+  type: 'test'
+  ...
+# Subtest: Determinismo en todo el dominio: la misma entrada reproduce el mismo campo byte a byte
+ok 221 - Determinismo en todo el dominio: la misma entrada reproduce el mismo campo byte a byte
+  ---
+  duration_ms: 104.2844
+  type: 'test'
+  ...
+# (node:10988) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-25 · los tres modos se nombran tal como exige la especificación
+ok 222 - RF-25 · los tres modos se nombran tal como exige la especificación
+  ---
+  duration_ms: 8.0077
+  type: 'test'
+  ...
+# Subtest: RF-25 · una corrida publicada se ve en modo datos, en órbita, con valores normalizados y su fuente
+ok 223 - RF-25 · una corrida publicada se ve en modo datos, en órbita, con valores normalizados y su fuente
+  ---
+  duration_ms: 2.2454
+  type: 'test'
+  ...
+# Subtest: RF-25 · las plantillas de escenario son exploratorias y la gravedad del cuerpo sale de la plantilla con su fuente
+ok 224 - RF-25 · las plantillas de escenario son exploratorias y la gravedad del cuerpo sale de la plantilla con su fuente
+  ---
+  duration_ms: 1.4289
+  type: 'test'
+  ...
+# Subtest: RF-25 · editar un parámetro de una corrida la convierte en escenario exploratorio y valida rangos
+ok 225 - RF-25 · editar un parámetro de una corrida la convierte en escenario exploratorio y valida rangos
+  ---
+  duration_ms: 3.4305
+  type: 'test'
+  ...
+# Subtest: RF-25 · los vectores de gravedad y flujo llevan magnitud con unidades y crecen de forma monótona
+ok 226 - RF-25 · los vectores de gravedad y flujo llevan magnitud con unidades y crecen de forma monótona
+  ---
+  duration_ms: 63.5477
+  type: 'test'
+  ...
+# Subtest: RF-25 · los sensores se ubican como esquema rotulado SUPUESTO porque las fuentes no reportan su posición
+ok 227 - RF-25 · los sensores se ubican como esquema rotulado SUPUESTO porque las fuentes no reportan su posición
+  ---
+  duration_ms: 1.5771
+  type: 'test'
+  ...
+# Subtest: RF-25 · el tejido se dibuja a escala real (1 unidad = 10 cm) o con un tamaño genérico declarado
+ok 228 - RF-25 · el tejido se dibuja a escala real (1 unidad = 10 cm) o con un tamaño genérico declarado
+  ---
+  duration_ms: 2.0155
+  type: 'test'
+  ...
+# Subtest: RF-25 · las condiciones para el motor educativo se recortan a su contrato y sin flujo se usa 0 declarado
+ok 229 - RF-25 · las condiciones para el motor educativo se recortan a su contrato y sin flujo se usa 0 declarado
+  ---
+  duration_ms: 1.1579
+  type: 'test'
+  ...
+# (node:11184) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-30 · la gota de FLEX se consume con la ley d² y los datos publicados hasta su diámetro de extinción
+ok 230 - RF-30 · la gota de FLEX se consume con la ley d² y los datos publicados hasta su diámetro de extinción
+  ---
+  duration_ms: 8.4977
+  type: 'test'
+  ...
+# Subtest: RF-30 · el reloj de combustión recorre la quema, mantiene la extinción un momento y vuelve a encender
+ok 231 - RF-30 · el reloj de combustión recorre la quema, mantiene la extinción un momento y vuelve a encender
+  ---
+  duration_ms: 2.2343
+  type: 'test'
+  ...
+# Subtest: RF-30 · el tamaño de la llama es publicado en Saffire y SUPUESTO en la gota y la mecha
+ok 232 - RF-30 · el tamaño de la llama es publicado en Saffire y SUPUESTO en la gota y la mecha
+  ---
+  duration_ms: 49.9353
+  type: 'test'
+  ...
+# Subtest: RF-30 · el volumen se escala para que la zona luminosa del motor mida lo indicado y la fuente quede sobre la muestra
+ok 233 - RF-30 · el volumen se escala para que la zona luminosa del motor mida lo indicado y la fuente quede sobre la muestra
+  ---
+  duration_ms: 0.3821
+  type: 'test'
+  ...
+# Subtest: RF-30 · el color de la llama depende del combustible y crece con la emisión del motor
+ok 234 - RF-30 · el color de la llama depende del combustible y crece con la emisión del motor
+  ---
+  duration_ms: 1.2683
+  type: 'test'
+  ...
+# Subtest: RF-30 · el laboratorio incluye cámara, soporte, encendedor, cámaras y sensores, todo rotulado como esquema
+ok 235 - RF-30 · el laboratorio incluye cámara, soporte, encendedor, cámaras y sensores, todo rotulado como esquema
+  ---
+  duration_ms: 1.3863
+  type: 'test'
+  ...
+# Subtest: RF-31 · la cámara de vídeo está fuera del recipiente, frente a la ventana, y apunta a la muestra
+ok 236 - RF-31 · la cámara de vídeo está fuera del recipiente, frente a la ventana, y apunta a la muestra
+  ---
+  duration_ms: 1.1808
+  type: 'test'
+  ...
+# Subtest: RF-31 · «Cámara de vídeo» sale del objetivo de la cámara dibujada y se distingue de la vista del recipiente
+ok 237 - RF-31 · «Cámara de vídeo» sale del objetivo de la cámara dibujada y se distingue de la vista del recipiente
+  ---
+  duration_ms: 1.5219
+  type: 'test'
+  ...
+# Subtest: RNF-15 · el reloj 3D nunca retrocede por una marca RAF anterior a WebGL
+ok 238 - RNF-15 · el reloj 3D nunca retrocede por una marca RAF anterior a WebGL
+  ---
+  duration_ms: 0.3305
+  type: 'test'
+  ...
+# (node:11484) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Dos cámaras idénticas reproducen exactamente el campo y el reloj
+ok 239 - Dos cámaras idénticas reproducen exactamente el campo y el reloj
+  ---
+  duration_ms: 66.639
+  type: 'test'
+  ...
+# Subtest: La sección difusiva resulta aproximadamente circular y la terrestre más alargada (medido desde la emisión)
+ok 240 - La sección difusiva resulta aproximadamente circular y la terrestre más alargada (medido desde la emisión)
+  ---
+  duration_ms: 20.722
+  type: 'test'
+  ...
+# Subtest: La altura de llama crece con la gravedad: Luna < Marte < Tierra
+ok 241 - La altura de llama crece con la gravedad: Luna < Marte < Tierra
+  ---
+  duration_ms: 60.3825
+  type: 'test'
+  ...
+# Subtest: Sin flujo lateral ni flotación el campo es simétrico; con flujo se desplaza aguas abajo
+ok 242 - Sin flujo lateral ni flotación el campo es simétrico; con flujo se desplaza aguas abajo
+  ---
+  duration_ms: 45.2595
+  type: 'test'
+  ...
+# Subtest: Con 0 % de O₂ no hay llama en ningún entorno
+ok 243 - Con 0 % de O₂ no hay llama en ningún entorno
+  ---
+  duration_ms: 5.4387
+  type: 'test'
+  ...
+# Subtest: El umbral educativo de O₂ separa extinción y combustión
+ok 244 - El umbral educativo de O₂ separa extinción y combustión
+  ---
+  duration_ms: 31.5962
+  type: 'test'
+  ...
+# Subtest: El rango de O₂ admite 0–40 % y rechaza valores fuera
+ok 245 - El rango de O₂ admite 0–40 % y rechaza valores fuera
+  ---
+  duration_ms: 12.304
+  type: 'test'
+  ...
+# Subtest: Las condiciones comunes cambian el campo de emisión calculado
+ok 246 - Las condiciones comunes cambian el campo de emisión calculado
+  ---
+  duration_ms: 59.1995
+  type: 'test'
+  ...
+# Subtest: Modelo acotado: datos corruptos y reloj inválido se rechazan
+ok 247 - Modelo acotado: datos corruptos y reloj inválido se rechazan
+  ---
+  duration_ms: 0.8802
+  type: 'test'
+  ...
+# Subtest: Reiniciar reproduce el instante inicial; el impulso se desarrolla con el tiempo
+ok 248 - Reiniciar reproduce el instante inicial; el impulso se desarrolla con el tiempo
+  ---
+  duration_ms: 12.5179
+  type: 'test'
+  ...
+# Subtest: La máscara medida cabe en el sensor en los cuatro escenarios nominales
+ok 249 - La máscara medida cabe en el sensor en los cuatro escenarios nominales
+  ---
+  duration_ms: 48.2962
+  type: 'test'
+  ...
+1..249
+# tests 249
+# suites 0
+# pass 249
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25010.1275
+# start of coverage report
+# -------------------------------------------------------------------------
+# file                   | line % | branch % | funcs % | uncovered lines
+# -------------------------------------------------------------------------
+# src                    |        |          |         | 
+#  data                  |        |          |         | 
+#   adapter.ts           | 100.00 |    78.57 |  100.00 | 
+#   centro.ts            | 100.00 |    84.36 |   98.15 | 
+#   evaluation.ts        | 100.00 |    84.62 |  100.00 | 
+#   explore.ts           |  98.96 |    94.95 |  100.00 | 85
+#   habitat.ts           | 100.00 |    98.33 |  100.00 | 
+#   insights.ts          |  93.40 |    83.87 |   92.50 | 43-45 66-67 88 93
+#   ollama.ts            | 100.00 |    94.44 |  100.00 | 
+#   psi                  |        |          |         | 
+#    export.ts           | 100.00 |    89.47 |  100.00 | 
+#    ingest.ts           | 100.00 |    87.00 |  100.00 | 
+#    inventory.ts        | 100.00 |    83.72 |   94.44 | 
+#    programs.ts         | 100.00 |   100.00 |  100.00 | 
+#    resumen-es.ts       | 100.00 |   100.00 |  100.00 | 
+#   ranking.ts           | 100.00 |    94.29 |  100.00 | 
+#   safety.ts            | 100.00 |    86.67 |  100.00 | 
+#   schema.ts            | 100.00 |    87.23 |   95.45 | 
+#   sessions.ts          | 100.00 |    93.33 |  100.00 | 
+#  frontend              |        |          |         | 
+#   api.ts               |  97.75 |   100.00 |   42.31 | 55-56
+#   research.ts          |  99.27 |    93.59 |  100.00 | 136
+#   viewmodels           |        |          |         | 
+#    catalog.logic.ts    | 100.00 |   100.00 |   80.00 | 
+#    chat.logic.ts       | 100.00 |   100.00 |  100.00 | 
+#    comparison.logic.ts | 100.00 |   100.00 |  100.00 | 
+#    inicio.logic.ts     | 100.00 |    94.74 |  100.00 | 
+#    pyro.logic.ts       | 100.00 |    92.86 |  100.00 | 
+#    pyroChat.logic.ts   |  98.25 |    84.26 |   97.28 | 90-99
+#    ranking.logic.ts    | 100.00 |   100.00 |  100.00 | 
+#    scientist.logic.ts  | 100.00 |   100.00 |  100.00 | 
+#    simulation.logic.ts | 100.00 |   100.00 |  100.00 | 
+#    theme.logic.ts      | 100.00 |   100.00 |  100.00 | 
+#  mcp-server            |        |          |         | 
+#   server.mjs           | 100.00 |   100.00 |  100.00 | 
+#  science               |        |          |         | 
+#   stats.ts             | 100.00 |    91.07 |   86.21 | 
+#  server                |        |          |         | 
+#   ai                   |        |          |         | 
+#    evaluate.ts         | 100.00 |    96.43 |  100.00 | 
+#    knowledge.ts        | 100.00 |    87.93 |  100.00 | 
+#    pipeline.ts         | 100.00 |    88.89 |   93.75 | 
+#    recommend.ts        | 100.00 |    93.94 |  100.00 | 
+#    retrieve.ts         | 100.00 |    98.53 |   93.33 | 
+#    risk.ts             | 100.00 |   100.00 |  100.00 | 
+#    verify.ts           | 100.00 |    97.96 |  100.00 | 
+#   app.ts               |  95.51 |    81.69 |   89.29 | 158-161 163-172
+#   auth.ts              |  97.14 |    72.22 |   83.33 | 34
+#   config.ts            | 100.00 |    66.67 |  100.00 | 
+#   report.ts            | 100.00 |    84.62 |   88.89 | 
+#   store                |        |          |         | 
+#    memory.ts           | 100.00 |   100.00 |  100.00 | 
+#    postgres.ts         | 100.00 |    92.00 |  100.00 | 
+#    types.ts            | 100.00 |   100.00 |  100.00 | 
+#  sim-engine            |        |          |         | 
+#   lab3d.logic.ts       | 100.00 |    87.88 |  100.00 | 
+#   model.ts             | 100.00 |    96.88 |  100.00 | 
+#   scene3d.logic.ts     | 100.00 |    88.52 |  100.00 | 
+# -------------------------------------------------------------------------
+# all files              |  99.16 |    89.06 |   95.77 | 
+# -------------------------------------------------------------------------
+# end of coverage report

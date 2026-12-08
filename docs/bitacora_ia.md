@@ -1142,3 +1142,11 @@ Paula pidió una contribución adicional para la presentación. Codex añadió l
 La suite en Windows detectó que el decodificador de Node devolvía U+0096 al leer 0x96 en Windows-1252. Se normalizaron los controles C1 a los caracteres de la codificación y la prueba de PSI-69 volvió a pasar. Se registra como corrección de compatibilidad separada.
 
 Rama `feat/pitch-y-pulido`, sobre `feat/google-login-real`. Trabajo realizado por Codex a petición de Paula. Revisor sugerido Sebastián Rosero. Capturas de Chromium a 1440 × 900 y 1180 × 820.
+
+## 2026-12-08 · Codex · Demo estática y verificaciones de entrega
+
+Codex preparó GitHub Pages sobre la rama del recorrido a petición de Paula. El navegador se compila con la ruta base que devuelve Pages y el workflow publica solo `dist/` tras la integración a `main`. Vite desactiva la carga del archivo de entorno y la exposición de variables de aplicación. Con un valor sintético se verificó que el entorno del cliente solo expone sus cuatro variables internas, y el artefacto quedó sin archivos de entorno. Se abrió la vista previa bajo `/PYROS/` en Chromium de escritorio y tablet, con Inicio, Pitch, fuente NASA local y el aviso de Cuenta sin servidor.
+
+Se ejecutaron `npm run lint`, `npm test`, `npm run build` y `npm run test:e2e`. La suite completa registró 249 pruebas de Node en verde y 89 de navegador en verde con 3 omisiones definidas en la suite. Después del ajuste de foco y altura de las cámaras se repitieron los casos de Cuenta y Pitch en ambas resoluciones, con 6 de 6 en verde. Los hooks de Claude Code se comprobaron dentro de la suite de Node. Los resultados y capturas están en [evidencias](../evidencias/README.md).
+
+Rama `ci/demo-publica`, sobre `feat/pitch-y-pulido`. Revisor sugerido Sebastián Rosero. La configuración de Pages en GitHub ya indica origen por workflow. La publicación queda ligada a la integración por PR en `main`.
