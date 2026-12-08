@@ -421,3 +421,11 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Cuando acepto el aviso y pulso «Guardar en mi cuenta»
     Entonces el par aparece en Cuenta y puedo recuperar A y B en el comparador
     Y al cerrar sesión el par sigue en el cuaderno local
+
+  @RF-56
+  Escenario: RF-56 Recorrer una demostración de PYROS con teclado
+    Dado el inicio de PYROS y una copia estática sin servidor
+    Cuando abro el recorrido de 90 segundos y avanzo con el teclado
+    Entonces veo un dato NASA con su fuente, un par A/B y las dos cámaras del modelo
+    Y puedo leer una respuesta de Pyro con su fuente y los límites del modelo
+    Y puedo retroceder o empezar de nuevo sin esperar un temporizador
