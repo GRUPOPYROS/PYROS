@@ -6,7 +6,7 @@ const TIPS = ['tip-inicio', 'tip-comparador', 'tip-centro', 'tip-explorador', 't
 const MODULES = ['Investigaciones', 'Análisis SI', 'Simulador'] as const;
 
 async function open(browser: Browser, width: number, touch: boolean): Promise<Page> {
-  const ctx = await browser.newContext({viewport: {width, height: 900}, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce', baseURL: 'http://127.0.0.1:4173'});
+  const ctx = await browser.newContext({viewport: {width, height: 900}, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce', baseURL: test.info().project.use.baseURL});
   // Pyro ya mostró sus burbujas: la prueba mide la interfaz, no la ayuda contextual.
   await ctx.addInitScript(seen => localStorage.setItem('pyros-pyro', JSON.stringify({hidden: false, voice: false, still: true, seen})), TIPS);
   const page = await ctx.newPage();
@@ -99,7 +99,7 @@ test('RNF-12 · inicio de 320 a 2560 px: Pyro no abre su burbuja sobre el carrus
   test.setTimeout(240_000);
   for (const width of [320, 390, 768, 1024, 1440, 2560]) {
     const touch = width < 1024;
-    const ctx = await browser.newContext({viewport: {width, height: 900}, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce', baseURL: 'http://127.0.0.1:4173'});
+    const ctx = await browser.newContext({viewport: {width, height: 900}, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce', baseURL: test.info().project.use.baseURL});
     // Pyro aún no ha mostrado ninguna burbuja: es el caso en que podría taparlo todo.
     await ctx.addInitScript(() => localStorage.setItem('pyros-pyro', JSON.stringify({hidden: false, voice: false, still: true, seen: []})));
     const page = await ctx.newPage();
@@ -108,12 +108,14 @@ test('RNF-12 · inicio de 320 a 2560 px: Pyro no abre su burbuja sobre el carrus
     await expect(page.locator('.programas-track > li:not([inert]) button')).toHaveCount(12);
     await expect.soft(bubble, `${width} px: sin burbuja automática en el inicio`).toHaveCount(0);
     // La ayuda sigue a un toque, y en cuanto se usa el carrusel se cierra para no tapar tarjetas, controles ni detalle.
-    await page.getByRole('button', {name: 'Pyro: ver la ayuda de esta pantalla'}).click();
-    await expect(bubble).toBeVisible();
+    // Pulsar a Pyro abre su chat (RF-43); usar el carrusel lo cierra igual que la burbuja.
+    await page.getByRole('button', {name: 'Abrir el chat de Pyro'}).click();
+    await expect(page.locator('#pyro-chat')).toBeVisible();
     const next = page.getByRole('button', {name: 'Programa siguiente'});
     await next.scrollIntoViewIfNeeded();
     await next.click();
     await expect.soft(bubble, `${width} px: el carrusel cierra la burbuja`).toHaveCount(0);
+    await expect.soft(page.locator('#pyro-chat'), `${width} px: el carrusel cierra el chat`).toHaveCount(0);
     await next.focus();
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');

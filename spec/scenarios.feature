@@ -313,3 +313,14 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Cuando elijo Análisis SI
     Entonces puedo consultar evidencia, clasificaciones e interpretación
     Y el enlace antiguo de jurado abre el simulador sin predicción obligatoria
+
+  Escenario: RF-43 Preguntar a Pyro por los datos de la NASA
+    Dado que abro el chat de Pyro sin servidor de PYROS
+    Cuando pregunto «¿Qué pasó en la comparación?»
+    Entonces Pyro enumera lo que cambió y lo que se observó en la pareja del comparador, con valores, unidades y fuentes
+    Y no añade causas, predicciones ni riesgos
+
+  Escenario: RF-43 Pyro se abstiene sin evidencia
+    Dado el chat de Pyro abierto
+    Cuando pregunto por qué se apagó una llama o qué pasaría en Marte
+    Entonces responde «no hay evidencia suficiente» y dice qué dato faltaría

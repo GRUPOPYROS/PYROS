@@ -1,0 +1,23 @@
+✔ RF-43 · panorama: cuenta corridas, programas, investigaciones y tablas, cada dato con su fuente (582.9461ms)
+✔ RF-43 · lista los 12 programas y las 6 corridas cuando se pide (31.5979ms)
+✔ RF-43 · «¿qué pasó en la comparación?» describe la pareja del comparador: qué cambió y qué se observó, con unidades (2.729ms)
+✔ RF-43 · compara corridas nombradas en la pregunta y avisa cuando cambian varias condiciones (84.0989ms)
+✔ RF-43 · sin pareja ni corridas nombradas, la comparación pide elegirlas (1.4149ms)
+✔ RF-43 · máximo y mínimo de una magnitud publicada entre las corridas que la reportan (1.8967ms)
+✔ RF-43 · responde sobre una investigación PSI y las estadísticas de su tabla ingerida (3.2006ms)
+✔ RF-43 · seguimiento: recuerda las entidades de la respuesta anterior (2.959ms)
+✔ RF-43 · se abstiene ante causas, hipótesis, riesgo o magnitudes sin fuente y dice qué falta (3.4607ms)
+✔ RF-43 · saludo y entradas inválidas (0.3659ms)
+✔ RF-43 · las sugerencias responden con datos y ninguna respuesta reinterpreta (3.3344ms)
+✔ RF-43 · una magnitud sin corrida nombrada lista su valor en cada corrida, aunque haya memoria (1.8193ms)
+✔ RF-43 · un tema busca literalmente en títulos, subáreas y objetivos publicados de PSI (0.8699ms)
+✔ RF-43 · «¿qué es…?» de un programa incluye el objetivo publicado de sus investigaciones (1.3361ms)
+✔ RF-43 · las filas declaradas por PSI cuentan la cabecera y se distinguen de las filas ingeridas (4.2138ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1093.7688
