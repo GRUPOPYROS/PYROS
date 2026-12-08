@@ -7,12 +7,12 @@ Running 3 tests using 1 worker
 
 (node:15900) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ok 1 [escritorio] › test\e2e\cuenta.spec.ts:7:1 › RF-55 · de Google al cuaderno de la cuenta con consentimiento (3.5s)
+  ok 1 [escritorio] › test\e2e\cuenta.spec.ts:7:1 › RF-60 · de Google al cuaderno de la cuenta con consentimiento (3.5s)
   ok 2 [escritorio] › test\e2e\pendientes.spec.ts:4:1 › RF-26 · sin GOOGLE_CLIENT_ID, Cuenta lo explica sin botón de Google y PYROS sigue funcionando sin cuenta (873ms)
-  x  3 [escritorio] › test\e2e\pitch.spec.ts:3:1 › RF-56 · guía de cinco pasos con teclado, datos, simulación y fuentes (12.1s)
+  x  3 [escritorio] › test\e2e\pitch.spec.ts:3:1 › RF-61 · guía de cinco pasos con teclado, datos, simulación y fuentes (12.1s)
 
 
-  1) [escritorio] › test\e2e\pitch.spec.ts:3:1 › RF-56 · guía de cinco pasos con teclado, datos, simulación y fuentes 
+  1) [escritorio] › test\e2e\pitch.spec.ts:3:1 › RF-61 · guía de cinco pasos con teclado, datos, simulación y fuentes
 
     Test timeout of 12000ms exceeded.
 
@@ -41,5 +41,5 @@ Running 3 tests using 1 worker
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
   1 failed
-    [escritorio] › test\e2e\pitch.spec.ts:3:1 › RF-56 · guía de cinco pasos con teclado, datos, simulación y fuentes 
+    [escritorio] › test\e2e\pitch.spec.ts:3:1 › RF-61 · guía de cinco pasos con teclado, datos, simulación y fuentes
   2 passed (18.0s)
