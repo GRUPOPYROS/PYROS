@@ -190,3 +190,9 @@ Sebastián pidió que Pyro responda mejor. Una batería de 31 preguntas mostró 
 | ID | Criterio verificable | Pruebas |
 | --- | --- | --- |
 | RF-54 | Pyro responde sin datos inventados a: qué es PYROS y qué se puede hacer en cada módulo; cómo funciona el simulador (modelo educativo, con su límite); de dónde salen los datos (cada origen con su fuente); y un glosario de microgravedad, llama de difusión, PSI y ley d². Cada definición se marca como explicación de PYROS, no como dato de un ensayo, y se acompaña de los datos citados que la respaldan. «¿Cuál ardió más tiempo?» y «¿cuál fue la llama más larga en Saffire?» nombran la corrida y su valor. «¿Qué experimento tiene más ensayos?» ordena las tablas ingeridas por filas. «¿Qué material se quemó en Saffire?» nombra el material de cada corrida. «Diferencia entre FLEX y FLEX-2» explica los dos programas por separado, sin comparar corridas. Las preguntas sobre humo o sobre cómo se apaga un incendio usan el mapa de seguridad del reto. «¿Qué pasó con la llama en microgravedad?» resume lo observado en cada corrida. Un agradecimiento recibe una respuesta corta. Una pregunta larga sin nada nombrado no hereda las entidades de la respuesta anterior; las preguntas cortas de seguimiento («¿y su presión?») sí. | `test/frontend/pyro-chat.test.ts`: «RF-54 · …» |
+
+## RF-55 · Comparaciones en la cuenta de Google
+
+| ID | Criterio verificable | Pruebas |
+| --- | --- | --- |
+| RF-55 | La cabecera enlaza a Cuenta y muestra el nombre devuelto por la sesión. En el Cuaderno, una persona con consentimiento puede guardar explícitamente cada par local en su cuenta. Cuenta muestra el par guardado y permite volver al comparador con los mismos registros A/B. Sin sesión, sin consentimiento o sin servidor, el cuaderno conserva su flujo local. Un fallo de guardado remoto deja intacto el par local y permite reintentar. | `test/e2e/cuenta.spec.ts`, `test/backend/servidor-api.test.ts` |
