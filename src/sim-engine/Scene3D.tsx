@@ -34,13 +34,12 @@ function ParamControl({name, field, p, step, onCommit}: {name: string; field: ke
   const r = RANGES[field], label = `${name} (${p.unit})`;
   const reading = p.value === null ? 'no reportado' : `${num(p.value)} ${p.unit}`;
   return <div className="hud-param">
-    <div className="hud-param-head"><label htmlFor={id}>{label}</label><output htmlFor={id} className={p.value === null ? 'hud-missing' : ''}>{reading}</output></div>
-    <input id={id} type="range" min={r.min} max={r.max} step={step} value={p.value ?? r.min} aria-valuetext={reading}
-      onChange={e => onCommit(field, e.target.valueAsNumber)}/>
+    <div className="hud-param-head"><label htmlFor={id}>{label}</label><span className="hud-kind">{p.kind}</span><output htmlFor={id} className={p.value === null ? 'hud-missing' : ''}>{reading}</output></div>
     <div className="hud-param-foot">
-      <input type="number" min={r.min} max={r.max} step={step} value={draft} placeholder="no reportado" aria-label={`${label}, valor exacto`}
+      <input id={id} type="range" min={r.min} max={r.max} step={step} value={p.value ?? r.min} aria-valuetext={reading}
+        onChange={e => onCommit(field, e.target.valueAsNumber)}/>
+      <input type="number" min={r.min} max={r.max} step={step} value={draft} placeholder="—" aria-label={`${label}, valor exacto`}
         onChange={e => { setDraft(e.target.value); const n = e.target.valueAsNumber; if (Number.isFinite(n)) onCommit(field, n); }}/>
-      <span className="hud-kind">{p.kind}</span>
     </div>
   </div>;
 }
@@ -58,7 +57,8 @@ function isSoftwareRenderer(renderer: THREE.WebGLRenderer): boolean {
   return /swiftshader|llvmpipe|software/i.test(name);
 }
 
-const HUD_BREAK = 760;
+/** Ancho del instrumento desde el que la consola va al lado de la escena (RNF-16); por debajo baja bajo ella. */
+const SIDE_BREAK = 900;
 
 function Viewport({state, run, label, onFallback, panels, telemetry}: {state: SceneState; run: Run | undefined; label: string; onFallback: () => void; panels: ReactNode; telemetry: ReactNode}) {
   const host = useRef<HTMLDivElement>(null);
@@ -100,13 +100,14 @@ function Viewport({state, run, label, onFallback, panels, telemetry}: {state: Sc
     const onStart = () => setActive(null);
     controls.addEventListener('change', onChange);
     controls.addEventListener('start', onStart);
-    // Con el HUD superpuesto la escena necesita altura; en anchos estrechos el HUD baja bajo la escena.
+    // Con la consola al lado, la escena tiene la altura que la consola necesita; en anchos estrechos la consola baja.
+    const stage = el.closest('.scene3d-stage') ?? el;
     const resize = () => {
-      const w = el.clientWidth, h = w < HUD_BREAK ? Math.max(340, Math.round(w * 0.62)) : Math.min(760, Math.max(540, Math.round(w * 0.58)));
+      const w = el.clientWidth, h = stage.clientWidth < SIDE_BREAK ? Math.max(320, Math.round(w * 0.62)) : Math.min(760, Math.max(620, Math.round(w * 0.62)));
       renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); v.dirty = true;
     };
     resize();
-    const ro = new ResizeObserver(resize); ro.observe(el);
+    const ro = new ResizeObserver(resize); ro.observe(el); ro.observe(stage);
     const lost = (e: Event) => { e.preventDefault(); onFallback(); };
     renderer.domElement.addEventListener('webglcontextlost', lost);
     // Render bajo demanda: solo cuando la cámara se mueve o el motor avanza un paso (1/12 s).
@@ -157,22 +158,25 @@ function Viewport({state, run, label, onFallback, panels, telemetry}: {state: Sc
   }, [build, framing, run, go]);
   useEffect(() => { lab.current?.setState(state); if (view.current) view.current.dirty = true; }, [state]);
   return <div className="scene3d-view">
+    {/* RNF-16 · Un solo instrumento: barra de vistas, escena sin paneles encima y consola al lado (o debajo). */}
     <div className={'scene3d-stage' + (active === 'video' ? ' is-video' : '')}>
-      <div ref={host} className="scene3d-canvas" role="img" aria-label={label}/>
-      {active === 'video' && <div className="hud-visor" aria-hidden="true"><span className="hud-rec">REC · CAM 1</span><span className="hud-fov">campo de visión {views.video.fov}°</span></div>}
+      <HudPanel title="Vista" className="hud-vistas">
+        <div className="hud-buttons">
+          {(Object.keys(views) as ViewId[]).map(id => <button key={id} type="button" className="hud-btn" aria-pressed={active === id} onClick={() => go(id)}>{views[id].label}</button>)}
+          <button type="button" className="hud-btn hud-btn-clock" aria-pressed={paused} onClick={() => setPaused(p => !p)}>{paused ? 'Reanudar' : 'Pausar'}</button>
+        </div>
+        <p className="hud-hint">Arrastra para girar · rueda para acercar</p>
+      </HudPanel>
+      <div className="scene3d-screen">
+        <div ref={host} className="scene3d-canvas" role="img" aria-label={label}/>
+        {active === 'video' && <div className="hud-visor" aria-hidden="true"><span className="hud-rec">REC · CAM 1</span><span className="hud-fov">campo de visión {views.video.fov}°</span></div>}
+      </div>
       <div className="hud">
-        {panels}
         <HudPanel title="Telemetría" className="hud-telemetria">
           {telemetry}
           <p ref={hud} className="scene3d-hud" aria-hidden="true"/>
         </HudPanel>
-        <HudPanel title="Vista" className="hud-vistas">
-          <div className="hud-buttons">
-            {(Object.keys(views) as ViewId[]).map(id => <button key={id} type="button" className="hud-btn" aria-pressed={active === id} onClick={() => go(id)}>{views[id].label}</button>)}
-            <button type="button" className="hud-btn hud-btn-clock" aria-pressed={paused} onClick={() => setPaused(p => !p)}>{paused ? 'Reanudar' : 'Pausar'}</button>
-          </div>
-          <p className="hud-hint">Arrastra para girar · rueda para acercar</p>
-        </HudPanel>
+        {panels}
       </div>
     </div>
   </div>;
@@ -235,7 +239,7 @@ export default function Lab3D({catalog, scenarios, runId, title = 'Laboratorio 3
       <p className="modes" aria-live="polite"><span className={'mode mode-' + state.mode}>{MODE_LABELS[state.mode]}</span> <span className="mode mode-off">{MODE_LABELS.validada}</span></p></div>
     {fallback ? <>
       <p className="notice" role="status">Este navegador no ofrece WebGL: se muestran los parámetros de la escena en tabla. Las cámaras 2D siguen disponibles con Canvas 2D.</p>
-      <div className="hud hud-static">{panels}<HudPanel title="Telemetría" className="hud-telemetria">{telemetry}</HudPanel></div>
+      <div className="hud hud-static"><HudPanel title="Telemetría" className="hud-telemetria">{telemetry}</HudPanel>{panels}</div>
     </> : <Viewport state={state} run={run} label={label} onFallback={onFallback} panels={panels} telemetry={telemetry}/>}
     <ul className="legend3d">
       <li><span className="sw sw-s"/> Escala real, 1 unidad = 10 cm: la barra blanca del banco mide 10 cm{state.sample === 'gota' ? ' y la de junto a la gota, 1 cm' : ''}; {note}.</li>

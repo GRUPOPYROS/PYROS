@@ -180,7 +180,7 @@ Característica: Laboratorio PYROS para demostración con evidencia
 
   Escenario: Manejar el laboratorio desde el HUD
     Dado el laboratorio 3D con FLEX-005
-    Cuando cambio el oxígeno, el entorno y la corrida desde los paneles superpuestos a la escena
+    Cuando cambio el oxígeno, el entorno y la corrida desde la consola del instrumento
     Entonces la llama cambia sin salir del laboratorio y la telemetría muestra gravedad, flujo, tiempo y diámetro
     Y al pulsar «Cámara de vídeo» veo la gota desde el objetivo de la cámara, a través de la ventana
 
@@ -389,3 +389,10 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Cuando Pyro muestra su consejo
     Entonces la burbuja no tiene botones, no se lee en voz alta y desaparece a los 4 segundos
     Y Pyro se anima salvo que lo desactive en Preferencias o el sistema pida reducir el movimiento
+
+  @RNF-16
+  Escenario: RNF-16 El HUD 3D no tapa la escena
+    Dado el laboratorio 3D en escritorio
+    Cuando miro la escena
+    Entonces la barra de vistas queda encima, la consola de telemetría, misión y parámetros queda al lado y ningún panel tapa la escena
+    Y en un móvil la consola baja bajo la escena sin desplazamiento horizontal
