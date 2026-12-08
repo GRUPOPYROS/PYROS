@@ -8,7 +8,7 @@ const MODULES = ['Investigaciones', 'Análisis SI', 'Simulador'] as const;
 async function open(browser: Browser, width: number, touch: boolean): Promise<Page> {
   const ctx = await browser.newContext({viewport: {width, height: 900}, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce', baseURL: test.info().project.use.baseURL});
   // Pyro ya mostró sus burbujas: la prueba mide la interfaz, no la ayuda contextual.
-  await ctx.addInitScript(seen => localStorage.setItem('pyros-pyro', JSON.stringify({hidden: false, voice: false, still: true, seen})), TIPS);
+  await ctx.addInitScript(seen => localStorage.setItem('pyros-pyro', JSON.stringify({v: 2, hidden: false, still: true, seen})), TIPS);
   const page = await ctx.newPage();
   await page.goto('/');
   await page.getByRole('navigation', {name: 'Módulos'}).waitFor();
@@ -101,7 +101,7 @@ test('RNF-12 · inicio de 320 a 2560 px: Pyro no abre su burbuja sobre el carrus
     const touch = width < 1024;
     const ctx = await browser.newContext({viewport: {width, height: 900}, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce', baseURL: test.info().project.use.baseURL});
     // Pyro aún no ha mostrado ninguna burbuja: es el caso en que podría taparlo todo.
-    await ctx.addInitScript(() => localStorage.setItem('pyros-pyro', JSON.stringify({hidden: false, voice: false, still: true, seen: []})));
+    await ctx.addInitScript(() => localStorage.setItem('pyros-pyro', JSON.stringify({v: 2, hidden: false, still: true, seen: []})));
     const page = await ctx.newPage();
     await page.goto('/');
     const bubble = page.locator('.pyro-bubble');

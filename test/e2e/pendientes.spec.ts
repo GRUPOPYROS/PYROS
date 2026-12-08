@@ -1,23 +1,5 @@
-/** Pendientes de cierre de v2: voz de Pyro tras el primer gesto (RF-29) e inicio de sesión sin GOOGLE_CLIENT_ID (RF-26). */
+/** Pendientes de cierre de v2: inicio de sesión sin GOOGLE_CLIENT_ID (RF-26). La voz de Pyro se retiró en RF-52. */
 import { test, expect } from '@playwright/test';
-
-test('RF-29 · con la voz activada, Pyro no habla antes del primer gesto y sí después', async ({page}) => {
-  await page.addInitScript(() => {
-    const w = window as unknown as {__voz: string[]};
-    w.__voz = [];
-    Object.defineProperty(window, 'speechSynthesis', {value: {speak: (u: {text: string}) => w.__voz.push(u.text), cancel: () => {}}, configurable: true});
-    localStorage.setItem('pyros-pyro', JSON.stringify({hidden: false, voice: true, still: true, seen: []}));
-  });
-  await page.goto('/#comparador');
-  const pyro = page.getByRole('complementary', {name: 'Pyro, ayudante'});
-  await expect(pyro.locator('.pyro-bubble')).toBeVisible();
-  // La política de reproducción automática exige un gesto: la primera burbuja se muestra, pero no se lee.
-  expect(await page.evaluate(() => (window as unknown as {__voz: string[]}).__voz)).toEqual([]);
-  await page.getByRole('navigation', {name: 'Módulos'}).getByRole('button', {name: 'Análisis SI', exact: true}).click();
-  await page.getByRole('button', {name: 'Clasificar evidencia', exact: true}).click();
-  await expect(pyro.locator('.pyro-bubble')).toContainText('no riesgo');
-  await expect.poll(() => page.evaluate(() => (window as unknown as {__voz: string[]}).__voz)).toEqual(expect.arrayContaining([expect.stringContaining('no riesgo')]));
-});
 
 test('RF-26 · sin GOOGLE_CLIENT_ID, Cuenta lo explica sin botón de Google y PYROS sigue funcionando sin cuenta', async ({page}) => {
   const google: string[] = [];
@@ -28,7 +10,7 @@ test('RF-26 · sin GOOGLE_CLIENT_ID, Cuenta lo explica sin botón de Google y PY
     if (path === '/api/config') return route.fulfill({json: {googleClientId: null, ia: {proveedor: null, verificador: null}, cuota: {limit: 20, used: 0, remaining: 20, resetAt: '2026-12-08T00:00:00.000Z'}, usuario: null}});
     return route.fulfill({status: 404, json: {error: 'No existe en esta prueba.'}});
   });
-  await page.addInitScript(() => localStorage.setItem('pyros-pyro', JSON.stringify({hidden: true, voice: false, still: true, seen: []})));
+  await page.addInitScript(() => localStorage.setItem('pyros-pyro', JSON.stringify({v: 2, hidden: true, still: true, seen: []})));
   await page.goto('/#comparador');
   await page.goto('/#cuenta');
   await expect(page.getByRole('status').filter({hasText: 'falta configurar GOOGLE_CLIENT_ID'})).toBeVisible();

@@ -6,7 +6,9 @@
 import type { Catalog, EvidenceKind, Measurement, Run, ScenarioSet } from '../../data/schema.ts';
 import { HABITAT_PROFILES, rankHabitat, type HabitatId } from '../../data/habitat.ts';
 import { comparisonInsights, habitatInsights, type Insight } from '../../data/insights.ts';
-import { AXIS_LABELS, CHALLENGE_SOURCE_ID, EARTH_APPLICATIONS, EARTH_LIMIT, EARTH_LOCATOR, safetyMap, type SafetyAxis } from '../../data/safety.ts';
+import { AXIS_LABELS, CHALLENGE_SOURCE_ID, EARTH_APPLICATIONS, EARTH_LIMIT, EARTH_LOCATOR, FUEL_CLASS, safetyMap, type SafetyAxis } from '../../data/safety.ts';
+import { FUEL_WORDS, OBJECTIVE_ES, PROGRAM_ES, TRANSLATION_NOTE } from '../../data/psi/resumen-es.ts';
+import type { ProgramId } from '../../data/psi/programs.ts';
 import type { Inventory } from '../../data/psi/inventory.ts';
 import type { TableRecord } from '../../data/psi/ingest.ts';
 import { psiUrl } from '../../data/psi/programs.ts';
@@ -245,6 +247,59 @@ function challengeAnswer(data: PyroData, q: string): PyroAnswer | null {
   return null;
 }
 
+// ——— RF-51 · Explicación en español de un programa o investigación, y filas de sus tablas ———
+const DATA_Q = /\b(datos|valores|tabla|tablas|filas|mediciones|resultados)\b/;
+const MAX_ROWS = 10;
+const year = (d: string | null) => d?.slice(0, 4) ?? null;
+const fuelWords = (programa: string) => FUEL_WORDS[FUEL_CLASS[programa as ProgramId]?.clase ?? ''] ?? null;
+
+function explainInvestigation({inventory, tables}: PyroData, psiId: string): string {
+  const inv = inventory.investigaciones.find(i => i.psiId === psiId)!;
+  const plat = inv.plataforma ?? '';
+  const where = /International Space Station/.test(plat) ? 'la Estación Espacial Internacional (ISS)' : /Cygnus/.test(plat) ? 'la nave de carga Cygnus' : plat || 'una plataforma que PSI no indica';
+  const [from, to] = [year(inv.inicio), year(inv.fin)];
+  const when = from && to ? (from === to ? ` en ${from}` : ` entre ${from} y ${to}`) : from ? ` desde ${from}` : '';
+  const fuel = fuelWords(inv.programa);
+  const own = tables.filter(t => t.psiId === psiId);
+  const rows = own.reduce((n, t) => n + t.filas.length, 0);
+  const table = own.length === 1 ? ` PYROS tiene su tabla experimental: ${rows} ensayos con ${own[0].columnas.length} columnas.`
+    : own.length > 1 ? ` PYROS tiene ${own.length} tablas experimentales suyas, con ${rows} filas en total.` : ' PYROS no tiene ingerida una tabla experimental suya.';
+  const objective = OBJECTIVE_ES[psiId] ? ` Su objetivo (${TRANSLATION_NOTE}): ${OBJECTIVE_ES[psiId]}` : '';
+  return `${inv.programa} (${psiId}) es el «${PROGRAM_ES[inv.programa]}», una investigación de la NASA hecha en ${where}${when}.`
+    + (fuel ? ` Trabajó con ${fuel}, según la página del reto.` : '') + objective + table;
+}
+
+function explainProgram({inventory}: PyroData, id: string): string {
+  const p = inventory.programas.find(x => x.id === id)!;
+  const fuel = fuelWords(id);
+  return `${id} es el «${PROGRAM_ES[id as ProgramId]}» de la NASA y agrupa ${p.investigaciones.length === 1 ? 'una investigación PSI' : `${p.investigaciones.length} investigaciones PSI`}: ${listJoin(p.investigaciones)}.`
+    + (fuel ? ` ${p.investigaciones.length === 1 ? 'Trabajó' : 'Todas trabajaron'} con ${fuel}, según la página del reto.` : '')
+    + ' Pregunta por una de ellas para ver su objetivo y sus datos.';
+}
+
+const unitLike = (u: string | null) => !!u && /^[^\s]{1,8}$/.test(u);
+function tableRows({inventory, tables}: PyroData, psiId: string): PyroItem[] {
+  const out: PyroItem[] = [];
+  const own = tables.filter(t => t.psiId === psiId);
+  const total = own.reduce((n, t) => n + t.filas.length, 0);
+  for (const t of own) {
+    const file = t.archivo.split('/').pop()!;
+    const tag = own.length > 1 ? ` («${file}»)` : '';
+    const source = {...psiSource(inventory, psiId), locator: `Tabla experimental ${file}, ${t.filas.length} filas de datos`};
+    const cell = (j: number, v: unknown) => {
+      const c = t.columnas[j];
+      if (v === null || v === undefined || v === '') return `${c.name}: no reportado`;
+      return unitLike(c.unit) ? `${c.name}: ${v} ${c.unit}` : `${c.name}${c.unit ? ` (${c.unit})` : ''}: ${v}`;
+    };
+    const show = total <= MAX_ROWS ? t.filas : t.filas.slice(0, 3);
+    if (total > MAX_ROWS) out.push({kind: 'DATO PUBLICADO', source,
+      text: `Columnas de «${file}» (${psiId}): ${t.columnas.map(c => c.unit ? `${c.name} (${c.unit})` : c.name).join(', ')}. Primeras filas de ${t.filas.length}:`});
+    show.forEach((row, i) => out.push({kind: 'DATO PUBLICADO', source, text: `Ensayo ${i + 1} de ${psiId}${tag}: ${row.map((v, j) => cell(j, v)).join('; ')}.`}));
+  }
+  if (total > MAX_ROWS) out.push({kind: 'LÍMITE', source: null, text: `La tabla completa (${total} filas) se descarga en CSV o JSON desde «Datos PSI».`});
+  return out;
+}
+
 const GREETING = /^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal|ayuda|ayudame|que puedes hacer|quien eres)\b/;
 const COMPARE = /compar|diferenc|que cambio|cambiaron|que paso|que ocurrio|\bversus\b|\bvs\b|frente a/;
 const LIST = /\b(que|cuales|cuantos|cuantas|lista|listame|muestrame|hay|tienes|todas|todos)\b/;
@@ -318,7 +373,16 @@ export function answerPyro(data: PyroData, question: string, ctx: PyroContext): 
   if (!evidence.length) return abstain('No encontré datos integrados que respondan a esa pregunta.', missing.length ? missing : ['una corrida, investigación PSI o programa con el dato solicitado']);
   const entities = r.entities.filter(e => e.type !== 'programa' || !r.entities.some(x => x.type !== 'programa')).map(e => e.id);
   const who = r.entities.map(e => e.id).join(', ');
+  const invs = r.entities.filter(e => e.type === 'investigacion').map(e => e.id);
+  const progs = r.entities.filter(e => e.type === 'programa').map(e => e.id);
+  const general = !asked.length && !r.entities.some(e => e.type === 'corrida' && !progs.length);
+  // Una pregunta general sobre un programa o investigación abre con una explicación en español (RF-51).
+  const intro = !general ? null : invs.length === 1 ? explainInvestigation(data, invs[0])
+    : progs.length === 1 && invs.length > 1 ? explainProgram(data, progs[0])
+    : invs.length > 1 && invs.length <= 3 ? invs.map(id => explainInvestigation(data, id)).join(' ') : null;
+  const rows = general && DATA_Q.test(q) && invs.length <= 2 ? invs.flatMap(id => tableRows(data, id)) : [];
+  const head = r.usedMemory ? `Sobre ${who}, según los datos integrados:` : `Esto registran los datos sobre ${who}:`;
   return {status: 'respuesta', entities: entities.length ? entities : r.entities.map(e => e.id), missing,
-    text: r.usedMemory ? `Sobre ${who}, según los datos integrados:` : `Esto registran los datos sobre ${who}:`,
-    items: evidence.map(e => ({text: e.text, kind: e.kind, source: e.source}))};
+    text: intro ?? head,
+    items: [...rows, ...evidence.map(e => ({text: e.text, kind: e.kind, source: e.source}))]};
 }

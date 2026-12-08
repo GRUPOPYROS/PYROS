@@ -205,8 +205,8 @@ Característica: Laboratorio PYROS para demostración con evidencia
   Escenario: Recibir ayuda de Pyro
     Dada la mascota Pyro en la esquina inferior derecha
     Cuando visito una sección por primera vez
-    Entonces Pyro ofrece un consejo contextual que puedo descartar y que no se repite
-    Y puedo activar la voz, silenciarla, reducir el movimiento u ocultar a Pyro
+    Entonces Pyro ofrece un consejo contextual que desaparece solo y no se repite
+    Y puedo detener su animación u ocultarlo desde Preferencias
 
   Escenario: Rechazar entradas inválidas
     Dado el servicio de PYROS
@@ -377,3 +377,15 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Dado que la marca temporal del fotograma precede al reloj inicial
     Cuando calculo el avance del laboratorio 3D
     Entonces el intervalo es cero y la animación no recibe tiempo negativo
+
+  Escenario: RF-51 Pyro explica una investigación en español
+    Dado el chat de Pyro abierto
+    Cuando pregunto «explícame el FLEX-2» o «dame los datos sobre flex 2»
+    Entonces Pyro explica en español qué es FLEX-2, dónde y cuándo se hizo, qué quemó y qué buscaba
+    Y muestra los 8 ensayos de su tabla con la fuente, sin mezclarlo con FLEX
+
+  Escenario: RF-52 Burbujas que no estorban
+    Dado que entro en una pantalla nueva
+    Cuando Pyro muestra su consejo
+    Entonces la burbuja no tiene botones, no se lee en voz alta y desaparece a los 4 segundos
+    Y Pyro se anima salvo que lo desactive en Preferencias o el sistema pida reducir el movimiento

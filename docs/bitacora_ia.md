@@ -1005,3 +1005,31 @@ Verificación: lint y build correctos; 188/188 pruebas unitarias. Inicio y Centr
 - Verificación inicial: 234 pruebas unitarias pasaron; regresión del reloj y ocho casos del laboratorio pasaron. Lint y build sin errores. El build conserva avisos de tamaño del fragmento Three.js y comentarios de Zod. Verificación final y CI registradas en el PR.
 - Herramientas: Git/gh, PowerShell/Python para ediciones, TypeScript/Vite, ESLint, Node test runner, Playwright y capturas inspeccionadas por el agente. Revisión manual de diff, arquitectura y fuentes; no se atribuye revisión humana. No se usaron skills Emil/Taste/Impeccable: no estaban disponibles en esta sesión.
 - Resultado E2E final local: 27/28 inicialmente. El caso restante de tablet mezclaba pausa por teclado con el puntero estacionado sobre tarjetas tras un scroll; al apartar el puntero se comprueba cada causa por separado y el caso pasa (1/1). No se eliminó la pausa accesible. Capturas finales sin desbordamiento de 320 a 2560 px.
+
+## 2026-12-08 · Claude Code · Pyro explica en español y molesta menos (RF-51 y RF-52, rama `fix/pyro-ia`)
+
+**Instrucción.** Sebastián probó el chat y pegó una muestra. Con «explícame el FLEX-2», Pyro devolvía el objetivo en inglés como lista. Con «dame los datos sobre flex 2 y qué es eso», mezclaba FLEX (PSI-69) con FLEX-2 (PSI-68) y no mostraba datos de la tabla. Pidió además que Pyro no hable, que las burbujas desaparezcan a los 4 s sin los botones de ocultar, voz y animación, y que la animación esté activa por defecto.
+
+**Decisiones.**
+
+- **RF-51 · Explicación en español.** `src/data/psi/resumen-es.ts` guarda el nombre en español de los 12 programas y una traducción de PYROS del objetivo publicado en PSI para las 19 investigaciones. La respuesta lo marca como traducción, y el original en inglés sigue enlazado como fuente. El tipo de combustible sale de la clase que da la página del reto (`src/data/safety.ts`). Si se piden datos de una tabla de hasta 10 ensayos, Pyro muestra cada ensayo con sus unidades. Si la tabla es mayor, muestra sus columnas, tres filas y dónde descargarla completa. No se añade ningún dato nuevo.
+- **RF-51 · Nombres contenidos.** `retrieve.ts` solo reconoce «flex» dentro de «flex 2» si también aparece por separado. «háblame de flex y de flex 2» sigue reconociendo los dos.
+- **RF-52 · Sin voz y sin botones.**
+  - Se retiraron `speechSynthesis`, `speakTip` y la casilla de voz.
+  - La burbuja solo tiene texto, se cierra a los 4 s y se mantiene mientras el puntero está encima. La misma ayuda sigue disponible al abrir el chat.
+  - «Mostrar a Pyro» y «Animación de Pyro» quedan solo en Preferencias.
+  - Las preferencias pasan a la versión 2. Las guardadas antes vuelven a activar la animación, y `prefers-reduced-motion` la sigue deteniendo.
+- **Numeración.** El primer borrador usaba RF-50 y RF-51. En `main`, RF-50 ya era el inicio Glaciar (PR #31), así que estos criterios pasan a RF-51 y RF-52.
+
+**Comprobaciones (ejecución automatizada).**
+
+- TDD: rojo en `evidencias/tdd-pyro-explica-rojo.txt` y verde en `evidencias/tdd-pyro-explica-verde.txt`.
+- `tsc -b` y lint limpios; `npm test` 240/240; build correcto.
+- E2E de RF-29/RF-52 (burbuja sin botones que se cierra sola y preferencias) y RF-51 (FLEX-2 en español sin PSI-69). La suite completa corrió en el puerto 4175 con una configuración temporal no versionada; el resultado está en el PR.
+
+**Errores detectados.**
+
+- Al editar con un heredoc de Python, `\b` se convirtió en el byte de retroceso dentro de la expresión `DATA_Q`. El agente lo detectó y lo eliminó, y desde entonces edita las expresiones regulares sin Python.
+- Un recorte de la prueba de voz en `pendientes.spec.ts` se detuvo en el primer `});` y dejó líneas sueltas. Se rehízo el archivo y se comprobó con lint.
+
+**Revisión humana.** Pendiente: revisión cruzada de Paula o Sebastián.

@@ -186,3 +186,50 @@ test('RF-48 · «¿qué aplicaciones hay en la Tierra?» cita las tres del reto 
   for (const re of [/niebla de agua/i, /detección de humo/i, /bomberos/i]) assert.match(t, re);
   assert.match(t, /no vincula/);
 });
+
+test('RF-51 · «explícame el FLEX-2» abre con una explicación en español, sin mezclarlo con FLEX', () => {
+  const a = ask('explícame el FLEX-2');
+  assert.equal(a.status, 'respuesta');
+  assert.ok(a.entities.includes('PSI-68'));
+  for (const id of ['PSI-69', 'FLEX-005', 'FLEX-006']) assert.ok(!a.entities.includes(id), `no mezcla ${id}`);
+  assert.match(a.text, /Experimento de extinción de llamas 2/);
+  assert.match(a.text, /Estación Espacial Internacional/);
+  assert.match(a.text, /2016.*2019/);
+  assert.match(a.text, /gotas de combustible líquido/);
+  assert.match(a.text, /combustor real/, 'objetivo traducido');
+  assert.match(a.text, /traducción de PYROS/);
+  assert.doesNotMatch(a.text, /The primary goal/);
+  assert.ok(a.items.some(i => /The primary goal/.test(i.text) && i.source), 'el original en inglés queda como fuente');
+  assert.doesNotMatch(all(a), REINTERPRETA);
+});
+
+test('RF-51 · «dame los datos sobre flex 2» muestra los 8 ensayos de su tabla', () => {
+  const a = ask('dame los datos sobre flex 2 y que es eso');
+  assert.equal(a.status, 'respuesta');
+  assert.ok(!a.entities.includes('PSI-69') && !a.entities.includes('FLEX-005'));
+  const rows = a.items.filter(i => /^Ensayo \d+ de PSI-68/.test(i.text));
+  assert.equal(rows.length, 8);
+  assert.match(rows[0].text, /IsoOctane/);
+  assert.match(rows[0].text, /Initial Droplet Diameter: 1\.5 - 5 mm/);
+  assert.ok(rows.every(r => r.source && r.kind === 'DATO PUBLICADO'));
+});
+
+test('RF-51 · una tabla grande muestra columnas y algunas filas; un programa con varias investigaciones las resume', () => {
+  const big = ask('dame los datos de PSI-69');
+  assert.match(all(big), /Columnas de .*PSI-69/);
+  assert.ok(big.items.filter(i => /^Ensayo \d+ de PSI-69/.test(i.text)).length <= 3);
+  const acme = ask('¿Qué es ACME?');
+  assert.match(acme.text, /6 investigaciones/);
+  assert.match(acme.text, /Combustión avanzada/);
+  assert.match(acme.text, /llamas de combustibles gaseosos/);
+});
+
+test('RF-51 · un nombre corto se reconoce si aparece por separado del largo', () => {
+  const a = ask('háblame de flex y de flex 2');
+  assert.ok(a.entities.includes('PSI-69') && a.entities.includes('PSI-68'), a.entities.join());
+});
+
+test('RF-51 · cada investigación del inventario tiene su objetivo traducido', async () => {
+  const { OBJECTIVE_ES } = await import('../../src/data/psi/resumen-es.ts');
+  for (const inv of inventory.investigaciones) assert.ok(OBJECTIVE_ES[inv.psiId], inv.psiId);
+});

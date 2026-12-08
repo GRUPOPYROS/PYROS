@@ -1,9 +1,9 @@
-/** RF-29 · Pyro, llama astronauta en diseño plano. Ofrece la burbuja de cada pantalla una sola vez. Voz apagada por
- * defecto. Nunca cubre la pantalla ni atrapa el foco.
+/** RF-29 y RF-52 · Pyro, llama astronauta en diseño plano. Ofrece la burbuja de cada pantalla una sola vez; la burbuja
+ * no tiene botones y se cierra sola a los 4 s. No habla. Nunca cubre la pantalla ni atrapa el foco.
  * RF-43 · Al pulsarlo abre su chat sobre los datos NASA integrados; la ayuda de la pantalla es su primer mensaje. */
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { Catalog } from '../data/schema';
-import { markSeen, nextTip, speakTip, tipFor, type PyroContext, type PyroPrefs, type Tip } from './viewmodels/pyro.logic';
+import { markSeen, nextTip, TIP_MS, tipFor, type PyroContext, type PyroPrefs, type Tip } from './viewmodels/pyro.logic';
 
 const PyroChat = lazy(() => import('./PyroChat'));
 
@@ -23,16 +23,13 @@ export function PyroFigure() {
   </svg>;
 }
 
-const voice = () => typeof window === 'undefined' ? undefined : window.speechSynthesis;
-const Utter = () => typeof window === 'undefined' ? undefined : window.SpeechSynthesisUtterance;
-// Activación de usuario del navegador: speakTip no lee una burbuja automática antes del primer gesto.
-const activated = () => typeof navigator === 'undefined' || (navigator.userActivation?.hasBeenActive ?? true);
 
 export function Pyro({context, prefs, update, catalog, pair}: {
   context: PyroContext; prefs: PyroPrefs; update: (f: (p: PyroPrefs) => PyroPrefs) => void;
   catalog: Catalog; pair: [string, string] | null;
 }) {
   const [tip, setTip] = useState<Tip | null>(null);
+  const [hold, setHold] = useState(false);
   const [chat, setChat] = useState(false);
   const prefsRef = useRef(prefs);
   prefsRef.current = prefs;
@@ -44,40 +41,32 @@ export function Pyro({context, prefs, update, catalog, pair}: {
   // Con el chat abierto no se superpone ninguna burbuja: la ayuda ya está en la conversación.
   useEffect(() => {
     if (chatRef.current) return;
-    voice()?.cancel();
     const next = nextTip(context, prefsRef.current);
     setTip(next);
-    if (next) { update(p => markSeen(p, next.id)); speakTip(next, prefsRef.current, voice(), Utter(), activated()); }
+    if (next) update(p => markSeen(p, next.id));
   }, [context, update]);
+  // RF-52 · La burbuja se cierra sola a los 4 s; mientras el puntero está encima, espera.
+  useEffect(() => {
+    if (!tip || hold) return;
+    const t = window.setTimeout(() => setTip(null), TIP_MS);
+    return () => window.clearTimeout(t);
+  }, [tip, hold]);
   // Otra vista puede pedir silencio (el inicio, al mostrar el carrusel): burbuja y chat se cierran y Pyro sigue a un toque.
   useEffect(() => {
-    const quiet = () => { voice()?.cancel(); setTip(null); setChat(false); };
+    const quiet = () => { setTip(null); setChat(false); };
     window.addEventListener('pyros:pyro-cerrar', quiet);
     return () => window.removeEventListener('pyros:pyro-cerrar', quiet);
   }, []);
   if (prefs.hidden) return null;
-  const close = () => { voice()?.cancel(); setTip(null); };
-  const say = (text: string) => speakTip({id: 'chat', context, text}, prefsRef.current, voice(), Utter());
-  const openChat = () => { close(); setChat(true); const t = tipFor(context); if (t) say(t.text); };
-  const closeChat = () => { voice()?.cancel(); setChat(false); buttonRef.current?.focus(); };
-  const toggle = () => { if (tip) { close(); return; } if (chat) closeChat(); else openChat(); };
+  const openChat = () => { setTip(null); setChat(true); };
+  const closeChat = () => { setChat(false); buttonRef.current?.focus(); };
+  const toggle = () => { if (chat) closeChat(); else openChat(); };
   const screenTip = tipFor(context)?.text ?? null;
-  const voiceButton = <button className="btn quiet" aria-pressed={prefs.voice} onClick={() => {
-    if (prefs.voice) voice()?.cancel(); else if (tip) speakTip(tip, {...prefs, voice: true}, voice(), Utter());
-    update(p => ({...p, voice: !p.voice}));
-  }}>{prefs.voice ? 'Silenciar' : 'Leer en voz alta'}</button>;
-  const stillButton = <button className="btn quiet" aria-pressed={prefs.still} onClick={() => update(p => ({...p, still: !p.still}))}>Sin animación</button>;
-  const hideButton = <button className="text-link" onClick={() => { close(); setChat(false); update(p => ({...p, hidden: true})); }}>Ocultar a Pyro</button>;
   // Región viva persistente: existe antes de que cambie el texto, así el lector de pantalla anuncia cada burbuja.
   return <aside className={'pyro' + (prefs.still ? ' is-still' : '') + (tip || chat ? ' is-talking' : '') + (chat ? ' is-chatting' : '')} aria-label="Pyro, ayudante">
     <p className="sr" aria-live="polite">{tip?.text ?? ''}</p>
-    {tip && !chat && <div className="pyro-bubble" id="pyro-bubble">
+    {tip && !chat && <div className="pyro-bubble" id="pyro-bubble" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
       <p>{tip.text}</p>
-      <div className="pyro-actions">
-        <button className="btn primary" onClick={close}>Entendido</button>
-        <button className="btn quiet" onClick={openChat}>Preguntar a Pyro</button>
-        {voiceButton}{stillButton}{hideButton}
-      </div>
     </div>}
     {chat && <section className="pyro-chat" id="pyro-chat" role="dialog" aria-modal="false" aria-labelledby="pyro-chat-title"
       onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); closeChat(); } }}>
@@ -86,11 +75,10 @@ export function Pyro({context, prefs, update, catalog, pair}: {
         <button className="btn quiet icon-only" aria-label="Cerrar" onClick={closeChat}>×</button>
       </header>
       <Suspense fallback={<p className="pyro-loading" role="status">Pyro está cargando los datos de la NASA…</p>}>
-        <PyroChat catalog={catalog} pair={pair} tip={screenTip} inputRef={inputRef} onAnswer={say}/>
+        <PyroChat catalog={catalog} pair={pair} tip={screenTip} inputRef={inputRef}/>
       </Suspense>
-      <div className="pyro-actions pyro-chat-prefs">{voiceButton}{stillButton}{hideButton}</div>
     </section>}
-    <button ref={buttonRef} className="pyro-button" aria-expanded={!!tip || chat} aria-controls={chat ? 'pyro-chat' : tip ? 'pyro-bubble' : undefined}
-      aria-label={tip ? 'Cerrar la ayuda de Pyro' : chat ? 'Cerrar el chat de Pyro' : 'Abrir el chat de Pyro'} onClick={toggle}><PyroFigure/></button>
+    <button ref={buttonRef} className="pyro-button" aria-expanded={chat} aria-controls={chat ? 'pyro-chat' : undefined}
+      aria-label={chat ? 'Cerrar el chat de Pyro' : 'Abrir el chat de Pyro'} onClick={toggle}><PyroFigure/></button>
   </aside>;
 }

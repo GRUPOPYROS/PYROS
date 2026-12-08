@@ -53,7 +53,13 @@ export function retrieve(k: Knowledge, question: string, memory: string[]): Retr
   const unavailable = UNAVAILABLE.filter(([re]) => re.test(q)).map(([, label]) => label).filter(l => !columnVars.includes(normalize(l)));
   const unavailableScope = !outOfScope && unavailable.length && !variables.length && !columnVars.length
     ? {reason: `Las fuentes integradas no registran ${unavailable.join(' ni ')} para estos ensayos.`, missing: unavailable.map(l => `una medición publicada de ${l} en el ensayo consultado`)} : null;
-  let entities = k.entities.filter(e => e.terms.some(t => hasTerm(q, t)));
+  // Un nombre contenido en otro más largo («flex» en «flex 2») solo cuenta si también aparece por separado.
+  const matched = k.entities.flatMap(e => e.terms.filter(t => hasTerm(q, t)).map(t => ({e, t})));
+  let entities = k.entities.filter(e => {
+    const longer = matched.filter(m => m.e !== e && e.terms.some(x => m.t.length > x.length && hasTerm(m.t, x))).map(m => m.t).sort((a, b) => b.length - a.length);
+    const rest = longer.reduce((acc, t) => acc.split(t).join(' '), q);
+    return e.terms.some(t => hasTerm(rest, t));
+  });
   // Una corrida mencionada es más específica que su programa: se descarta el programa si ya hay corridas suyas.
   if (entities.some(e => e.type === 'corrida')) entities = entities.filter(e => e.type !== 'programa' || !entities.some(r => r.type === 'corrida' && r.related.includes(e.id)));
   let usedMemory = false;

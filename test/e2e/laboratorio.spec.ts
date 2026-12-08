@@ -275,33 +275,38 @@ test('RF-28 · el tema sigue al sistema, se fija a mano desde Preferencias y se 
   await expect(page.locator('html')).not.toHaveAttribute('data-theme',/./);
   expect(await bg()).toBe('rgb(244, 248, 250)');
 });
-test('RF-29 · Pyro ofrece la ayuda de cada pantalla una vez, habla solo si se le pide y se oculta y recupera',async({page})=>{
+test('RF-29 y RF-52 · Pyro ofrece la ayuda de cada pantalla una vez, sin voz ni botones, se cierra sola y se oculta desde Preferencias',async({page})=>{
   await page.addInitScript(()=>{
     const w=window as unknown as {__voz:string[]};w.__voz=[];
     Object.defineProperty(window,'speechSynthesis',{value:{speak:(u:{text:string})=>w.__voz.push(u.text),cancel:()=>{}},configurable:true});
   });
   await page.goto('/#comparador');
   const pyro=page.getByRole('complementary',{name:'Pyro, ayudante'});
-  await expect(pyro.locator('.pyro-bubble')).toContainText('Elige una corrida en A y otra en B');
-  await pyro.getByRole('button',{name:'Entendido'}).click();
-  await expect(pyro.locator('.pyro-bubble')).toHaveCount(0);
+  const bubble=pyro.locator('.pyro-bubble');
+  await expect(bubble).toContainText('Elige una corrida en A y otra en B');
+  await expect(bubble.getByRole('button')).toHaveCount(0);
+  // La animación está activa por defecto (RF-52).
+  await expect(pyro).not.toHaveClass(/is-still/);
+  // La burbuja desaparece sola a los 4 s y no se repite al recargar.
+  await expect(bubble).toHaveCount(0,{timeout:6000});
   await page.reload();
   await expect(pyro.getByRole('button',{name:'Abrir el chat de Pyro'})).toBeVisible();
-  await expect(pyro.locator('.pyro-bubble')).toHaveCount(0);
+  await expect(bubble).toHaveCount(0);
   await page.goto('/#escenarios');
-  await expect(pyro.locator('.pyro-bubble')).toContainText('no riesgo');
-  expect(await page.evaluate(()=>(window as unknown as {__voz:string[]}).__voz)).toEqual([]);
-  // Activar la voz lee en el acto la burbuja abierta; después, cada burbuja que se abra.
-  await pyro.getByRole('button',{name:'Leer en voz alta'}).click();
-  expect(await page.evaluate(()=>(window as unknown as {__voz:string[]}).__voz)).toEqual([expect.stringContaining('no riesgo')]);
-  await pyro.getByRole('button',{name:'Cerrar la ayuda de Pyro'}).click();
-  // Pulsar a Pyro abre su chat (RF-43); la ayuda de la pantalla es el primer mensaje y se lee si la voz está activa.
+  await expect(bubble).toContainText('no riesgo');
+  // Pulsar a Pyro abre su chat (RF-43); la ayuda de la pantalla es el primer mensaje.
   await pyro.getByRole('button',{name:'Abrir el chat de Pyro'}).click();
   await expect(pyro.getByRole('dialog',{name:'Pyro'})).toContainText('no riesgo');
-  expect(await page.evaluate(()=>(window as unknown as {__voz:string[]}).__voz)).toHaveLength(2);
-  await pyro.getByRole('button',{name:'Ocultar a Pyro'}).click();
-  await expect(pyro).toHaveCount(0);
+  for(const name of [/voz alta/i,/Sin animación/i,/Ocultar a Pyro/i]) await expect(pyro.getByRole('button',{name})).toHaveCount(0);
+  expect(await page.evaluate(()=>(window as unknown as {__voz:string[]}).__voz)).toEqual([]);
+  await pyro.getByRole('button',{name:'Cerrar el chat de Pyro'}).click();
+  const prefs=page.getByRole('dialog',{name:'Preferencias'});
   await page.getByRole('button',{name:'Preferencias: tema y Pyro'}).click();
-  await page.getByRole('dialog',{name:'Preferencias'}).getByLabel('Mostrar a Pyro').check();
+  await expect(prefs.getByLabel('Animación de Pyro')).toBeChecked();
+  await prefs.getByLabel('Animación de Pyro').uncheck();
+  await expect(pyro).toHaveClass(/is-still/);
+  await prefs.getByLabel('Mostrar a Pyro').uncheck();
+  await expect(pyro).toHaveCount(0);
+  await prefs.getByLabel('Mostrar a Pyro').check();
   await expect(pyro.getByRole('button',{name:/Pyro/})).toBeVisible();
 });

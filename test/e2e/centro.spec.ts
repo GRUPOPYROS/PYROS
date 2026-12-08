@@ -2,7 +2,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 async function openCentro(page: Page) {
-  await page.addInitScript(() => localStorage.setItem('pyros-pyro', JSON.stringify({hidden: false, voice: false, still: true, seen: ['tip-centro']})));
+  await page.addInitScript(() => localStorage.setItem('pyros-pyro', JSON.stringify({v: 2, hidden: false, still: true, seen: ['tip-centro']})));
   await page.goto('/');
   await page.getByRole('navigation', {name: 'Módulos'}).getByRole('button', {name: 'Análisis SI', exact: true}).click();
   await expect(page.getByRole('heading', {name: 'Comprende los hallazgos'})).toBeVisible();
