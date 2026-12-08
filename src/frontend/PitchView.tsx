@@ -40,7 +40,7 @@ export default function PitchView({catalog, a, b, go}: {catalog: Catalog; a: Exp
   const heading = useRef<HTMLHeadingElement>(null);
   const step = steps[index];
   const last = index === steps.length - 1;
-  const duration = buildRows(a, b, 'observations').find(row => row.key === 'burnTime' || /tiempo|duraci/i.test(row.label));
+  const duration = buildRows(a, b, 'observations').find(row => row.key === 'burnTime');
   const source = a.sources.find(s => s.id === duration?.a?.sourceId) ?? a.sources[0];
 
   useEffect(() => { heading.current?.focus({preventScroll: true}); }, [index]);
@@ -57,7 +57,7 @@ export default function PitchView({catalog, a, b, go}: {catalog: Catalog; a: Exp
     </ol>
     <section className="panel pitch-panel" aria-labelledby="pitch-step">
       <EvidenceTag kind={step.kind}/>
-      <h2 id="pitch-step" tabIndex={-1} ref={heading}>{step.title}</h2>
+      <h2 id="pitch-step" tabIndex={-1} ref={heading} aria-describedby="pitch-position">{step.title}</h2>
       {index === 0 && <>
         <p>{a.title} · {a.platform}</p>
         <p className="pitch-reading">{duration?.label} · <strong>{formatReading(duration?.a)}</strong></p>
@@ -83,7 +83,7 @@ export default function PitchView({catalog, a, b, go}: {catalog: Catalog; a: Exp
       </>}
       <div className="pitch-controls">
         <button className="btn quiet" disabled={index === 0} onClick={() => setIndex(index - 1)}>Anterior</button>
-        <span>Paso {index + 1} de {steps.length}</span>
+        <span id="pitch-position">Paso {index + 1} de {steps.length}</span>
         {last ? <button className="btn primary" onClick={() => setIndex(0)}>Volver al inicio del recorrido</button>
           : <button className="btn primary" onClick={() => setIndex(index + 1)}>Siguiente</button>}
       </div>

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import { SimulationLab } from '../sim-engine/SimulationLab';
 import { buildRows, comparisonScope, formatReading } from './research';
 import type { Citation, Experiment, Reading, Reference, Section } from './research';
@@ -158,8 +158,15 @@ export default function App() {
     restore(item);
     navigate('research');
   }
+  function focusMain(event: MouseEvent<HTMLAnchorElement>) {
+    const main = document.getElementById('main');
+    if (!main) return;
+    event.preventDefault();
+    main.tabIndex = -1;
+    main.focus();
+  }
   const accountName = server.user?.name || names.cuenta;
-  return <div className="pyros" data-page={page}><a className="skip" href="#main">Saltar al contenido</a><header className="app-bar"><div className="bar-inner wrap"><button className="logo-btn" aria-label="PYROS, inicio" aria-current={page==='inicio'?'page':undefined} onClick={()=>navigate('inicio')}><Logo/></button><nav ref={navRef} aria-label="Módulos">{(['explorer','centro','simulation'] as const).map((dest,i)=><button key={dest} aria-current={(page===dest || dest==='explorer'&&['datos','research'].includes(page) || dest==='centro'&&['ranking','scientist'].includes(page))?'page':undefined} onClick={()=>navigate(dest)}><Icon name={(['layers','spark','orbit'] as const)[i]}/>{names[dest]}</button>)}</nav>
+  return <div className="pyros" data-page={page}><a className="skip" href="#main" onClick={focusMain}>Saltar al contenido</a><header className="app-bar"><div className="bar-inner wrap"><button className="logo-btn" aria-label="PYROS, inicio" aria-current={page==='inicio'?'page':undefined} onClick={()=>navigate('inicio')}><Logo/></button><nav ref={navRef} aria-label="Módulos">{(['explorer','centro','simulation'] as const).map((dest,i)=><button key={dest} aria-current={(page===dest || dest==='explorer'&&['datos','research'].includes(page) || dest==='centro'&&['ranking','scientist'].includes(page))?'page':undefined} onClick={()=>navigate(dest)}><Icon name={(['layers','spark','orbit'] as const)[i]}/>{names[dest]}</button>)}</nav>
     <div className="bar-tools">
       <a className="bar-account" href="#cuenta" aria-current={page==='cuenta'?'page':undefined} title={accountName}><Icon name="user"/><span>{accountName}</span></a>
       <button className="notebook-btn" title="Cuaderno" onClick={()=>setOverlay('notebook')}><Icon name="book"/><span>Cuaderno</span>{history.length>0&&<small>{history.length}</small>}</button>

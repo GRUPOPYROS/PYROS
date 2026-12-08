@@ -38,5 +38,8 @@ test('RF-56 · guía de cinco pasos con teclado, datos, simulación y fuentes', 
 
   await page.reload();
   await expect(title).toBeFocused();
+  await page.getByRole('link', {name: 'Saltar al contenido'}).press('Enter');
+  await expect(main).toBeFocused();
+  await expect(page).toHaveURL(/#pitch$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
