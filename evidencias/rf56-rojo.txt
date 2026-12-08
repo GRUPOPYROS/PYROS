@@ -12,7 +12,7 @@ Running 3 tests using 1 worker
   x  3 [escritorio] › test\e2e\pitch.spec.ts:3:1 › RF-56 · guía de cinco pasos con teclado, datos, simulación y fuentes (12.1s)
 
 
-  1) [escritorio] › test\e2e\pitch.spec.ts:3:1 › RF-56 · guía de cinco pasos con teclado, datos, simulación y fuentes 
+  1) [escritorio] › test\e2e\pitch.spec.ts:3:1 › RF-56 · guía de cinco pasos con teclado, datos, simulación y fuentes
 
     Test timeout of 12000ms exceeded.
 
@@ -41,5 +41,5 @@ Running 3 tests using 1 worker
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
   1 failed
-    [escritorio] › test\e2e\pitch.spec.ts:3:1 › RF-56 · guía de cinco pasos con teclado, datos, simulación y fuentes 
+    [escritorio] › test\e2e\pitch.spec.ts:3:1 › RF-56 · guía de cinco pasos con teclado, datos, simulación y fuentes
   2 passed (18.0s)
