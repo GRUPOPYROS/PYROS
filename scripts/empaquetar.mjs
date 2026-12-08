@@ -29,7 +29,7 @@ await writeFile(join(output, 'LEEME.txt'), [
   'Descomprime la carpeta completa. Con Node.js 22.17 o superior instalado, abre ABRIR-PYROS.cmd en Windows.',
   'En macOS o Linux, desde la carpeta extraída ejecuta: node scripts/servir.mjs',
   'Abre http://127.0.0.1:4173/ en tu navegador: empieza en el inicio con el carrusel de programas. Mantén abierta la consola mientras presentas.',
-  'Pulsa Modo jurado, elige una predicción y revela la comparación. Enlace directo: http://127.0.0.1:4173/#jurado',
+  'Pulsa Analizar evidencia para ver el resumen con fuentes, Explorar investigaciones para los ensayos y Abrir simulador para las dos cámaras. Enlace directo al análisis: http://127.0.0.1:4173/#centro',
   'AI Scientist con memoria, la cuenta de Google y la cuota necesitan el servidor de PYROS (ver README); sin él, la app usa la recuperación local.',
   'Puedes trabajar sin conexión. El cuaderno se conserva en este navegador al volver al mismo origen.',
   'Las fichas locales se abren desde las citas. La tabla FLEX y la fotografía NASA están dentro de dist/.',
