@@ -191,20 +191,20 @@ Sebastián pidió que Pyro responda mejor. Una batería de 31 preguntas mostró 
 | --- | --- | --- |
 | RF-54 | Pyro responde sin datos inventados a: qué es PYROS y qué se puede hacer en cada módulo; cómo funciona el simulador (modelo educativo, con su límite); de dónde salen los datos (cada origen con su fuente); y un glosario de microgravedad, llama de difusión, PSI y ley d². Cada definición se marca como explicación de PYROS, no como dato de un ensayo, y se acompaña de los datos citados que la respaldan. «¿Cuál ardió más tiempo?» y «¿cuál fue la llama más larga en Saffire?» nombran la corrida y su valor. «¿Qué experimento tiene más ensayos?» ordena las tablas ingeridas por filas. «¿Qué material se quemó en Saffire?» nombra el material de cada corrida. «Diferencia entre FLEX y FLEX-2» explica los dos programas por separado, sin comparar corridas. Las preguntas sobre humo o sobre cómo se apaga un incendio usan el mapa de seguridad del reto. «¿Qué pasó con la llama en microgravedad?» resume lo observado en cada corrida. Un agradecimiento recibe una respuesta corta. Una pregunta larga sin nada nombrado no hereda las entidades de la respuesta anterior; las preguntas cortas de seguimiento («¿y su presión?») sí. | `test/frontend/pyro-chat.test.ts`: «RF-54 · …» |
 
-## RF-55 · Comparaciones en la cuenta de Google
+## RF-60 · Comparaciones en la cuenta de Google
 
 | ID | Criterio verificable | Pruebas |
 | --- | --- | --- |
-| RF-55 | La cabecera enlaza a Cuenta y muestra el nombre devuelto por la sesión. En el Cuaderno, una persona con consentimiento puede guardar explícitamente cada par local en su cuenta. Cuenta muestra el par guardado y permite volver al comparador con los mismos registros A/B. Sin sesión, sin consentimiento o sin servidor, el cuaderno conserva su flujo local. Un fallo de guardado remoto deja intacto el par local y permite reintentar. | `test/e2e/cuenta.spec.ts`, `test/backend/servidor-api.test.ts` |
+| RF-60 | La cabecera enlaza a Cuenta y muestra el nombre devuelto por la sesión. En el Cuaderno, una persona con consentimiento puede guardar explícitamente cada par local en su cuenta. Cuenta muestra el par guardado y permite volver al comparador con los mismos registros A/B. Sin sesión, sin consentimiento o sin servidor, el cuaderno conserva su flujo local. Un fallo de guardado remoto deja intacto el par local y permite reintentar. | `test/e2e/cuenta.spec.ts`, `test/backend/servidor-api.test.ts` |
 
-## RF-56 · Recorrido de 90 segundos
-
-| ID | Criterio verificable | Pruebas |
-| --- | --- | --- |
-| RF-56 | Desde Inicio y el enlace directo `#pitch` se abre una guía de cinco pasos: dato NASA, comparación A/B, simulación de Tierra y microgravedad, respuesta de Pyro con fuente y límites. Usa el catálogo, el motor y Pyro locales. La persona controla el avance por botones o flechas sin límite de tiempo. Cada paso anuncia el progreso y enfoca su título. | `test/e2e/pitch.spec.ts` en escritorio y tablet |
-
-## RF-57 · Compartir una comparación
+## RF-61 · Recorrido de 90 segundos
 
 | ID | Criterio verificable | Pruebas |
 | --- | --- | --- |
-| RF-57 | El comparador genera un enlace que contiene únicamente los identificadores de los registros A y B y conserva su orden. Se puede copiar o seleccionar a mano. Al abrir el enlace, un par válido tiene prioridad sobre el último guardado en el navegador. Un identificador desconocido o un par repetido muestra un aviso y conserva disponible el comparador. Funciona sin cuenta y en la demo estática. | `test/frontend/inicio.test.ts` y `test/e2e/compartir.spec.ts` |
+| RF-61 | Desde Inicio y el enlace directo `#pitch` se abre una guía de cinco pasos: dato NASA, comparación A/B, simulación de Tierra y microgravedad, respuesta de Pyro con fuente y límites. Usa el catálogo, el motor y Pyro locales. La persona controla el avance por botones o flechas sin límite de tiempo. Cada paso anuncia el progreso y enfoca su título. | `test/e2e/pitch.spec.ts` en escritorio y tablet |
+
+## RF-62 · Compartir una comparación
+
+| ID | Criterio verificable | Pruebas |
+| --- | --- | --- |
+| RF-62 | El comparador genera un enlace que contiene únicamente los identificadores de los registros A y B y conserva su orden. Se puede copiar o seleccionar a mano. Al abrir el enlace, un par válido tiene prioridad sobre el último guardado en el navegador. Un identificador desconocido o un par repetido muestra un aviso y conserva disponible el comparador. Funciona sin cuenta y en la demo estática. | `test/frontend/inicio.test.ts` y `test/e2e/compartir.spec.ts` |

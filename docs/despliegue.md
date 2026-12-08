@@ -25,9 +25,9 @@ Consulta la [guía oficial de Google Identity Services](https://developers.googl
 
 ## Demo estática en GitHub Pages
 
-El repositorio del equipo ya tiene **GitHub Actions** como origen en **Settings → Pages**. El [workflow de la demo](../.github/workflows/pages.yml) compila y publica `dist/` cuando se integra código a `main`. También se puede ejecutar desde **Actions → Demo pública** en esa rama. GitHub asignó [grupopyros.github.io/PYROS](https://grupopyros.github.io/PYROS/). La primera ejecución del workflow confirma el despliegue.
+El repositorio del equipo ya tiene **GitHub Actions** como origen en **Settings → Pages**. El [PR #43](https://github.com/GRUPOPYROS/PYROS/pull/43) aporta el workflow **Pages**, que compila y publica `dist/` tras integrarse en `main`. También se puede ejecutar desde **Actions → Pages**. GitHub asignó [grupopyros.github.io/PYROS](https://grupopyros.github.io/PYROS/). La primera ejecución del workflow confirma el despliegue.
 
-La demo incluye el recorrido `#pitch`, los datos del comparador y Análisis SI, Pyro con citas locales, las dos cámaras, el laboratorio 3D y el cuaderno del navegador. Cuenta y las consultas de AI Scientist con memoria remota requieren el servicio HTTP y muestran el aviso de modo estático. El build usa la ruta base de Pages para los recursos y las fuentes locales. Vite ignora el archivo de entorno y las variables de aplicación al compilar el navegador. El workflow publica solo `dist/`.
+La demo incluye el recorrido `#pitch`, los datos del comparador y Análisis SI, Pyro con citas locales, las dos cámaras, el laboratorio 3D y el cuaderno del navegador. Cuenta y las consultas de AI Scientist con memoria remota requieren el servicio HTTP y muestran el aviso de modo estático. El PR #43 configura la ruta base de los recursos y las fuentes locales. Su workflow publica solo `dist/`.
 
 Para reproducir el prefijo localmente, ejecuta `npm run build -- --base=/PYROS/` y `npm run preview -- --base=/PYROS/`, y abre [la vista previa](http://127.0.0.1:4173/PYROS/#pitch). Para volver a probar el servidor HTTP local, recompila con `npm run build`.
 

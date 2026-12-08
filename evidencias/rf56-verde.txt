@@ -1,4 +1,0 @@
-﻿Extracto real de npm run test:e2e para RF-56 tras el ajuste de foco y tablet.
-
-  ok 3 [escritorio] › test\e2e\pitch.spec.ts:3:1 › RF-56 · guía de cinco pasos con teclado, datos, simulación y fuentes (3.3s)
-  ok 6 [tablet] › test\e2e\pitch.spec.ts:3:1 › RF-56 · guía de cinco pasos con teclado, datos, simulación y fuentes (2.7s)
