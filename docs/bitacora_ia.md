@@ -1033,3 +1033,36 @@ Verificación: lint y build correctos; 188/188 pruebas unitarias. Inicio y Centr
 - Un recorte de la prueba de voz en `pendientes.spec.ts` se detuvo en el primer `});` y dejó líneas sueltas. Se rehízo el archivo y se comprobó con lint.
 
 **Revisión humana.** Pendiente: revisión cruzada de Paula o Sebastián.
+
+## 2026-12-08 · Claude Code · HUD del laboratorio 3D limpio (RNF-16, rama `fix/hud-simulacion`)
+
+**Instrucción.** Sebastián: «codex cambió el HUD de las simulaciones y ya no se ven clean, mejora eso».
+
+**Qué encontró el agente.**
+- En `main`, los paneles del HUD 3D flotaban sobre la escena y tapaban buena parte de ella.
+- El cambio de Codex no estaba integrado: seguía sin commit en otra carpeta y rama (`fix/carousel-hud`), y era la copia servida en el puerto 4173. Pasaba el HUD a una columna de 290 px, donde los selectores se cortaban, la consola quedaba más alta que la escena y se mezclaban tipografías.
+- El agente no tocó esa carpeta.
+
+**Decisiones.**
+- **Un solo instrumento oscuro en ambos temas:**
+  - arriba, una barra de vistas con la ayuda de giro y el reloj;
+  - al centro, la escena sin paneles encima;
+  - al lado, la consola de telemetría, misión y parámetros, separada por líneas finas.
+- **Anchos.** Con 900 px de instrumento o más, la consola va al lado y se desplaza dentro de su columna si no cabe. Con menos, baja bajo la escena, en dos columnas desde 560 px. Se decide con *container queries*, de modo que funciona igual dentro de Análisis SI.
+- **Parámetros.** El origen (DATO PUBLICADO o SUPUESTO) va junto al nombre, y el deslizador y el valor exacto comparten fila. Así, en 1440 px la consola cabe entera junto a la escena.
+- **Sin cambios de comportamiento.** No cambia la lógica, los nombres accesibles de los grupos ni los atajos; la vista sin WebGL usa los mismos paneles en rejilla.
+- RF-31 pasa a decir «HUD dentro del marco de la escena» y se registra RNF-16.
+
+**Comprobaciones (ejecución automatizada).**
+- TDD:
+  - Rojo contra la compilación de `main`: «1440 px · Misión no tapa la escena», recibido `false` (`evidencias/tdd-hud-3d-rojo.txt`).
+  - Verde en la rama (`evidencias/tdd-hud-3d-verde.txt`).
+- Lint y `tsc -b` limpios. `scripts/auditar-contraste.mjs`: 86 pares, ninguno bajo su mínimo.
+- Capturas de Playwright inspeccionadas por el agente a 1440, 1024, 768 y 390 px, en tema claro y oscuro.
+- La suite E2E completa se ejecutó en el puerto 4176 con una configuración temporal no versionada; el resultado está en el PR.
+
+**Errores detectados.** La primera versión del rojo buscaba `.scene3d-screen`, que la versión anterior no tiene. Falló por el selector, no por el solapamiento. Se cambió a `.scene3d-canvas`, que existe en ambas, y entonces el rojo mostró el defecto real.
+
+**Ajuste de RF-31.** En la suite completa, la prueba RF-31 falló en escritorio y tableta: exigía que cada panel cupiera entero en el marco, y la consola ahora se desplaza dentro de su columna. La prueba comprueba ahora que la consola entera cabe en el marco y que cada panel empieza dentro de él. Resultado: 81 pasan, 3 omitidas y 2 fallos de RF-31; después del ajuste, RF-31, RNF-16 y el respaldo sin WebGL pasan en ambos proyectos (6/6).
+
+**Revisión humana.** Pendiente: revisión cruzada de Paula o Sebastián, y probar el HUD en una tableta física.
