@@ -27,9 +27,9 @@ function Answer({a}: {a: PyroAnswer}) {
   </div>;
 }
 
-export default function PyroChat({catalog, pair, tip, inputRef, onAnswer}: {
+export default function PyroChat({catalog, pair, tip, inputRef}: {
   catalog: Catalog; pair: [string, string] | null; tip: string | null;
-  inputRef: RefObject<HTMLInputElement | null>; onAnswer: (text: string) => void;
+  inputRef: RefObject<HTMLInputElement | null>;
 }) {
   const data = useMemo(() => pyroData(catalog, inventory, tables, scenarios), [catalog]);
   const [log, setLog] = useState<Msg[]>([]);
@@ -45,7 +45,6 @@ export default function PyroChat({catalog, pair, tip, inputRef, onAnswer}: {
     if (answer.entities.length) memory.current = answer.entities;
     setLog(l => [...l, {id: ++seq.current, role: 'user' as const, text: text.trim()}, {id: ++seq.current, role: 'pyro' as const, answer}].slice(-MAX_LOG));
     setQuestion('');
-    onAnswer(answer.text);
     // La respuesta nueva queda a la vista; el foco sigue en el campo para encadenar preguntas.
     requestAnimationFrame(() => {
       const box = logRef.current;

@@ -1,11 +1,15 @@
-/** RF-29 · Pyro, la llama astronauta. Burbujas contextuales que no se repiten, voz desactivada por defecto y
- * preferencias validadas al leerlas del navegador. Pyro ayuda; nunca bloquea una tarea ni afirma datos nuevos:
- * cada texto describe una función de la interfaz que ya existe. */
+/** RF-29 y RF-52 · Pyro, la llama astronauta. Burbujas contextuales que no se repiten y desaparecen solas, sin voz,
+ * animación activa por defecto y preferencias validadas al leerlas del navegador. Pyro ayuda; nunca bloquea una tarea
+ * ni afirma datos nuevos: cada texto describe una función de la interfaz que ya existe. */
 export type PyroContext = 'inicio' | 'research' | 'centro' | 'explorer' | 'ranking' | 'simulation' | 'simulation-3d' | 'scientist' | 'datos' | 'cuenta';
 /** `auto: false`: la burbuja solo se abre al pulsar a Pyro (en el inicio no tapa el carrusel ni sus controles, RNF-12). */
 export interface Tip { id: string; context: PyroContext; text: string; auto?: false }
-export interface PyroPrefs { hidden: boolean; voice: boolean; still: boolean; seen: string[] }
+export interface PyroPrefs { hidden: boolean; still: boolean; seen: string[] }
 export const PYRO_KEY = 'pyros-pyro';
+/** Tiempo que una burbuja queda visible antes de cerrarse sola (RF-52). */
+export const TIP_MS = 4000;
+/** Versión 2 (RF-52): sin voz. Las preferencias anteriores vuelven a activar la animación. */
+const PREFS_VERSION = 2;
 
 export const TIPS: readonly Tip[] = [
   {id: 'tip-inicio', context: 'inicio', auto: false, text: 'El carrusel recorre los 12 programas de la NASA. Pasa el puntero o el foco por una tarjeta para previsualizarla y púlsala para ver sus acciones. Pausar lo detiene.'},
@@ -21,7 +25,7 @@ export const TIPS: readonly Tip[] = [
 ];
 const KNOWN = new Set(TIPS.map(t => t.id));
 
-export const DEFAULT_PREFS: PyroPrefs = Object.freeze({hidden: false, voice: false, still: false, seen: []}) as unknown as PyroPrefs;
+export const DEFAULT_PREFS: PyroPrefs = Object.freeze({hidden: false, still: false, seen: []}) as unknown as PyroPrefs;
 
 export const tipFor = (ctx: PyroContext) => TIPS.find(t => t.context === ctx) ?? null;
 
@@ -43,19 +47,7 @@ export function parsePrefs(raw: string | null): PyroPrefs {
   const o = v as Record<string, unknown>;
   const bool = (x: unknown) => x === true;
   const seen = Array.isArray(o.seen) ? [...new Set(o.seen.filter((x): x is string => typeof x === 'string' && KNOWN.has(x)))] : [];
-  return {hidden: bool(o.hidden), voice: bool(o.voice), still: bool(o.still), seen};
+  // Antes de la versión 2 había voz y la animación se apagaba desde la burbuja: se vuelve a activar (RF-52).
+  return {hidden: bool(o.hidden), still: o.v === PREFS_VERSION && bool(o.still), seen};
 }
-export const serializePrefs = (p: PyroPrefs) => JSON.stringify({hidden: p.hidden, voice: p.voice, still: p.still, seen: p.seen});
-
-interface Synth { speak(u: {text: string; lang: string}): void; cancel(): void }
-type UtterCtor = new (text: string) => {text: string; lang: string};
-/** Lee la burbuja en voz alta solo si el usuario activó la voz, el navegador ofrece speechSynthesis y la persona ya
- * interactuó con la página (`userActive`; una burbuja automática no habla sola al cargar). */
-export function speakTip(tip: Tip, prefs: PyroPrefs, synth: Synth | undefined, Utter: UtterCtor | undefined, userActive = true): boolean {
-  if (!prefs.voice || !userActive || !synth || !Utter) return false;
-  synth.cancel();
-  const u = new Utter(tip.text);
-  u.lang = 'es';
-  synth.speak(u);
-  return true;
-}
+export const serializePrefs = (p: PyroPrefs) => JSON.stringify({v: PREFS_VERSION, hidden: p.hidden, still: p.still, seen: p.seen});

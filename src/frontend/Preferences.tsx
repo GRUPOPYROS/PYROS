@@ -18,8 +18,7 @@ export function Preferences({theme, setTheme, prefs, update}: {theme: ThemePref;
     }}/>Detener avance automático de tarjetas</label></fieldset>
     <fieldset><legend>Pyro</legend>
       <label className="check"><input type="checkbox" checked={!prefs.hidden} onChange={e => update(p => ({...p, hidden: !e.target.checked}))}/>Mostrar a Pyro</label>
-      <label className="check"><input type="checkbox" checked={prefs.voice} onChange={e => update(p => ({...p, voice: e.target.checked}))}/>Leer sus burbujas en voz alta</label>
-      <label className="check"><input type="checkbox" checked={prefs.still} onChange={e => update(p => ({...p, still: e.target.checked}))}/>Sin animación</label>
+      <label className="check"><input type="checkbox" checked={!prefs.still} onChange={e => update(p => ({...p, still: !e.target.checked}))}/>Animación de Pyro</label>
     </fieldset>
     <p className="body-note">Se guardan solo en este navegador.</p>
   </div>;

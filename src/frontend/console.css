@@ -215,18 +215,16 @@ button,select{cursor:pointer}button{color:inherit}a{color:inherit}button:disable
 .pyro-button{border:0;background:transparent;padding:2px;border-radius:50%;line-height:0}
 .pyro-bubble{max-width:min(330px,calc(100vw - 100px));margin-bottom:30px;background:var(--panel);color:var(--ink);border:1px solid var(--line-strong);border-radius:10px 10px 2px 10px;padding:12px 14px;box-shadow:0 10px 30px var(--shadow);transform-origin:100% 100%;transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
 @starting-style{.pyro-bubble{opacity:0;transform:translateY(4px) scale(.97)}}
-.pyro-bubble p{margin:0 0 10px;font-size:14px;line-height:1.5}
-.pyro-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pyro-actions .btn{min-height:32px;padding:5px 10px;font-size:13px}
-.pyro-actions .btn[aria-pressed=true]{border-color:var(--b)}
+.pyro-bubble p{margin:0;font-size:14px;line-height:1.5}
 .pyro-suit{fill:var(--pyro-suit);stroke:var(--line-strong);stroke-width:1.2}
 .pyro-ring{stroke:var(--pyro-ring);stroke-width:2;stroke-linecap:round}.pyro-antenna{fill:var(--accent)}
 .pyro-outer{fill:var(--logo)}.pyro-core{fill:var(--pyro-core)}.pyro-eye{fill:var(--pyro-eye)}
 .pyro-smile{fill:none;stroke:var(--pyro-eye);stroke-width:1.2;stroke-linecap:round}
 .pyro-glass{fill:var(--pyro-glass);stroke:var(--pyro-ring);stroke-width:2.5}
 .pyro-shine{fill:none;stroke:var(--pyro-shine);stroke-width:2.5;stroke-linecap:round}
-/* La llama solo se mueve mientras Pyro habla (tres ciclos); «Sin animación» y la preferencia del sistema la detienen. */
+/* RF-52 · La llama oscila suave en reposo y más viva mientras muestra ayuda; «Animación de Pyro» y la preferencia del sistema la detienen. */
 .pyro-flame{transform-box:view-box;transform-origin:32px 47px}
-.pyro.is-talking .pyro-flame{animation:pyro-flicker .8s var(--ease-in-out) 6 alternate}
+.pyro .pyro-flame{animation:pyro-flicker 1.8s var(--ease-in-out) infinite alternate}.pyro.is-talking .pyro-flame{animation-duration:.8s}
 @keyframes pyro-flicker{to{transform:scale(.97,1.05)}}
 .pyro.is-still .pyro-flame{animation:none}
 .pyro.is-still .pyro-bubble{transition:opacity .2s var(--ease-out)}
@@ -253,7 +251,6 @@ button,select{cursor:pointer}button{color:inherit}a{color:inherit}button:disable
 .pyro-suggest{display:flex;flex-wrap:nowrap;gap:6px;padding:8px 14px;border-top:1px solid var(--line-soft);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}.pyro-suggest .chip{flex:0 0 auto;white-space:nowrap}.pyro-suggest .chip{color:var(--ink);font:500 12px var(--body);border-radius:999px;padding:6px 10px}
 .pyro-form{display:flex;gap:8px;padding:10px 14px}.pyro-form input{flex:1 1 auto;min-width:0;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--sunken);color:var(--ink);font:inherit;font-size:15px}
 .pyro-form .btn{min-height:40px}
-.pyro-chat-prefs{padding:6px 14px 10px;border-top:1px solid var(--line-soft)}.pyro-chat-prefs .btn{font-size:12px}
 @media(prefers-reduced-motion:reduce){.pyro-chat{transition:opacity .2s var(--ease-out)}@starting-style{.pyro-chat{transform:none}}}
 @media(max-width:580px){.pyro-chat{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:auto;max-height:calc(100dvh - 120px);margin:0;border-radius:14px}}
 /* RNF-12 · Responsive de 320 a 2560 px y sensación nativa. Solo tokens; los hover viven en (hover:hover) and (pointer:fine). */
@@ -304,7 +301,7 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-
 /* Puntero táctil: objetivos de 44 × 44 px y campos de 16 px para que el navegador no amplíe. */
 @media(pointer:coarse){
   .pyros input:not([type=checkbox]):not([type=radio]):not([type=range]),.pyros select,.pyros textarea{font-size:16px}
-  .pyros .btn,.pyros .notebook-btn,.pyros .segment button,.pyros .text-link,.pyros .field-value,.pyros .chip,.pyros .icon-only,.pyros .hud-btn,.pyros .sim-lab button,.pyros .sim-lab select,.pyros .label input,.pyros .label select,.pyros .hud select,.pyros .hud input,.pyros .param input,.pyros .range input,.pyros .bar-item header button,.pyros .logo-btn,.pyros .pyro-actions .btn{min-height:44px;min-width:44px}
+  .pyros .btn,.pyros .notebook-btn,.pyros .segment button,.pyros .text-link,.pyros .field-value,.pyros .chip,.pyros .icon-only,.pyros .hud-btn,.pyros .sim-lab button,.pyros .sim-lab select,.pyros .label input,.pyros .label select,.pyros .hud select,.pyros .hud input,.pyros .param input,.pyros .range input,.pyros .bar-item header button,.pyros .logo-btn{min-height:44px;min-width:44px}
   .pyros .app-bar nav button{min-height:44px}
   .pyros summary{min-height:44px;padding-block:11px}
   .pyros input[type=range]{min-height:44px}

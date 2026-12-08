@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { auditar, leerTokens } from '../../scripts/auditar-contraste.mjs';
 import { THEMES, applyTheme, nextTheme, parseTheme, themeLabel } from '../../src/frontend/viewmodels/theme.logic.ts';
-import { DEFAULT_PREFS, TIPS, markSeen, nextTip, parsePrefs, serializePrefs, speakTip, tipFor } from '../../src/frontend/viewmodels/pyro.logic.ts';
+import { DEFAULT_PREFS, TIP_MS, TIPS, markSeen, nextTip, parsePrefs, serializePrefs, tipFor } from '../../src/frontend/viewmodels/pyro.logic.ts';
 
 const css = (p: string) => readFile(new URL(p, import.meta.url), 'utf8');
 const tokensCss = await css('../../src/frontend/tokens.css');
@@ -62,28 +62,23 @@ test('RF-29 · Pyro ofrece una burbuja por contexto y no la repite una vez vista
   assert.equal(nextTip('research', {...DEFAULT_PREFS, hidden: true}), null, 'oculto no ofrece burbujas');
 });
 
-test('RF-29 · preferencias de Pyro: voz apagada por defecto y lectura validada del navegador', () => {
-  assert.deepEqual(DEFAULT_PREFS, {hidden: false, voice: false, still: false, seen: []});
+test('RF-52 · preferencias de Pyro: sin voz, animación activa por defecto y lectura validada del navegador', () => {
+  assert.deepEqual(DEFAULT_PREFS, {hidden: false, still: false, seen: []});
   assert.deepEqual(parsePrefs(null), DEFAULT_PREFS);
   assert.deepEqual(parsePrefs('{no es json'), DEFAULT_PREFS);
-  assert.deepEqual(parsePrefs(JSON.stringify({hidden: 'sí', voice: 1, seen: ['x'.repeat(500), 'tip-3d', 42]})), {...DEFAULT_PREFS, seen: ['tip-3d']}, 'tipos erróneos e ID desconocidos se descartan');
-  const p = {hidden: true, voice: true, still: true, seen: ['tip-3d']};
+  assert.deepEqual(parsePrefs(JSON.stringify({v: 2, hidden: 'sí', still: 1, seen: ['x'.repeat(500), 'tip-3d', 42]})), {...DEFAULT_PREFS, seen: ['tip-3d']}, 'tipos erróneos e ID desconocidos se descartan');
+  const p = {hidden: true, still: true, seen: ['tip-3d']};
   assert.deepEqual(parsePrefs(serializePrefs(p)), p);
+  assert.doesNotMatch(serializePrefs(p), /voice/);
+  // Preferencias guardadas antes de RF-52: la animación vuelve a activarse y la voz desaparece; ocultar y vistos se conservan.
+  assert.deepEqual(parsePrefs(JSON.stringify({hidden: true, voice: true, still: true, seen: ['tip-3d']})), {hidden: true, still: false, seen: ['tip-3d']});
 });
 
-test('RF-29 · la voz usa la síntesis del navegador solo si el usuario la activa', () => {
-  const calls: string[] = [];
-  class Utter { text: string; lang = ''; constructor(t: string) { this.text = t; } }
-  const synth = {speak: (u: {text: string; lang: string}) => calls.push(`speak:${u.lang}:${u.text.slice(0, 8)}`), cancel: () => calls.push('cancel')};
-  const tip = TIPS[0];
-  assert.equal(speakTip(tip, DEFAULT_PREFS, synth, Utter), false);
-  assert.deepEqual(calls, []);
-  assert.equal(speakTip(tip, {...DEFAULT_PREFS, voice: true}, synth, Utter), true);
-  assert.deepEqual(calls, ['cancel', `speak:es:${tip.text.slice(0, 8)}`]);
-  assert.equal(speakTip(tip, {...DEFAULT_PREFS, voice: true}, undefined, Utter), false, 'sin speechSynthesis no falla');
-  calls.length = 0;
-  assert.equal(speakTip(tip, {...DEFAULT_PREFS, voice: true}, synth, Utter, false), false, 'una burbuja automática no habla antes de que la persona interactúe');
-  assert.deepEqual(calls, []);
+test('RF-52 · las burbujas duran 4 s y Pyro ya no usa síntesis de voz', async () => {
+  assert.equal(TIP_MS, 4000);
+  const [logic, view] = await Promise.all([css('../../src/frontend/viewmodels/pyro.logic.ts'), css('../../src/frontend/Pyro.tsx')]);
+  for (const src of [logic, view]) assert.doesNotMatch(src, /speechSynthesis|SpeechSynthesisUtterance|speakTip/);
+  for (const label of ['Entendido', 'Leer en voz alta', 'Sin animación', 'Ocultar a Pyro']) assert.ok(!view.includes(`>${label}<`), label);
 });
 
 test('RNF-12 · en el inicio Pyro no abre su burbuja por iniciativa propia: el carrusel queda libre y la ayuda sigue a un toque', () => {
