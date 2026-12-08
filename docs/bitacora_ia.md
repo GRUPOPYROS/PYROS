@@ -1132,3 +1132,13 @@ Paula encargó verificar el acceso con Google y conectar la cuenta con el cuader
 La primera prueba simulada de Google quedó bloqueada por la CSP del servidor estático. Se aisló la simulación en Playwright y se cubrió la política de referencia de localhost con una prueba separada del servidor. Se verificaron la ruta sin cliente y el acceso simulado, el consentimiento, el reintento de guardado, la recuperación y el cierre de sesión en escritorio y tablet. [Prueba en rojo](../evidencias/rf55-rojo.txt) · [extracto en verde](../evidencias/rf55-verde.txt).
 
 Rama `feat/google-login-real`. Trabajo realizado por Codex a petición de Paula. Revisor sugerido Sebastián Rosero. La prueba real del proveedor queda pendiente hasta que exista un cliente OAuth web del equipo. La guía de despliegue incluye la comprobación con una cuenta de prueba.
+
+## 2026-12-08 · Codex · Recorrido y revisión visual (RF-56)
+
+Paula pidió una contribución adicional para la presentación. Codex añadió la ruta `#pitch`, el acceso en Inicio y cinco pasos con el catálogo FLEX, el motor 2D y el mismo Pyro que usa la aplicación. Se guardó el fallo por ausencia del acceso y después se probó la navegación con teclado, el foco, las fuentes y el reinicio en escritorio y tablet. La primera captura dejaba «Siguiente» bajo el borde de la tablet. Se redujo el alto de la vista de cámaras y se comprobó que el control cabe en 1180 × 820. [Prueba en rojo](../evidencias/rf56-rojo.txt) · [extracto en verde](../evidencias/rf56-verde.txt) · [captura de tablet](../evidencias/paula-pitch-tablet.png).
+
+**Paleta.** `git diff v2.1 -- src/frontend/tokens.css` no muestra cambios. El cambio a Glaciar está en `1fd9616`: el fondo claro pasó de papel (`#f3f1eb`) a azul pálido (`#f4f8fa`), y el botón primario claro de cobre (`#b8481a`) a petróleo (`#176e7a`). `DESIGN.md` aún lista parte de los valores previos. Si el equipo quiere recuperar el aspecto de papel, la propuesta es probar primero `--page`, `--bar`, `--panel` y `--panel-alt` en claro, y conservar primarios y canales con los valores actuales. Antes de aplicar, repetir la auditoría de contraste y revisar con proyector. La revisión actual no cambia los tokens y su auditoría pasa los 86 pares definidos. [Informe de contraste](../evidencias/paula-contraste.txt).
+
+La suite en Windows detectó que el decodificador de Node devolvía U+0096 al leer 0x96 en Windows-1252. Se normalizaron los controles C1 a los caracteres de la codificación y la prueba de PSI-69 volvió a pasar. Se registra como corrección de compatibilidad separada.
+
+Rama `feat/pitch-y-pulido`, sobre `feat/google-login-real`. Trabajo realizado por Codex a petición de Paula. Revisor sugerido Sebastián Rosero. Capturas de Chromium a 1440 × 900 y 1180 × 820.
