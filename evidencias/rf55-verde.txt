@@ -1,0 +1,7 @@
+﻿Extracto real de npm run test:e2e en la rama que integra RF-55.
+Google Identity Services y la API se sustituyen con datos de prueba en el navegador.
+
+  ok  9 [escritorio] › test\e2e\cuenta.spec.ts:7:1 › RF-55 · de Google al cuaderno de la cuenta con consentimiento (2.5s)
+  ok 43 [escritorio] › test\e2e\pendientes.spec.ts:4:1 › RF-26 · sin GOOGLE_CLIENT_ID, Cuenta lo explica sin botón de Google y PYROS sigue funcionando sin cuenta (1.3s)
+  ok 55 [tablet] › test\e2e\cuenta.spec.ts:7:1 › RF-55 · de Google al cuaderno de la cuenta con consentimiento (2.1s)
+  ok 89 [tablet] › test\e2e\pendientes.spec.ts:4:1 › RF-26 · sin GOOGLE_CLIENT_ID, Cuenta lo explica sin botón de Google y PYROS sigue funcionando sin cuenta (644ms)

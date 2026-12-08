@@ -1124,3 +1124,11 @@ Verificación: lint y build correctos; 188/188 pruebas unitarias. Inicio y Centr
   - El primer intento falló con HTTP 422 porque `--target` recibió un SHA abreviado. Se repitió con el SHA completo.
 - **Limpieza.** El agente borró la rama local y remota, detuvo el servidor temporal del puerto 4177 y quitó el worktree temporal.
 - **Autorización.** AGENTS.md, punto 6, del 7 de diciembre de 2026.
+
+## 2026-12-08 · Codex · Cuenta y cuaderno (RF-55)
+
+Paula encargó verificar el acceso con Google y conectar la cuenta con el cuaderno de pares. Codex registró el criterio y el escenario antes de modificar la interfaz. La prueba en rojo esperaba un acceso a Cuenta en la cabecera. La interfaz muestra el nombre de la sesión y pide el consentimiento antes de enviar el par. La cuenta permite recuperar el orden A/B, y el cuaderno local sigue disponible después de cerrar sesión.
+
+La primera prueba simulada de Google quedó bloqueada por la CSP del servidor estático. Se aisló la simulación en Playwright y se cubrió la política de referencia de localhost con una prueba separada del servidor. Se verificaron la ruta sin cliente y el acceso simulado, el consentimiento, el reintento de guardado, la recuperación y el cierre de sesión en escritorio y tablet. [Prueba en rojo](../evidencias/rf55-rojo.txt) · [extracto en verde](../evidencias/rf55-verde.txt).
+
+Rama `feat/google-login-real`. Trabajo realizado por Codex a petición de Paula. Revisor sugerido Sebastián Rosero. La prueba real del proveedor queda pendiente hasta que exista un cliente OAuth web del equipo. La guía de despliegue incluye la comprobación con una cuenta de prueba.
