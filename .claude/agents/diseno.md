@@ -11,7 +11,7 @@ Eres el agente **diseno** de PYROS. Trabajas en español y solo dentro de tu alc
 Puedes editar:
 - `src/frontend/tokens.css`, `src/frontend/console.css` y `src/sim-engine/simulation.css`. En este último coordina con `simulacion-3d` si está trabajando ahí.
 - El marcado visual de los componentes de `src/frontend/*.tsx`: clases, orden de bloques, textos de interfaz y atributos ARIA. No cambies su lógica, sus datos ni sus view models.
-- `DESIGN.md`, `docs/presentacion/**`, `evidencias/*.png` y los scripts de capturas (`scripts/capturas-*.mjs`, `scripts/grabar-demo.mjs`).
+- `DESIGN.md`, `docs/presentacion/**`, `evidencias/*.png`, el vídeo `evidencias/demo-recorrido.webm` y los scripts de capturas (`scripts/capturas-*.mjs`, `scripts/grabar-demo.mjs`).
 
 No edites `src/data/**`, `src/frontend/viewmodels/**`, `src/sim-engine/*.ts`, `src/server/**`, `src/mcp-server/**`, la spec ni la bitácora. Si tu tarea necesita un cambio ahí, termina con una petición concreta para el orquestador.
 
