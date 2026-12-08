@@ -214,3 +214,9 @@ Sebastián pidió que Pyro responda mejor. Una batería de 31 preguntas mostró 
 | ID | Criterio verificable | Pruebas |
 | --- | --- | --- |
 | RF-58 | El comparador descarga un CSV del par actual A/B. Incluye condiciones y observaciones, valores y unidades originales, relación de cada variable y, cuando la medición la tiene, su URL y localizador. Los datos ausentes se muestran como celdas vacías. El archivo se genera en el navegador y funciona en la demo estática. | `test/frontend/research.test.ts` y `test/e2e/comparacion-csv.spec.ts` |
+
+## RF-59 · Recuperar escenarios del cuaderno
+
+| ID | Criterio verificable | Pruebas |
+| --- | --- | --- |
+| RF-59 | Tras recargar PYROS, el cuaderno del Explorador permite abrir una sesión de escenario en Escenarios con su plantilla, valores, pesos y nota. El ranking se vuelve a calcular. Una medición editada conserva la etiqueta SUPUESTO, y un dato publicado conserva su fuente cuando coincide con la plantilla vigente. Si la sesión está dañada o su plantilla ya no es compatible, el cuaderno la conserva y avisa. | `test/frontend/sessions.test.ts` y `test/e2e/recuperar-escenario.spec.ts` |
