@@ -58,7 +58,8 @@ test('RF-59 · recuperar una sesión conserva valores, pesos y nota y valida la 
     weights: {oxygen: 5, pressure: 1, flow: 0, gravity: 3},
   }, 1);
   const restored = scenarioFromSession(session, scenarios);
-  assert.equal(restored?.scenario.id, template.id);
+  assert.ok(restored);
+  assert.equal(restored.scenario.id, template.id);
   assert.deepEqual(restored.scenario.gravity, template.gravity);
   assert.deepEqual(restored.scenario.pressure, {value: 88, unit: 'kPa', sourceId: null, assumption: true});
   assert.deepEqual(restored.weights, session.weights);
