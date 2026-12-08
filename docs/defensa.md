@@ -35,6 +35,11 @@ Si el inicio o el carrusel fallan, abrir directamente **http://127.0.0.1:4173/#c
 
 ## Preguntas probables
 
+Para demostrar la trazabilidad del comparador, invierte FLEX-005 y FLEX-006, pulsa **Compartir comparación** y pega el enlace en una ventana privada. El orden A/B coincide. Pulsa **Descargar CSV** y busca la fila con 9,6 s, su unidad y el localizador de NASA. Para demostrar persistencia, edita la presión y un peso de un escenario, escribe una nota y guárdalo. Recarga la app, abre **Cuaderno de investigación → Abrir escenario** y verifica que regresan los valores, los pesos y la nota.
+
+- **¿Qué se comparte?** El enlace lleva los dos identificadores públicos del catálogo. El CSV usa la misma comparación que ves en pantalla y deja vacías las mediciones ausentes. La nota personal queda en el cuaderno local.
+- **¿De dónde sale el ranking recuperado?** Escenarios valida la sesión de IndexedDB y vuelve a calcular las puntuaciones con los valores y pesos guardados. Una condición editada se presenta como supuesto. El ranking describe similitud de condiciones.
+
 - **¿Pyro inventa respuestas?** No usa un modelo generativo: responde en el navegador con los datos integrados y cita cada uno. Las definiciones del glosario (microgravedad, llama de difusión, PSI, ley d²) se marcan como explicación de PYROS, no como dato de un ensayo. Ante causas, riesgos o hipótesis responde «no hay evidencia suficiente».
 
 - **¿Por qué solo FLEX y Saffire tienen corridas?** Son las seis corridas transcritas y verificables del catálogo, con su informe NTRS. Los otros diez programas tienen ingerida su tabla experimental original de PSI («Integrado · tabla PSI · N filas»), que Análisis SI grafica como dato publicado, pero no corridas con condiciones y observaciones comparables. [Inventario y límites](inventario-datos.md)
