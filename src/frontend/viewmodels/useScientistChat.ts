@@ -2,15 +2,8 @@ import { useRef, useState } from 'react';
 import { buildReport } from '../../server/report';
 import { ApiError, type AnswerResult } from '../api';
 import { historyFor, quotaText, reportFile, type ChatTurn } from './chat.logic';
+import { downloadText } from '../download';
 import type { ServerVM } from './useServer';
-
-/** Descarga un texto como archivo sin enviarlo a ningún servidor. */
-export function downloadText(name: string, text: string, type: string) {
-  const url = URL.createObjectURL(new Blob([text], {type}));
-  const a = Object.assign(document.createElement('a'), {href: url, download: name});
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
-}
 
 /** ViewModel de la conversación con AI Scientist v2 (RF-20, RF-21, RF-24): memoria, verificación, cuota e informe. */
 export function useScientistChat(server: ServerVM) {
