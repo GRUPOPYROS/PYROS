@@ -61,7 +61,11 @@ function AdminPanel({vm}: {vm: ReturnType<typeof useAccount>}) {
   </section>;
 }
 
-export function AccountView({server}: {server: ServerVM}) {
+export function AccountView({server, recordIds, onRestore}: {
+  server: ServerVM;
+  recordIds: ReadonlySet<string>;
+  onRestore: (pair: {a: string; b: string}) => void;
+}) {
   const vm = useAccount(server);
   const [confirming, setConfirming] = useState(false);
   const u = vm.user;
@@ -71,7 +75,7 @@ export function AccountView({server}: {server: ServerVM}) {
       <p>PYROS se usa completo sin cuenta. Iniciar sesión con Google solo sirve para guardar en el servidor investigaciones, notas, comparaciones, conversaciones e informes, y recuperarlos en otro dispositivo.</p></div></div>
     {!server.online && <p className="notice" role="status">{server.checking ? 'Comprobando el servidor de PYROS…' : 'Esta copia de PYROS funciona sin servidor: las cuentas no están disponibles. El cuaderno guarda tus comparaciones en este navegador.'}</p>}
     {server.online && !u && (clientId
-      ? <section className="panel"><h2>Iniciar sesión</h2><p>Solo se guarda tu identificador de Google, tu nombre y tu correo. La sesión usa una cookie HttpOnly; el servidor guarda únicamente su hash.</p><GoogleButton clientId={clientId} onCredential={c => void vm.login(c)}/></section>
+      ? <section className="panel"><h2>Iniciar sesión</h2><p>Solo se guarda tu identificador de Google, tu nombre y tu correo. La sesión usa una cookie HttpOnly; el servidor guarda únicamente su hash.</p><GoogleButton clientId={clientId} onCredential={vm.login}/></section>
       : <p className="notice" role="status">El inicio de sesión con Google no está disponible en este servidor: falta configurar <code>GOOGLE_CLIENT_ID</code> (configuración pendiente de producción). Todo PYROS funciona sin cuenta y el cuaderno guarda tus comparaciones en este navegador.</p>)}
     {u && <>
       <section className="panel"><h2>{u.name}</h2><p className="body-note">{u.email} · rol {u.role === 'admin' ? 'administrador' : 'usuario'}</p>
@@ -83,8 +87,19 @@ export function AccountView({server}: {server: ServerVM}) {
             : <span className="confirm" role="group" aria-label="Confirmar borrado"><strong>Se borrarán tu cuenta y {vm.items.length} elemento(s). No se puede deshacer.</strong> <button className="btn danger" disabled={vm.busy} onClick={() => { setConfirming(false); void vm.deleteAccount(); }}>Sí, borrar todo</button> <button className="btn quiet" onClick={() => setConfirming(false)}>Cancelar</button></span>}</div>
       </section>
       <section className="panel"><h2>Guardado en el servidor ({vm.items.length}/500)</h2>
-        {vm.items.length ? <ul className="saved-items">{vm.items.map(i => <li key={i.id} className="catalog-line"><div><strong>{i.title}</strong><p>{i.kind} · {new Date(i.updatedAt).toLocaleString('es-EC')}</p></div><button className="btn quiet" disabled={vm.busy} aria-label={'Borrar ' + i.title} onClick={() => void vm.removeItem(i.id)}>Borrar</button></li>)}</ul>
-          : <p className="body-note">Aún no hay elementos. Guarda una conversación desde AI Scientist.</p>}
+        {vm.items.length ? <ul className="saved-items">{vm.items.map(i => {
+          const data = i.data as {a?: unknown; b?: unknown} | null;
+          const pair = i.kind === 'comparacion' && data && typeof data.a === 'string' && typeof data.b === 'string' &&
+            data.a !== data.b && recordIds.has(data.a) && recordIds.has(data.b) ? {a: data.a, b: data.b} : null;
+          return <li key={i.id} className="catalog-line">
+            <div><strong>{i.title}</strong><p>{i.kind} · {new Date(i.updatedAt).toLocaleString('es-EC')}</p></div>
+            <div className="row-actions">
+              {pair && <button className="btn quiet" aria-label={'Recuperar ' + i.title} onClick={() => onRestore(pair)}>Recuperar</button>}
+              <button className="btn quiet" disabled={vm.busy} aria-label={'Borrar ' + i.title} onClick={() => void vm.removeItem(i.id)}>Borrar</button>
+            </div>
+          </li>;
+        })}</ul>
+          : <p className="body-note">Aún no hay elementos. Guarda una comparación desde el Cuaderno o una conversación desde AI Scientist.</p>}
       </section>
       {u.role === 'admin' && <AdminPanel vm={vm}/>}
     </>}

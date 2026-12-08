@@ -15,6 +15,7 @@ import { ExplorerView } from './ExplorerView';
 import { runsAsExperiments } from '../data/adapter';
 import { useServer } from './viewmodels/useServer';
 import { AccountView } from './AccountView';
+import { ComparisonNotebook } from './ComparisonNotebook';
 import { ScientistChat } from './ScientistChat';
 
 import { Icon } from './Icon';
@@ -37,6 +38,7 @@ import './console.css';
 const catalog = catalogV2 as Catalog;
 const scenarios = scenarioData as ScenarioSet;
 const records: Experiment[] = runsAsExperiments(catalog);
+const recordIds = new Set(records.map(record => record.id));
 type Overlay = 'catalog' | 'notebook' | Reference | null;
 const heroSource = 'https://www.nasa.gov/image-article/studying-flames-microgravity/';
 /** RF-38 · La ruta vive en el hash (#explorar, #datos/FLEX…). Los enlaces antiguos #jurado y ?jurado abren el simulador (RF-42). */
@@ -151,7 +153,18 @@ export default function App() {
   function open(rec:Experiment,sourceId=rec.sources[0]?.id){if(sourceId)setOverlay({recordId:rec.id,sourceId})}
   const sourceRecord=typeof overlay==='object' && overlay ? records.find(r=>r.id===overlay.recordId) : undefined;
   const citation=sourceRecord && typeof overlay==='object' && overlay ? sourceRecord.sources.find(s=>s.id===overlay.sourceId) : undefined;
-  return <div className="pyros" data-page={page}><a className="skip" href="#main">Saltar al contenido</a><header className="app-bar"><div className="bar-inner wrap"><button className="logo-btn" aria-label="PYROS, inicio" aria-current={page==='inicio'?'page':undefined} onClick={()=>navigate('inicio')}><Logo/></button><nav ref={navRef} aria-label="Módulos">{(['explorer','centro','simulation'] as const).map((dest,i)=><button key={dest} aria-current={(page===dest || dest==='explorer'&&['datos','research'].includes(page) || dest==='centro'&&['ranking','scientist'].includes(page))?'page':undefined} onClick={()=>navigate(dest)}><Icon name={(['layers','spark','orbit'] as const)[i]}/>{names[dest]}</button>)}</nav><button className="notebook-btn" title="Cuaderno" onClick={()=>setOverlay('notebook')}><Icon name="book"/><span>Cuaderno</span>{history.length>0&&<small>{history.length}</small>}</button><button className="notebook-btn prefs-btn" popoverTarget="preferencias" aria-label="Preferencias: tema y Pyro" title="Preferencias"><Icon name="sliders"/></button></div></header>
+  function openComparison(item: {a: string; b: string}) {
+    restore(item);
+    navigate('research');
+  }
+  const accountName = server.user?.name || names.cuenta;
+  return <div className="pyros" data-page={page}><a className="skip" href="#main">Saltar al contenido</a><header className="app-bar"><div className="bar-inner wrap"><button className="logo-btn" aria-label="PYROS, inicio" aria-current={page==='inicio'?'page':undefined} onClick={()=>navigate('inicio')}><Logo/></button><nav ref={navRef} aria-label="Módulos">{(['explorer','centro','simulation'] as const).map((dest,i)=><button key={dest} aria-current={(page===dest || dest==='explorer'&&['datos','research'].includes(page) || dest==='centro'&&['ranking','scientist'].includes(page))?'page':undefined} onClick={()=>navigate(dest)}><Icon name={(['layers','spark','orbit'] as const)[i]}/>{names[dest]}</button>)}</nav>
+    <div className="bar-tools">
+      <a className="bar-account" href="#cuenta" aria-current={page==='cuenta'?'page':undefined} title={accountName}><Icon name="user"/><span>{accountName}</span></a>
+      <button className="notebook-btn" title="Cuaderno" onClick={()=>setOverlay('notebook')}><Icon name="book"/><span>Cuaderno</span>{history.length>0&&<small>{history.length}</small>}</button>
+      <button className="notebook-btn prefs-btn" popoverTarget="preferencias" aria-label="Preferencias: tema y Pyro" title="Preferencias"><Icon name="sliders"/></button>
+    </div>
+  </div></header>
     {['explorer','datos','research'].includes(page)&&<nav className="section-nav wrap" aria-label="Herramientas de investigación">{(['explorer','datos','research'] as const).map(dest=><button key={dest} className="btn quiet" aria-current={page===dest?'page':undefined} onClick={()=>navigate(dest)}>{dest==='explorer'?'Ensayos':names[dest]}</button>)}</nav>}
     {['centro','ranking','scientist'].includes(page)&&<nav className="section-nav wrap" aria-label="Herramientas de análisis">{(['centro','ranking','scientist'] as const).map(dest=><button key={dest} className="btn quiet" aria-current={page===dest?'page':undefined} onClick={()=>navigate(dest)}>{names[dest]}</button>)}</nav>}
     {page==='inicio'&&<InicioView catalog={catalog} go={go}/>}
@@ -168,14 +181,17 @@ export default function App() {
     {page==='scientist'&&(server.online?<ScientistChat server={server}/>:<Scientist a={a} b={b} openRef={setOverlay} checking={server.checking}/>)}
     {page==='datos'&&<Suspense fallback={<main id="main" className="wrap"><p role="status">Cargando el inventario PSI…</p></main>}><PsiDataView program={program}/></Suspense>}
 
-    {page==='cuenta'&&<AccountView server={server}/>}
+    {page==='cuenta'&&<AccountView server={server} recordIds={recordIds} onRestore={openComparison}/>}
     {page==='simulation'&&<main id="main" className="sim-host wrap">
       <div className="segment sim-switch" role="group" aria-label="Vista de simulación"><button aria-pressed={simView==='2d'} onClick={()=>setSimView('2d')}>Cámaras 2D</button><button aria-pressed={simView==='3d'} onClick={()=>setSimView('3d')}>Laboratorio 3D</button></div>
       {simView==='2d'?<SimulationLab onExit={()=>navigate('research')}/>
         :<Suspense fallback={<p role="status">Cargando el laboratorio 3D…</p>}><Lab3D catalog={catalog} scenarios={scenarios}/></Suspense>}
     </main>}
     {overlay==='catalog'&&<Modal title="Catálogo de experimentos" onClose={()=>setOverlay(null)}><Catalog choose={(id,slot)=>{choose(id,slot);setOverlay(null)}}/></Modal>}
-    {overlay==='notebook'&&<Modal title="Cuaderno de comparaciones" onClose={()=>setOverlay(null)}><div className="padded"><p className="body-note">Comparaciones guardadas en este navegador.</p>{loading?<p>Abriendo cuaderno…</p>:history.length?history.map(item=><div key={item.key} className="catalog-line"><div><strong>{item.a} / {item.b}</strong><p>{new Date(item.savedAt).toLocaleString('es-EC')}</p></div><button className="btn quiet" onClick={()=>{restore(item);navigate('research')}}>Recuperar</button></div>):<p>Aún no hay comparaciones guardadas. Elige dos registros y pulsa «Guardar comparación».</p>}</div></Modal>}
+    {overlay==='notebook'&&<Modal title="Cuaderno de comparaciones" onClose={()=>setOverlay(null)}>
+      <ComparisonNotebook key={server.user?.id ?? 'visitor'} history={history} loading={loading} server={server}
+        onRestore={openComparison} onAccount={()=>setOverlay(null)}/>
+    </Modal>}
     {sourceRecord&&citation&&<Modal title="Fuente experimental" onClose={()=>setOverlay(null)}><SourceView record={sourceRecord} source={citation}/></Modal>}
     <Preferences theme={theme} setTheme={setTheme} prefs={pyroPrefs} update={updatePyro}/>
     <Pyro context={pyroContext} prefs={pyroPrefs} update={updatePyro} catalog={catalog} pair={a && b ? [a.id, b.id] : null}/>
