@@ -7,29 +7,28 @@ import { PROGRAM_IDS, psiUrl, type ProgramId } from '../../data/psi/programs.ts'
 export { psiUrl };
 
 export type Page = 'inicio' | 'research' | 'centro' | 'explorer' | 'ranking' | 'scientist' | 'simulation' | 'datos' | 'cuenta';
-export interface Route { page: Page; program: '' | ProgramId; jury: boolean; view3d: boolean }
+export interface Route { page: Page; program: '' | ProgramId; view3d: boolean }
 
 const SLUGS: Record<Page, string> = {
   inicio: 'inicio', research: 'comparador', centro: 'centro', explorer: 'explorar', ranking: 'escenarios',
   simulation: 'simulacion', scientist: 'ia', datos: 'datos', cuenta: 'cuenta',
 };
 const BY_SLUG = new Map(Object.entries(SLUGS).map(([page, slug]) => [slug, page as Page]));
-const HOME: Route = {page: 'inicio', program: '', jury: false, view3d: false};
+const HOME: Route = {page: 'inicio', program: '', view3d: false};
 
 /** «#explorar/FLEX» → Explorador filtrado por FLEX. Un hash desconocido abre el inicio; un programa desconocido se ignora. */
 export function parseHash(hash: string): Route {
   let text: string;
   try { text = decodeURIComponent(hash.replace(/^#/, '')); } catch { return HOME; }
   const [slug = '', rawProgram = ''] = text.split('/');
-  if (slug === 'jurado') return {...HOME, page: 'simulation', jury: false};
+  if (slug === 'jurado') return {...HOME, page: 'simulation'};
   if (slug === 'laboratorio-3d') return {...HOME, page: 'simulation', view3d: true};
   const page = BY_SLUG.get(slug);
   if (!page) return HOME;
   const program = (PROGRAM_IDS as readonly string[]).includes(rawProgram.toUpperCase()) ? rawProgram.toUpperCase() as ProgramId : '';
-  return {page, program, jury: false, view3d: false};
+  return {page, program, view3d: false};
 }
 export function toHash(r: Route): string {
-  if (r.jury) return '#simulacion';
   if (r.page === 'simulation' && r.view3d) return '#laboratorio-3d';
   return '#' + SLUGS[r.page] + (r.program ? '/' + r.program : '');
 }

@@ -33,31 +33,26 @@ function useFrames(c: Conditions, a: Environment, b: Environment, running: boole
   return pair;
 }
 
-/** ViewModel del Simulation Lab: hipótesis del jurado, reloj, cámaras, condiciones y sesión guardada. */
-export function useSimulation(jury: boolean) {
-  const [choice, setChoice] = useState<number | null>(null);
-  const [revealed, setRevealed] = useState(!jury);
+/** ViewModel del Simulation Lab: reloj, cámaras, condiciones y sesión guardada. */
+export function useSimulation() {
   // Con «reducir movimiento» la exploración arranca en pausa; el usuario la inicia con Reanudar o Espacio.
-  const [running, setRunning] = useState(() => !jury && !prefersReducedMotion());
+  const [running, setRunning] = useState(() => !prefersReducedMotion());
   const [left, setLeft] = useState<Environment>('earth');
   const [right, setRight] = useState<Environment>('space');
   const [conditions, setConditions] = useState<Conditions>({...DEFAULT_CONDITIONS});
   const [speed, setSpeed] = useState(1);
   const [epoch, setEpoch] = useState(0);
   const [notice, setNotice] = useState('');
-  const clock = useRef(jury ? 0 : 4 * STEPS_PER_SECOND);
-  const pair = useFrames(conditions, left, right, running && revealed, speed, clock, epoch);
+  const clock = useRef(4 * STEPS_PER_SECOND);
+  const pair = useFrames(conditions, left, right, running, speed, clock, epoch);
 
   const restart = () => { clock.current = 0; setEpoch(e => e + 1); };
   const reset = () => { restart(); setRunning(false); };
-  const reveal = () => { restart(); setRevealed(true); setRunning(true); };
-  const retry = () => { reset(); setRevealed(false); setChoice(null); };
   const toggle = () => setRunning(x => !x);
   const update = (key: Numeric, value: number) => setConditions(c => ({...c, [key]: value}));
   const setFuel = (fuel: Conditions['fuel']) => setConditions(c => ({...c, fuel}));
 
   useEffect(() => {
-    if (!revealed) return;
     function shortcuts(e: KeyboardEvent) {
       if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey || e.repeat ||
         (e.target instanceof HTMLElement && e.target.closest('input,textarea,select,button,a,summary,[contenteditable]'))) return;
@@ -66,7 +61,7 @@ export function useSimulation(jury: boolean) {
     }
     window.addEventListener('keydown', shortcuts);
     return () => window.removeEventListener('keydown', shortcuts);
-  }, [revealed]);
+  }, []);
 
   function save() {
     try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify({left, right, conditions, tick: pair.tick})); setNotice('Sesión de cámara guardada.'); }
@@ -80,7 +75,7 @@ export function useSimulation(jury: boolean) {
     } catch (e) { setNotice(e instanceof Error ? e.message : 'No se pudo recuperar la sesión.'); }
   }
   return {
-    choice, setChoice, revealed, running, left, setLeft, right, setRight, conditions, speed, setSpeed, notice, pair,
-    reset, reveal, retry, toggle, update, setFuel, save, load,
+    running, left, setLeft, right, setRight, conditions, speed, setSpeed, notice, pair,
+    reset, toggle, update, setFuel, save, load,
   };
 }

@@ -15,12 +15,12 @@ const inventory = parseInventory(await read('data/psi/inventario.json'));
 const manifest = manifestSchema.parse(await read('data/psi/manifest.json'));
 
 test('RF-38 · cada módulo tiene un hash que se lee y se escribe igual; un hash desconocido abre el inicio', () => {
-  assert.deepEqual(parseHash(''), {page: 'inicio', program: '', jury: false, view3d: false});
-  assert.deepEqual(parseHash('#explorar'), {page: 'explorer', program: '', jury: false, view3d: false});
-  assert.deepEqual(parseHash('#explorar/FLEX'), {page: 'explorer', program: 'FLEX', jury: false, view3d: false});
-  assert.deepEqual(parseHash('#datos/BASS-II'), {page: 'datos', program: 'BASS-II', jury: false, view3d: false});
-  assert.deepEqual(parseHash('#jurado'), {page: 'simulation', program: '', jury: false, view3d: false});
-  assert.deepEqual(parseHash('#laboratorio-3d'), {page: 'simulation', program: '', jury: false, view3d: true});
+  assert.deepEqual(parseHash(''), {page: 'inicio', program: '', view3d: false});
+  assert.deepEqual(parseHash('#explorar'), {page: 'explorer', program: '', view3d: false});
+  assert.deepEqual(parseHash('#explorar/FLEX'), {page: 'explorer', program: 'FLEX', view3d: false});
+  assert.deepEqual(parseHash('#datos/BASS-II'), {page: 'datos', program: 'BASS-II', view3d: false});
+  assert.deepEqual(parseHash('#jurado'), {page: 'simulation', program: '', view3d: false});
+  assert.deepEqual(parseHash('#laboratorio-3d'), {page: 'simulation', program: '', view3d: true});
   assert.equal(toHash(parseHash('#jurado')), '#simulacion');
   assert.equal(parseHash('#cuenta').page, 'cuenta');
   assert.equal(parseHash('#explorar/NOEXISTE').program, '', 'un programa desconocido se ignora');

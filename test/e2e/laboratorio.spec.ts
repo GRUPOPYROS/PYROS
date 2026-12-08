@@ -72,6 +72,8 @@ test('RF-42 · enlaces jurado abren el simulador normal',async({page})=>{
  await page.goto('/#jurado');
  await expect(page.getByRole('button',{name:/Revelar comparación/})).toHaveCount(0);
  await expect(page.getByRole('button',{name:'Cámaras 2D'})).toBeVisible();
+ await expect(page.getByRole('img',{name:/Fotografía NASA de velas/})).toBeVisible();
+ await expect(page.getByRole('link',{name:/GRC-1998-C-00485/})).toHaveAttribute('href',/science\.nasa\.gov/);
 });
 test('consulta evidencia local y explica una medición ausente',async({page})=>{
   await page.goto('/#ia');

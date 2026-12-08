@@ -2,7 +2,7 @@
  * previsualización y detalle. El estado del carrusel se lee de `data-estado` y del transform real de la pista. */
 import { test, expect, type Page } from '@playwright/test';
 
-const SEEN = ['tip-inicio', 'tip-comparador', 'tip-centro', 'tip-explorador', 'tip-escenarios', 'tip-camaras', 'tip-3d', 'tip-jurado', 'tip-ia', 'tip-datos', 'tip-cuenta'];
+const SEEN = ['tip-inicio', 'tip-comparador', 'tip-centro', 'tip-explorador', 'tip-escenarios', 'tip-camaras', 'tip-3d', 'tip-ia', 'tip-datos', 'tip-cuenta'];
 test.beforeEach(async ({page, context}) => {
   await context.route(/^https?:\/\//, route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
   await page.addInitScript(seen => localStorage.setItem('pyros-pyro', JSON.stringify({hidden: false, voice: false, still: true, seen})), SEEN);

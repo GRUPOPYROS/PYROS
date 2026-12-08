@@ -2,7 +2,7 @@
  * propio contexto con el ancho y el tipo de puntero que prueba. */
 import { test, expect, type Browser, type Page } from '@playwright/test';
 
-const TIPS = ['tip-inicio', 'tip-comparador', 'tip-centro', 'tip-explorador', 'tip-escenarios', 'tip-camaras', 'tip-3d', 'tip-jurado', 'tip-ia', 'tip-datos', 'tip-cuenta'];
+const TIPS = ['tip-inicio', 'tip-comparador', 'tip-centro', 'tip-explorador', 'tip-escenarios', 'tip-camaras', 'tip-3d', 'tip-ia', 'tip-datos', 'tip-cuenta'];
 const MODULES = ['Investigaciones', 'Análisis SI', 'Simulador'] as const;
 
 async function open(browser: Browser, width: number, touch: boolean): Promise<Page> {

@@ -1,7 +1,7 @@
 /** RF-29 · Pyro, la llama astronauta. Burbujas contextuales que no se repiten, voz desactivada por defecto y
  * preferencias validadas al leerlas del navegador. Pyro ayuda; nunca bloquea una tarea ni afirma datos nuevos:
  * cada texto describe una función de la interfaz que ya existe. */
-export type PyroContext = 'inicio' | 'research' | 'centro' | 'explorer' | 'ranking' | 'simulation' | 'simulation-3d' | 'jury' | 'scientist' | 'datos' | 'cuenta';
+export type PyroContext = 'inicio' | 'research' | 'centro' | 'explorer' | 'ranking' | 'simulation' | 'simulation-3d' | 'scientist' | 'datos' | 'cuenta';
 /** `auto: false`: la burbuja solo se abre al pulsar a Pyro (en el inicio no tapa el carrusel ni sus controles, RNF-12). */
 export interface Tip { id: string; context: PyroContext; text: string; auto?: false }
 export interface PyroPrefs { hidden: boolean; voice: boolean; still: boolean; seen: string[] }
@@ -15,7 +15,6 @@ export const TIPS: readonly Tip[] = [
   {id: 'tip-escenarios', context: 'ranking', text: 'El ranking mide parecido de condiciones, no riesgo. Mueve los pesos para ver qué variable pesa más.'},
   {id: 'tip-camaras', context: 'simulation', text: 'Las dos cámaras comparten reloj y escala. Pulsa Espacio para pausarlas a la vez.'},
   {id: 'tip-3d', context: 'simulation-3d', text: 'Si cambias el entorno o un parámetro, la escena pasa a escenario exploratorio y el valor editado se marca SUPUESTO.'},
-  {id: 'tip-jurado', context: 'jury', text: 'Elige tu predicción antes de revelar la comparación. Después verás las dos cámaras sincronizadas.'},
   {id: 'tip-ia', context: 'scientist', text: 'Pregunta por una corrida concreta, como «¿Cuánto duró FLEX-005?». Si ninguna fuente lo respalda, la respuesta lo dice.'},
   {id: 'tip-datos', context: 'datos', text: 'Aquí se ve qué tablas PSI están integradas y cuáles faltan. Ningún hueco se rellena con datos inventados.'},
   {id: 'tip-cuenta', context: 'cuenta', text: 'PYROS se usa sin cuenta. Iniciar sesión solo sirve para guardar tu trabajo en el servidor.'},
