@@ -956,3 +956,19 @@ Verificación: lint y build correctos; 188/188 pruebas unitarias. Inicio y Centr
 **Errores detectados.** Un heredoc volvió a perder una barra invertida, esta vez en un script de demostración fuera del repositorio; se reescribió sin barras. El primer intento de cambiar la rama por defecto falló (404) porque la cuenta aún no tenía permiso de administración.
 
 **Revisión humana.** Pendiente: revisión cruzada de Paula o Sebastián.
+
+## 2026-12-07 · Claude Code · Retirada de los restos del modo jurado (RF-42, rama `refactor/retirar-restos-jurado`)
+
+**Instrucción.** Sebastián respondió «Sí, límpialos» a la propuesta de quitar los tres restos del modo jurado anotados en el PR #26.
+
+**Cambios.**
+
+- **Código inalcanzable.** Se eliminan la hipótesis y «Revelar comparación» de `SimulationLab.tsx`, el estado de predicción de `useSimulation.ts`, el campo `jury` de las rutas (`inicio.logic.ts`, `App.tsx`), el contexto y el consejo `tip-jurado` de Pyro, y su CSS (36 selectores sin uso, comprobados regla a regla contra el original). Los enlaces antiguos `#jurado` y `?jurado` siguen abriendo el simulador.
+- **Fotografía NASA.** La frase del simulador sobre «la foto de la NASA» quedaba sin foto. La fotografía GRC-1998-C-00485 vuelve junto a las cámaras 2D, con su enlace al original. Se actualizan la especificación, el escenario de RF-42, `registro-fuentes.md`, `defensa.md` y la guía.
+- **Inicio.** El bloque de Análisis SI decía «Incluye la tabla experimental de PSI-69»; ahora habla de las tablas PSI ingeridas, sin una cifra que caduque.
+
+**Comprobaciones (ejecución automatizada).** `tsc` y lint limpios; `npm test` 219/219; build correcto; E2E en escritorio y tableta en el puerto 4175 con una configuración temporal no versionada (resultado en el PR).
+
+**Errores detectados.** El script que quitaba los selectores de CSS partía la lista por comas y rompió `.sim-diagram :is(b,i,em)`, dejando un fragmento `i,em){…}` suelto. El agente lo vio al revisar las líneas resultantes, borró el fragmento y comparó todas las reglas del CSS original con las nuevas: solo faltan las del jurado.
+
+**Revisión humana.** Pendiente: revisión cruzada de Paula o Sebastián.
