@@ -1,7 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import { SimulationLab } from '../sim-engine/SimulationLab';
-import { buildRows, comparisonScope, formatReading } from './research';
+import { buildRows, comparisonScope, formatReading, RELATION_LABELS } from './research';
+import { comparisonToCsv } from './comparisonExport';
+import { downloadText } from './download';
 import type { Citation, Experiment, Reading, Reference, Section } from './research';
 import { useCatalog } from './viewmodels/useCatalog';
 import { useComparison } from './viewmodels/useComparison';
@@ -83,11 +85,10 @@ function Results({a,b,open}:{a:Experiment;b:Experiment;open:OpenRef}) {
   const observable=buildRows(a,b,'observations').find(row=> row.a?.unit && row.a.unit===row.b?.unit && [row.a,row.b].every(m=>m?.value != null && m.value.trim()!=='' && Number.isFinite(Number(m.value)) && Number(m.value)>=0));
   const max=observable ? Math.max(1,Number(observable.a?.value),Number(observable.b?.value)) : 1;
   const changed=buildRows(a,b,'conditions').filter(r=>r.relation==='different');
-  const labels={same:'Igual',different:'Cambió',incomplete:'Sin par',incompatible:'Unidades distintas'};
   return <div className="result-grid"><section className="panel matrix">
     <div className="panel-top"><span className="eyebrow"><Icon name="layers" size={15}/> Matriz experimental</span></div>
     <div className="segment" role="group" aria-label="Datos de la tabla">{(['conditions','observations'] as const).map((s,i)=><button key={s} aria-pressed={section===s} onClick={()=>setSection(s)}>{i?'Observaciones':'Condiciones'}</button>)}</div>
-    <div className="table-scroll"><table><caption className="sr">{section==='conditions'?'Condiciones':'Observaciones'} de las corridas seleccionadas</caption><thead><tr><th>Variable</th><th><b className="color-a">A</b> · {a.id}</th><th><b className="color-b">B</b> · {b.id}</th><th>Comparación</th></tr></thead><tbody>{rows.map(r=><tr key={r.key}><th scope="row">{r.label}</th><td><Value rec={a} field={r.a} open={open}/></td><td><Value rec={b} field={r.b} open={open}/></td><td><span className={'relation '+r.relation}>{labels[r.relation]}</span></td></tr>)}</tbody></table></div>
+    <div className="table-scroll"><table><caption className="sr">{section==='conditions'?'Condiciones':'Observaciones'} de las corridas seleccionadas</caption><thead><tr><th>Variable</th><th><b className="color-a">A</b> · {a.id}</th><th><b className="color-b">B</b> · {b.id}</th><th>Comparación</th></tr></thead><tbody>{rows.map(r=><tr key={r.key}><th scope="row">{r.label}</th><td><Value rec={a} field={r.a} open={open}/></td><td><Value rec={b} field={r.b} open={open}/></td><td><span className={'relation '+r.relation}>{RELATION_LABELS[r.relation]}</span></td></tr>)}</tbody></table></div>
     <div className="matrix-foot">{changed.length ? 'Cambió: '+changed.map(r=>r.label.toLocaleLowerCase('es')).join(', ')+'.' : 'Los campos numéricos con unidades compartidas no muestran diferencias.'}{a.type!==b.type&&<p>{comparisonScope(a,b)}</p>}</div>
   </section><section className="panel readings"><div className="panel-top"><span className="eyebrow"><Icon name="chart" size={15}/> <EvidenceTag kind="DATO PUBLICADO"/></span></div>
     <h3>{observable?.label ?? 'Observaciones publicadas'}</h3>
@@ -174,6 +175,9 @@ export default function App() {
     url.hash = toHash({page: 'research', program: '', view3d: false, comparison: pair});
     return url.href;
   }
+  function downloadComparison() {
+    downloadText('pyros-' + a.id + '-' + b.id + '.csv', '\uFEFF' + comparisonToCsv(a, b), 'text/csv;charset=utf-8');
+  }
   function focusMain(event: MouseEvent<HTMLAnchorElement>) {
     const main = document.getElementById('main');
     if (!main) return;
@@ -196,7 +200,7 @@ export default function App() {
       <PitchView catalog={catalog} a={records[0]} b={records[1]}/>
     </Suspense>}
     {page==='research'&&<main id="main" className="wrap research"><section className="research-hero"><div className="hero-copy"><span className="eyebrow"><span className="pulse"/> Laboratorio de combustión</span><h1>Fuego en <em>microgravedad.</em></h1><p>Compara experimentos de la NASA y descubre qué sucede con una llama cuando cambia la gravedad.</p><button className="btn primary" onClick={()=>navigate('centro')}>Analizar esta evidencia <Icon name="arrow"/></button></div><div className="hero-visual"><img src="./media/flame-design.png" alt="Llama esférica con puntos brillantes de hollín en el experimento Flame Design de la ISS."/><i className="reticle r1"/><i className="reticle r2"/><a href={heroSource} target="_blank" rel="noreferrer">Flame Design · ISS, 2020 · NASA <Icon name="out" size={11}/></a></div></section>
-      <div className="section-heading"><div><span className="eyebrow"><span className="micro-rule"/> NASA Research Center</span><h2>Comparador de corridas</h2></div><div className="row-actions"><button className="btn quiet" onClick={()=>setOverlay('catalog')}><Icon name="filter"/> Catálogo <span className="n-count">{records.length}</span></button><button className="btn quiet" onClick={()=>setOverlay('share')}>Compartir comparación</button><button className="btn outline" disabled={loading||saving} onClick={save}><Icon name="save"/>{saving?'Guardando…':'Guardar comparación'}</button></div></div>
+      <div className="section-heading"><div><span className="eyebrow"><span className="micro-rule"/> NASA Research Center</span><h2>Comparador de corridas</h2></div><div className="row-actions"><button className="btn quiet" onClick={()=>setOverlay('catalog')}><Icon name="filter"/> Catálogo <span className="n-count">{records.length}</span></button><button className="btn quiet" onClick={()=>setOverlay('share')}>Compartir comparación</button><button className="btn quiet" onClick={downloadComparison}>Descargar CSV</button><button className="btn outline" disabled={loading||saving} onClick={save}><Icon name="save"/>{saving?'Guardando…':'Guardar comparación'}</button></div></div>
       {route.comparison===null&&<p className="notice" role="status">El enlace de comparación no es válido. Elige dos registros para continuar.</p>}
       {(notice||loading)&&<p className="notice" role="status">{notice||(loading?'Abriendo cuaderno…':'')}</p>}
       <div className="pair-grid"><Selector slot="A" record={a} change={id=>chooseRecord(id,'A')} open={open}/><Selector slot="B" record={b} change={id=>chooseRecord(id,'B')} open={open}/></div>

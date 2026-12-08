@@ -28,6 +28,9 @@ export interface Experiment {
 }
 export type Section = 'conditions' | 'observations';
 export type Relation = 'same' | 'different' | 'incomplete' | 'incompatible';
+export const RELATION_LABELS: Record<Relation, string> = {
+  same: 'Igual', different: 'Cambió', incomplete: 'Sin par', incompatible: 'Unidades distintas',
+};
 export interface ComparisonRow {
   key: string;
   label: string;
