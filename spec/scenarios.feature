@@ -313,6 +313,7 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Cuando elijo Análisis SI
     Entonces puedo consultar evidencia, clasificaciones e interpretación
     Y el enlace antiguo de jurado abre el simulador sin predicción obligatoria
+    Y junto a las cámaras 2D veo la fotografía NASA de la vela en gravedad terrestre y en microgravedad
 
   Escenario: RF-43 Preguntar a Pyro por los datos de la NASA
     Dado que abro el chat de Pyro sin servidor de PYROS

@@ -51,7 +51,7 @@ test('RF-28 · preferencia de tema: sistema por defecto, datos corruptos se igno
 test('RF-29 · Pyro ofrece una burbuja por contexto y no la repite una vez vista', () => {
   const ids = TIPS.map(t => t.id);
   assert.equal(new Set(ids).size, ids.length);
-  for (const ctx of ['research', 'explorer', 'ranking', 'simulation', 'simulation-3d', 'jury', 'scientist', 'datos', 'cuenta'] as const)
+  for (const ctx of ['research', 'explorer', 'ranking', 'simulation', 'simulation-3d', 'scientist', 'datos', 'cuenta'] as const)
     assert.ok(tipFor(ctx), `hay ayuda para ${ctx}`);
   const first = nextTip('simulation-3d', DEFAULT_PREFS);
   assert.ok(first && /SUPUESTO/.test(first.text));

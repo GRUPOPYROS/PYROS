@@ -39,10 +39,10 @@ const scenarios = scenarioData as ScenarioSet;
 const records: Experiment[] = runsAsExperiments(catalog);
 type Overlay = 'catalog' | 'notebook' | Reference | null;
 const heroSource = 'https://www.nasa.gov/image-article/studying-flames-microgravity/';
-/** RF-38 · La ruta vive en el hash (#explorar, #datos/FLEX, #jurado…); ?jurado se mantiene por compatibilidad. */
+/** RF-38 · La ruta vive en el hash (#explorar, #datos/FLEX…). Los enlaces antiguos #jurado y ?jurado abren el simulador (RF-42). */
 function initialRoute(): Route {
   const route = parseHash(location.hash);
-  return new URLSearchParams(location.search).has('jurado') ? {...route, page: 'simulation', jury: false} : route;
+  return new URLSearchParams(location.search).has('jurado') ? {...route, page: 'simulation', view3d: false} : route;
 }
 const names = {research:'Comparar ensayos', centro:'Análisis SI', explorer:'Investigaciones', ranking:'Clasificar evidencia', simulation:'Simulador', scientist:'Consultar IA', datos:'Archivos PSI', cuenta:'Cuenta'};
 function Logo() {
@@ -131,16 +131,16 @@ function useNavOverflow(active:string){
 }
 export default function App() {
   const [route,setRoute]=useState<Route>(initialRoute);
-  const {page,jury,program}=route,simView=route.view3d?'3d':'2d';
+  const {page,program}=route,simView=route.view3d?'3d':'2d';
   const [overlay,setOverlay]=useState<Overlay>(null);
   const {pair,a,b,history,loading,saving,notice,choose,restore,save}=useComparison(records);
   const server=useServer();
   const {theme,setTheme}=useTheme(),{prefs:pyroPrefs,update:updatePyro}=usePyroPrefs();
   const navRef=useNavOverflow(page);
-  const pyroContext:PyroContext=jury?'jury':page==='simulation'&&simView==='3d'?'simulation-3d':page;
+  const pyroContext:PyroContext=page==='simulation'&&simView==='3d'?'simulation-3d':page;
   /** Cambia de ruta y la deja en el hash: atrás y adelante del navegador, y los enlaces compartidos, abren el mismo módulo. */
   function show(next:Route,replace=false){const hash=toHash(next);if(location.hash!==hash)window.history[replace?'replaceState':'pushState'](null,'',hash);setRoute(next);}
-  const go:Go=(dest,opts={})=>{show({page:dest,jury:false,program:opts.program??'',view3d:!!opts.view3d});setOverlay(null);window.scrollTo({top:0});};
+  const go:Go=(dest,opts={})=>{show({page:dest,program:opts.program??'',view3d:!!opts.view3d});setOverlay(null);window.scrollTo({top:0});};
   const navigate=(dest:Page)=>go(dest);
   const setSimView=(v:'2d'|'3d')=>show({...route,view3d:v==='3d'},true);
   useEffect(()=>{
@@ -170,8 +170,8 @@ export default function App() {
 
     {page==='cuenta'&&<AccountView server={server}/>}
     {page==='simulation'&&<main id="main" className="sim-host wrap">
-      {!jury&&<div className="segment sim-switch" role="group" aria-label="Vista de simulación"><button aria-pressed={simView==='2d'} onClick={()=>setSimView('2d')}>Cámaras 2D</button><button aria-pressed={simView==='3d'} onClick={()=>setSimView('3d')}>Laboratorio 3D</button></div>}
-      {jury||simView==='2d'?<SimulationLab key={jury?'jury':'lab'} jury={jury} onExit={()=>navigate('research')}/>
+      <div className="segment sim-switch" role="group" aria-label="Vista de simulación"><button aria-pressed={simView==='2d'} onClick={()=>setSimView('2d')}>Cámaras 2D</button><button aria-pressed={simView==='3d'} onClick={()=>setSimView('3d')}>Laboratorio 3D</button></div>
+      {simView==='2d'?<SimulationLab onExit={()=>navigate('research')}/>
         :<Suspense fallback={<p role="status">Cargando el laboratorio 3D…</p>}><Lab3D catalog={catalog} scenarios={scenarios}/></Suspense>}
     </main>}
     {overlay==='catalog'&&<Modal title="Catálogo de experimentos" onClose={()=>setOverlay(null)}><Catalog choose={(id,slot)=>{choose(id,slot);setOverlay(null)}}/></Modal>}

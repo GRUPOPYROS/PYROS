@@ -1,4 +1,4 @@
-/** Página de inicio «Órbita» (RF-37 a RF-41). Logotipo animado, accesos a Modo jurado, datos y simulador, carrusel
+/** Página de inicio «Órbita» (RF-37 a RF-41). Logotipo animado, accesos a análisis, datos y simulador, carrusel
  * continuo de los 12 programas del inventario PSI con previsualización y detalle, y los tres módulos de análisis.
  * Solo muestra campos reales: el inventario PSI y las corridas del catálogo; lo que falta se lee «no reportado». */
 import { useEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
@@ -19,7 +19,7 @@ const manifest = manifestData as unknown as Manifest;
 const heroSource = 'https://www.nasa.gov/image-article/studying-flames-microgravity/';
 const HOVER_DELAY = 200;
 
-export interface Go { (dest: Page, opts?: {jury?: boolean; program?: '' | ProgramId; view3d?: boolean}): void }
+export interface Go { (dest: Page, opts?: {program?: '' | ProgramId; view3d?: boolean}): void }
 const quietPyro = () => window.dispatchEvent(new Event('pyros:pyro-cerrar'));
 const smooth = (): ScrollBehavior => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 const clip = (text: string, max: number) => text.length <= max ? text : text.slice(0, text.lastIndexOf(' ', max)) + '…';
@@ -260,7 +260,7 @@ export function InicioView({catalog, go}: {catalog: Catalog; go: Go}) {
           <div className="modulo-visual"><InventoryBars/></div>
           <EvidenceTag kind="DATO PUBLICADO"/>
           <h3>Resume, clasifica e interpreta</h3>
-          <p>Una selección de corridas coordina tabla, gráficas, clasificaciones y resumen. Incluye la tabla experimental de PSI-69 graficada sin servidor.</p>
+          <p>Una selección de corridas coordina tabla, gráficas, clasificaciones y resumen. Incluye las tablas experimentales PSI ingeridas, graficadas sin servidor.</p>
           <div className="row-actions"><button className="btn primary" onClick={() => go('centro')}>Abrir análisis SI <Icon name="arrow" size={15}/></button></div>
         </article>
       </div>

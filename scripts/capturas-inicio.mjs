@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 const repo = fileURLToPath(new URL('../', import.meta.url));
 const out = name => join(repo, 'evidencias', name);
-const seen = ['tip-inicio', 'tip-comparador', 'tip-centro', 'tip-explorador', 'tip-escenarios', 'tip-camaras', 'tip-3d', 'tip-jurado', 'tip-ia', 'tip-datos', 'tip-cuenta'];
+const seen = ['tip-inicio', 'tip-comparador', 'tip-centro', 'tip-explorador', 'tip-escenarios', 'tip-camaras', 'tip-3d', 'tip-ia', 'tip-datos', 'tip-cuenta'];
 const browser = await chromium.launch();
 async function shot(name, opts, act) {
   const ctx = await browser.newContext({baseURL: process.env.PYROS_URL ?? 'http://127.0.0.1:4173', ...opts});
