@@ -10,6 +10,7 @@ import type { TableRecord } from '../data/psi/ingest';
 import type { Catalog, Measurement, Run, ScenarioSet } from '../data/schema';
 import { DEFAULT_WEIGHTS } from '../data/ranking';
 import { selectionInsights } from '../data/insights';
+import { linearTrend, trendStatements, TREND_METHOD, varyingConditions } from '../data/trend';
 import { Chart, type ChartSeries } from './Charts';
 import { EvidenceTag } from './EvidenceTag';
 import { HabitatPanel } from './HabitatPanel';
@@ -120,18 +121,33 @@ function D2Panel({vm, catalog}: {vm: CentroVM; catalog: Catalog}) {
 function PsiTableChart({table}: {table: TableRecord}) {
   const {numeric, x, y, unplottable} = psiChartColumns(table);
   const [cols, setCols] = useState<[string, string]>([x, y]);
+  const [showTrend, setShowTrend] = useState(false);
   if (numeric.length < 2) return <p className="body-note">{table.psiId}: la tabla ingerida tiene {numeric.length} columna(s) numérica(s); no hay par que graficar.</p>;
   const s = psiSeries(table, cols[0], cols[1]);
   const label = (c: {name: string; unit: string | null}) => c.name + (c.unit ? ` (${c.unit})` : '');
+  // RF-55 · la tendencia se calcula solo a petición y nunca sustituye a los puntos publicados.
+  const trend = showTrend ? linearTrend(s.points) : null;
+  const trendSeries: ChartSeries[] = trend ? [
+    {id: 'tendencia', label: 'Tendencia lineal · RESULTADO DEL MODELO', tone: 'model', line: true, points: trend.band.map(b => ({x: b.x, y: b.fit, label: 'recta'}))},
+    {id: 'banda-baja', label: 'Banda del 95 % de la recta media', tone: 'model', line: true, band: true, points: trend.band.map(b => ({x: b.x, y: b.lo, label: 'límite inferior'}))},
+    {id: 'banda-alta', label: 'Banda del 95 % (límite superior)', tone: 'model', line: true, band: true, points: trend.band.map(b => ({x: b.x, y: b.hi, label: 'límite superior'}))},
+  ] : [];
   return <div className="psi-table-chart">
     <h3>{table.psiId} · tabla experimental <EvidenceTag kind="DATO PUBLICADO"/></h3>
     <div className="axis-pick">{([0, 1] as const).map(i => <label className="label" key={i}>{i ? 'Eje Y' : 'Eje X'}<select value={cols[i]} onChange={e => setCols(c => (i ? [c[0], e.target.value] : [e.target.value, c[1]]) as [string, string])}>
       {numeric.map(c => <option key={c.name} value={c.name} disabled={c.name === cols[1 - i]}>{label(c)} · {c.missing} ausentes</option>)}</select></label>)}</div>
     <Chart title={`${table.psiId}: ${s.y.name} frente a ${s.x.name}`} x={{label: s.x.name, unit: s.x.unit}} y={{label: s.y.name, unit: s.y.unit}}
-      series={[{id: table.psiId, label: `${table.psiId} · ${s.n} filas de la tabla experimental`, tone: 'data', points: s.points.map(p => ({x: p.x, y: p.y, label: `fila ${p.row}`}))}]}
-      summary={`${s.n} filas con ambos valores; ${s.missingRows.length} filas con un valor ausente.`}/>
+      series={[{id: table.psiId, label: `${table.psiId} · ${s.n} filas de la tabla experimental`, tone: 'data', points: s.points.map(p => ({x: p.x, y: p.y, label: `fila ${p.row}`}))}, ...trendSeries]}
+      summary={`${s.n} filas con ambos valores; ${s.missingRows.length} filas con un valor ausente.${trend ? ` Con tendencia lineal: pendiente ${trend.slope.toLocaleString('es-EC', {maximumSignificantDigits: 4})} y R² ${trend.r2.toLocaleString('es-EC', {maximumSignificantDigits: 3})}.` : ''}`}/>
+    <label className="check trend-toggle"><input type="checkbox" checked={showTrend} onChange={e => setShowTrend(e.target.checked)}/> Mostrar tendencia lineal con su incertidumbre</label>
+    {showTrend && (trend
+      ? <div className="trend-box" role="group" aria-label={`Tendencia lineal de ${table.psiId}`}>
+        <ul>{trendStatements(trend, s.x, s.y, varyingConditions(table, cols, s.points.map(p => p.row))).map(l => <li key={l.text}>{l.kind === 'LÍMITE' ? <span className="evidence-tag tag-limite">LÍMITE</span> : <EvidenceTag kind={l.kind}/>} {l.text}</li>)}</ul>
+        <p className="body-note">Método: {TREND_METHOD}</p>
+      </div>
+      : <p className="body-note">No se calcula una tendencia: hacen falta al menos tres filas con ambos valores y variación en el eje X.</p>)}
     <p className="body-note">n = {s.n} filas{s.missingRows.length ? `; filas sin uno de los valores (no imputadas): ${s.missingRows.slice(0, 12).join(', ')}${s.missingRows.length > 12 ? '…' : ''}` : ''}. Archivo <code>{s.source.archivo}</code> · sha256 <code>{s.source.sha256.slice(0, 12)}…</code> · licencia {s.source.licencia ?? 'no reportada'} · <a href={psiUrl(table.psiId)} target="_blank" rel="noreferrer">página PSI ↗</a>.</p>
-    <p className="body-note">Nombres y unidades tal como los publica la tabla de PSI, que no muestra subíndices ni superíndices. Cada punto es una fila: PYROS no ajusta curvas ni promedia.{unplottable.length ? ` Sin graficar porque la fuente mezcla números con otros símbolos («�», «~»): ${unplottable.map(label).join(', ')}.` : ''}</p>
+    <p className="body-note">Nombres y unidades tal como los publica la tabla de PSI, que no muestra subíndices ni superíndices. Cada punto es una fila: PYROS no ajusta curvas ni promedia, salvo la tendencia lineal que se pide con la casilla.{unplottable.length ? ` Sin graficar porque la fuente mezcla números con otros símbolos («�», «~»): ${unplottable.map(label).join(', ')}.` : ''}</p>
   </div>;
 }
 
