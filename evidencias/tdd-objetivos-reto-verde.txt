@@ -1,0 +1,27 @@
+✔ RF-45 · el CSV conserva la cabecera original con unidades, deja vacío lo ausente y escapa comas, comillas y saltos (1.6798ms)
+✔ RF-45 · el CSV neutraliza fórmulas en celdas de texto, pero no altera los números negativos (0.2399ms)
+✔ RF-45 · la tabla real de PSI-69 se exporta con todas sus filas y columnas (0.9107ms)
+✔ RF-45 · el JSON lleva la procedencia verificable (DOI, licencia, PSI, SHA-256) y los datos sin cambios (2.843ms)
+✔ RF-45 · el nombre del archivo es seguro y dice de qué tabla sale (0.6216ms)
+✔ RF-46 · los perfiles cubren los cinco hábitats del reto y toman su atmósfera de los escenarios con fuente o SUPUESTO (35.7982ms)
+✔ RF-46 · ordena las 19 investigaciones de forma determinista, con desglose que suma la puntuación (5.1113ms)
+✔ RF-46 · los rangos de O₂ y presión salen de columnas numéricas de las tablas, convertidos a % y kPa (0.4298ms)
+✔ RF-46 · en la base lunar puntúan las investigaciones que ensayaron 30 % de O₂ o más y 70,3 kPa (1.6756ms)
+✔ RF-46 · la gravedad parcial no se puntúa: PSI no tiene datos y el desglose lo dice (4.5819ms)
+✔ RF-46 · cada criterio declara su origen y peso, y la subárea de PSI distingue la seguridad contra incendios (1.1799ms)
+✔ RF-10 · los escenarios versionados resuelven sus fuentes y declaran cada supuesto (1.42ms)
+✔ RF-12 · misma entrada, mismo orden y mismo desglose (2.1382ms)
+✔ RF-12 · una variable ausente no se imputa: reduce la cobertura y queda marcada (0.353ms)
+✔ RF-12 · el desglose usa los valores normalizados publicados y sus unidades (0.3524ms)
+✔ RF-12 · un peso cero elimina la variable del cálculo; pesos inválidos se rechazan (0.9021ms)
+✔ RF-12 · sin datos de gravedad parcial, Luna y Marte no se extrapolan desde microgravedad (0.8065ms)
+✔ RF-12 · la similitud está acotada en [0, 1], nunca es NaN y el resultado se rotula como RANKING (0.6927ms)
+✔ RF-44 · la atmósfera de exploración lunar usa las cotas publicadas en el reto oficial (O₂ ≥ 30 %, ≤ 10,2 psi) (3.4822ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 466.7954

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, type Item, type Metrics, type Quota, type Thresholds } from '../api';
-import { downloadText } from './useScientistChat';
+import { downloadText } from '../download';
 import type { ServerVM } from './useServer';
 
 const message = (e: unknown, fallback: string) => e instanceof ApiError ? e.message : fallback;

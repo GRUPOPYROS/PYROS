@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Catalog, Measurement } from '../data/schema';
+import { downloadText } from './download';
 import { EvidenceTag } from './EvidenceTag';
 import { useExplorer } from './viewmodels/useExplorer';
 
@@ -9,12 +10,6 @@ const relationClass = {igual: 'same', difiere: 'different', faltante: 'incomplet
 const cell = (m: Measurement | null) => !m ? '—' : m.value === null ? 'no reportado' : `${m.value} ${m.unit}`;
 const distinct = (xs: string[]) => [...new Set(xs)].sort();
 
-function download(text: string) {
-  const url = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
-  const a = document.createElement('a');
-  a.href = url; a.download = 'pyros-cuaderno.json'; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
-}
 
 /** Explorador de corridas, comparación de 2–6 y cuaderno de investigación (RF-09, RF-13). */
 /** `program` (desde el inicio, #explorar/FLEX) abre el explorador filtrado por la investigación del catálogo de ese programa. */
@@ -77,7 +72,7 @@ export function ExplorerView({catalog, program = ''}: {catalog: Catalog; program
       {citable.length > 0 && <fieldset className="cites"><legend>Citas</legend>{citable.map(id => <label className="check" key={id}>
         <input type="checkbox" checked={cites.includes(id)} onChange={() => setCites(c => c.includes(id) ? c.filter(x => x !== id) : [...c, id])}/> {sources.get(id)?.title} · {sources.get(id)?.locator}</label>)}</fieldset>}
       <div className="row-actions"><button className="btn primary" onClick={save}>Guardar sesión</button>
-        <button className="btn quiet" disabled={!vm.sessions.length} onClick={() => download(vm.exportJson())}>Exportar JSON</button></div>
+        <button className="btn quiet" disabled={!vm.sessions.length} onClick={() => downloadText('pyros-cuaderno.json', vm.exportJson(), 'application/json')}>Exportar JSON</button></div>
       {vm.notice && <p className="notice" role="status">{vm.notice}</p>}
       <ul className="session-list">{vm.sessions.map(s => <li key={s.key}>
         <div><strong>{s.title}</strong> <small>{new Date(s.savedAt).toLocaleString('es-EC')} · {s.kind === 'scenario' ? 'escenario' : s.runIds.join(', ')}</small>{s.note && <p>{s.note}</p>}</div>

@@ -28,7 +28,7 @@ La historia de la v1.0 (gobernanza, catálogo y MCP, laboratorio y jurado, integ
 
 ## Qué no se verificó
 
-- **Rama por defecto.** Sigue siendo `ci/entrega-hackaton`: la cuenta del agente no tiene permiso de administración. Paula debe cambiarla a `main` en la configuración del repositorio; `ci/entrega-hackaton` ya está fusionada en `main`.
+- **Rama por defecto.** Es `main` desde el 7 de diciembre de 2026. El agente la cambió cuando el equipo le dio permiso de administración; `ci/entrega-hackaton` ya estaba fusionada en `main`.
 
 - **Docker.** `docker compose build` no se pudo ejecutar en el equipo de la entrega: el daemon respondió con error 500 y la composición exige variables de entorno ([salida](../evidencias/final-docker.txt)).
 - **Dispositivos reales.** Tableta y móvil se probaron con emulación de viewport en Chromium; no hubo prueba en un dispositivo físico ni con lector de pantalla.

@@ -932,3 +932,27 @@ Verificación: lint y build correctos; 188/188 pruebas unitarias. Inicio y Centr
 **Inspección del agente.** Chat probado en el navegador integrado a ancho de escritorio y emulado a 390 px: comparación del par, magnitud máxima, abstención, sugerencias en una fila desplazable y foco que vuelve al botón con Escape. No hubo prueba en dispositivo físico ni con lector de pantalla real.
 
 **Revisión humana.** Pendiente: revisión cruzada de Paula o Sebastián.
+
+## 2026-12-07 · Claude Code · Objetivos del reto: hábitats, datos para modelado y atmósfera lunar (RF-44 a RF-46, rama `feat/objetivos-reto`)
+
+**Instrucción.** Sebastián pidió saber qué faltaba frente al reto de la NASA y, tras el análisis, «Sí, hazlos». Después dio permiso de administración al agente y le pidió hacer lo que antes no podía.
+
+**Fuente.** El agente leyó la página oficial del reto en el navegador integrado: la herramienta de descarga falló por el certificado TLS y la URL larga del registro daba 404; la vigente es `/2026/challenges/flame-in-freefall/`.
+
+**Decisiones.**
+
+- **RF-44 · Atmósfera lunar.** La página oficial publica las cotas de la atmósfera prevista en la base lunar y los rovers: O₂ de 30 % o más y presión de 10,2 psi o menos. `LUNA-EXPLORACION` pasa de un SUPUESTO tomado de una referencia no verificada (34 % y 56,5 kPa, por debajo del mínimo de 60 kPa del motor) a esas cotas con fuente: 30 % y 70,3 kPa. Marte las reutiliza como SUPUESTO.
+- **RF-45 · Datos para modelado.** «Datos PSI» descarga cada tabla ingerida en CSV y en JSON. El CSV conserva la cabecera original y neutraliza las celdas de texto que empiezan por `=`, `+`, `-` o `@`. El JSON lleva DOI, licencia, URL y SHA-256. Las tablas se cargan solo al pulsar, sin peso extra en la vista.
+- **RF-46 · Relevancia por hábitat.** Análisis SI ordena las 19 investigaciones para nave y estación, base lunar y rover presurizado, y base marciana. Seis criterios con peso y origen declarados forman la puntuación. Los rangos de O₂ y presión salen solo de columnas numéricas revisadas a mano (`ATMOSPHERE_COLUMNS`). La gravedad parcial no puntúa porque PSI no tiene datos. Se etiqueta `RANKING`, no riesgo.
+- **Simplificación.** La descarga de archivos vivía repetida en `ExplorerView` y `useScientistChat`; pasa a `src/frontend/download.ts`.
+- **Rama por defecto.** Con el permiso de administración, `main` pasa a ser la rama por defecto del repositorio.
+
+**Comprobaciones (ejecución automatizada).**
+
+- TDD: rojo en `evidencias/tdd-luna-reto-rojo.txt` y `evidencias/tdd-objetivos-reto-rojo.txt`; verde en `evidencias/tdd-objetivos-reto-verde.txt` (19/19).
+- `npm run lint` y `tsc --noEmit` limpios; `npm test` 219/219; `npm run build` correcto.
+- E2E en escritorio y tableta: 73 pasadas y 3 omitidas a propósito, en el puerto 4175 con una configuración temporal no versionada.
+
+**Errores detectados.** Un heredoc volvió a perder una barra invertida, esta vez en un script de demostración fuera del repositorio; se reescribió sin barras. El primer intento de cambiar la rama por defecto falló (404) porque la cuenta aún no tenía permiso de administración.
+
+**Revisión humana.** Pendiente: revisión cruzada de Paula o Sebastián.

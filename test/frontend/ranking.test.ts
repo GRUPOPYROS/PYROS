@@ -83,3 +83,23 @@ test('RF-12 · la similitud está acotada en [0, 1], nunca es NaN y el resultado
   }
   assert.deepEqual([...RANKING_VARIABLES], ['oxygen', 'pressure', 'flow', 'gravity']);
 });
+
+test('RF-44 · la atmósfera de exploración lunar usa las cotas publicadas en el reto oficial (O₂ ≥ 30 %, ≤ 10,2 psi)', async () => {
+  const {ENGINE_LIMITS} = await import('../../src/sim-engine/model.ts');
+  const luna = scenario('LUNA-EXPLORACION');
+  const reto = set.sources.find(s => s.id === 'SPACEAPPS-2026-FLAME')!;
+  assert.deepEqual([luna.oxygen.value, luna.oxygen.unit, luna.oxygen.sourceId, luna.oxygen.assumption], [30, '%', 'SPACEAPPS-2026-FLAME', false]);
+  // 10,2 psi × 6,894757 kPa/psi = 70,33 kPa: se conserva la conversión y la cifra original en el extracto.
+  assert.deepEqual([luna.pressure.value, luna.pressure.unit, luna.pressure.sourceId, luna.pressure.assumption], [70.3, 'kPa', 'SPACEAPPS-2026-FLAME', false]);
+  assert.match(reto.excerpt, /30 %/);
+  assert.match(reto.excerpt, /10,2 psi/);
+  assert.match(reto.locator, /POTENTIAL CONSIDERATIONS/);
+  assert.doesNotMatch(luna.description, /Ferkul|PENDIENTE/);
+  // Marte no tiene cifra publicada: sigue siendo SUPUESTO, aunque reutilice los valores lunares.
+  assert.equal(scenario('MARTE-HABITAT').oxygen.assumption, true);
+  assert.equal(scenario('MARTE-HABITAT').oxygen.sourceId, null);
+  for (const s of set.scenarios) {
+    assert.ok(s.pressure.value >= ENGINE_LIMITS.pressure.min && s.pressure.value <= ENGINE_LIMITS.pressure.max, `${s.id}: presión dentro del contrato del motor`);
+    assert.ok(s.oxygen.value >= ENGINE_LIMITS.oxygen.min && s.oxygen.value <= ENGINE_LIMITS.oxygen.max, `${s.id}: O₂ dentro del contrato del motor`);
+  }
+});
