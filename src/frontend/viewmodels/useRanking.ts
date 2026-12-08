@@ -1,15 +1,16 @@
 import { useMemo, useState } from 'react';
 import { DEFAULT_WEIGHTS, rankRuns, type RankingVariable, type Weights } from '../../data/ranking';
 import type { Catalog, ScenarioSet } from '../../data/schema';
-import { editScenarioParam, type ScenarioKey } from './ranking.logic';
+import { editScenarioParam, type ScenarioKey, type ScenarioSnapshot } from './ranking.logic';
 import { createSession } from '../../data/sessions';
 import { saveSessionRecord } from '../notebook';
 
 /** ViewModel del ranking: escenario elegido (copia editable), pesos y resultado derivado. */
-export function useRanking(catalog: Catalog, set: ScenarioSet) {
-  const [scenarioId, setScenarioId] = useState(set.scenarios[0].id);
-  const [scenario, setScenario] = useState(set.scenarios[0]);
-  const [weights, setWeights] = useState<Weights>(DEFAULT_WEIGHTS);
+export function useRanking(catalog: Catalog, set: ScenarioSet, snapshot: ScenarioSnapshot | null) {
+  const initial = snapshot?.scenario ?? set.scenarios[0];
+  const [scenarioId, setScenarioId] = useState(initial.id);
+  const [scenario, setScenario] = useState(initial);
+  const [weights, setWeights] = useState<Weights>(snapshot?.weights ?? DEFAULT_WEIGHTS);
   const [error, setError] = useState('');
   const ranked = useMemo(() => {
     try { return rankRuns(catalog, scenario, weights); } catch (e) { return e instanceof Error ? e : new Error(String(e)); }
@@ -26,7 +27,7 @@ export function useRanking(catalog: Catalog, set: ScenarioSet) {
   const setWeight = (key: RankingVariable, value: number) => setWeights(w => ({...w, [key]: value}));
   const resetScenario = () => selectScenario(scenarioId);
   const resetWeights = () => setWeights(DEFAULT_WEIGHTS);
-  const [saved, setSaved] = useState('');
+  const [saved, setSaved] = useState(snapshot ? 'Escenario recuperado del cuaderno.' : '');
   async function saveToNotebook(note: string) {
     try {
       const top = ranked instanceof Error ? [] : ranked.slice(0, 3).map(r => r.runId);

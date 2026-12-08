@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { RANKING_VARIABLES, type RankedRun, type RankingVariable } from '../data/ranking';
 import type { Catalog, ScenarioSet } from '../data/schema';
 import { EvidenceTag } from './EvidenceTag';
-import { scenarioParamKind, type ScenarioKey } from './viewmodels/ranking.logic';
+import { scenarioParamKind, type ScenarioKey, type ScenarioSnapshot } from './viewmodels/ranking.logic';
 import { useRanking } from './viewmodels/useRanking';
 import { RecommendationPanel } from './RecommendationPanel';
 import type { ServerVM } from './viewmodels/useServer';
@@ -29,10 +29,12 @@ function Breakdown({result}: {result: RankedRun}) {
 }
 
 /** Vista de escenarios de misión y ranking explicable (RF-10, RF-11, RF-12). */
-export function RankingView({catalog, set, server = null}: {catalog: Catalog; set: ScenarioSet; server?: ServerVM | null}) {
-  const vm = useRanking(catalog, set);
+export function RankingView({catalog, set, server = null, snapshot = null}: {
+  catalog: Catalog; set: ScenarioSet; server?: ServerVM | null; snapshot?: ScenarioSnapshot | null;
+}) {
+  const vm = useRanking(catalog, set, snapshot);
   const [open, setOpen] = useState<string | null>(null);
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(snapshot?.note ?? '');
   const titles = new Map(catalog.runs.map(r => [r.id, r.title]));
   const sourceTitle = (id: string | null) => vm.sources.find(s => s.id === id);
   return <main id="main" className="wrap ranking">

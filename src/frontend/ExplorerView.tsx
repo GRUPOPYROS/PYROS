@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Catalog, Measurement } from '../data/schema';
+import type { ResearchSession } from '../data/sessions';
 import { downloadText } from './download';
 import { EvidenceTag } from './EvidenceTag';
 import { useExplorer } from './viewmodels/useExplorer';
@@ -13,11 +14,14 @@ const distinct = (xs: string[]) => [...new Set(xs)].sort();
 
 /** Explorador de corridas, comparación de 2–6 y cuaderno de investigación (RF-09, RF-13). */
 /** `program` (desde el inicio, #explorar/FLEX) abre el explorador filtrado por la investigación del catálogo de ese programa. */
-export function ExplorerView({catalog, program = ''}: {catalog: Catalog; program?: string}) {
+export function ExplorerView({catalog, program = '', onRestoreScenario}: {
+  catalog: Catalog; program?: string; onRestoreScenario: (session: ResearchSession) => boolean;
+}) {
   const vm = useExplorer(catalog, {investigation: catalog.investigations.find(i => i.program.toUpperCase() === program)?.id ?? ''});
   const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
   const [cites, setCites] = useState<string[]>([]);
+  const [restoreError, setRestoreError] = useState('');
   const runs = new Map(catalog.runs.map(r => [r.id, r]));
   const sources = new Map(catalog.sources.map(s => [s.id, s]));
   const citable = [...new Set(vm.selected.flatMap(id => runs.get(id)!.measurements.map(m => m.sourceId)))];
@@ -74,9 +78,14 @@ export function ExplorerView({catalog, program = ''}: {catalog: Catalog; program
       <div className="row-actions"><button className="btn primary" onClick={save}>Guardar sesión</button>
         <button className="btn quiet" disabled={!vm.sessions.length} onClick={() => downloadText('pyros-cuaderno.json', vm.exportJson(), 'application/json')}>Exportar JSON</button></div>
       {vm.notice && <p className="notice" role="status">{vm.notice}</p>}
+      {restoreError && <p className="notice" role="alert">{restoreError}</p>}
       <ul className="session-list">{vm.sessions.map(s => <li key={s.key}>
         <div><strong>{s.title}</strong> <small>{new Date(s.savedAt).toLocaleString('es-EC')} · {s.kind === 'scenario' ? 'escenario' : s.runIds.join(', ')}</small>{s.note && <p>{s.note}</p>}</div>
-        <div className="row-actions">{s.kind === 'explorer' && <button className="btn quiet" onClick={() => vm.restore(s)}>Recuperar</button>}
+        <div className="row-actions">{s.kind === 'explorer'
+          ? <button className="btn quiet" onClick={() => { setRestoreError(''); vm.restore(s); }}>Recuperar</button>
+          : <button className="btn quiet" onClick={() => {
+            if (!onRestoreScenario(s)) setRestoreError('No se pudo abrir «' + s.title + '». Sus datos o su plantilla no son compatibles.');
+          }}>Abrir escenario</button>}
           <button className="btn quiet" aria-label={'Borrar ' + s.title} onClick={() => vm.remove(s.key)}>Borrar</button></div>
       </li>)}</ul>
     </section>
