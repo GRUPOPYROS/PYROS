@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
 import type { Item, PublicUser } from '../../src/frontend/api';
 
+// El servidor estático de Playwright no permite GIS. Este caso usa un script sintético interceptado.
+test.use({bypassCSP: true});
+
 test('RF-55 · de Google al cuaderno de la cuenta con consentimiento', async ({page}) => {
   const name = 'Ana Prueba';
   let user: PublicUser | null = null;
