@@ -1,0 +1,45 @@
+
+> pyros-microgravity-lab@2.1.0 test:e2e
+> playwright test test/e2e/cuenta.spec.ts test/e2e/pendientes.spec.ts test/e2e/pitch.spec.ts --project=escritorio --timeout=12000
+
+
+Running 3 tests using 1 worker
+
+(node:15900) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [escritorio] › test\e2e\cuenta.spec.ts:7:1 › RF-55 · de Google al cuaderno de la cuenta con consentimiento (3.5s)
+  ok 2 [escritorio] › test\e2e\pendientes.spec.ts:4:1 › RF-26 · sin GOOGLE_CLIENT_ID, Cuenta lo explica sin botón de Google y PYROS sigue funcionando sin cuenta (873ms)
+  x  3 [escritorio] › test\e2e\pitch.spec.ts:3:1 › RF-56 · guía de cinco pasos con teclado, datos, simulación y fuentes (12.1s)
+
+
+  1) [escritorio] › test\e2e\pitch.spec.ts:3:1 › RF-56 · guía de cinco pasos con teclado, datos, simulación y fuentes 
+
+    Test timeout of 12000ms exceeded.
+
+    Error: locator.focus: Test timeout of 12000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Recorrido de 90 segundos' })
+
+
+       5 |   await page.goto('/');
+       6 |   const start = page.getByRole('button', {name: 'Recorrido de 90 segundos'});
+    >  7 |   await start.focus();
+         |               ^
+       8 |   await start.press('Enter');
+       9 |   await expect(page).toHaveURL(/#pitch$/);
+      10 |   const main = page.getByRole('main');
+        at C:\FlutterProjects\Prog.-Asistida-de-Aplicaciones\ProyectoFinal\PYROS-equipo\test\e2e\pitch.spec.ts:7:15
+
+    Error Context: test-results\pitch-RF-56-·-guía-de-cinc-805d3--datos-simulación-y-fuentes-escritorio\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\pitch-RF-56-·-guía-de-cinc-805d3--datos-simulación-y-fuentes-escritorio\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\pitch-RF-56-·-guía-de-cinc-805d3--datos-simulación-y-fuentes-escritorio\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [escritorio] › test\e2e\pitch.spec.ts:3:1 › RF-56 · guía de cinco pasos con teclado, datos, simulación y fuentes 
+  2 passed (18.0s)
