@@ -1162,3 +1162,11 @@ Rama `feat/compartir-comparacion`. Revisor sugerido Sebastián Rosero. La revisi
 Paula pidió ampliar sus aportes y autorizó los commits desde su identidad Git. Codex implementó la descarga de condiciones y observaciones del par actual con valores, unidades, URL y localizador por corrida. Reutilizó el escritor CSV de PSI. Una prueba unitaria cubrió celdas vacías, valores negativos, comillas y texto que una hoja de cálculo podría interpretar como fórmula. Las cinco pruebas de PSI se mantuvieron en verde. Chromium descargó y leyó el CSV con FLEX-006 en A y FLEX-005 en B en ambos tamaños. [Rojo](../evidencias/rf58-rojo.txt) · [Verde](../evidencias/rf58-verde.txt).
 
 Rama `feat/exportar-comparacion`, sobre `feat/compartir-comparacion`. Revisor sugerido Sebastián Rosero. El equipo conserva la revisión humana.
+
+## 2026-12-08 · Paula Gallardo con asistencia de Codex · Recuperación de escenarios (RF-59)
+
+Paula autorizó esta fase y los commits con su identidad Git. Codex retomó el límite documentado de RF-13: un escenario guardado se podía ver y exportar desde el Explorador. La recuperación abre Escenarios con la plantilla, los parámetros, los pesos y la nota de IndexedDB. El ranking usa de nuevo ese estado. La sesión mantiene los supuestos, y la fuente de un dato se conserva cuando coincide con la plantilla vigente.
+
+Las pruebas cubrieron datos guardados incompatibles, valores editados y fuentes. El primer E2E local consultó todos los elementos con rol de estado, incluidos cuatro indicadores de pesos. Al delimitar el aviso de guardado, el recorrido pasó en ambos tamaños. La compilación, lint, 253 pruebas de Node y los seis recorridos nuevos en Chromium pasaron localmente. [Rojo](../evidencias/rf59-rojo.txt) · [Verde](../evidencias/rf59-verde.txt).
+
+Rama `feat/recuperar-escenario`, sobre `feat/exportar-comparacion`. Revisor sugerido Sebastián Rosero.
