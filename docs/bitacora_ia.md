@@ -1113,3 +1113,14 @@ Verificación: lint y build correctos; 188/188 pruebas unitarias. Inicio y Centr
 - La expresión `materiales?` exigía «materiale». Se corrigió a `material(es)?`.
 
 **Revisión humana.** Pendiente: revisión cruzada de Paula o Sebastián, y probar Análisis SI y el chat en una tableta física.
+
+**Integración y release (ejecución del agente, 2026-12-08).**
+- **Instrucción.** Sebastián respondió «Sí, fusiona y publica» a la pregunta de fusionar el PR #34 y publicar v2.1 con la CI en verde.
+- **CI.** El check `verificar` pasó sobre el último commit de la rama, `cc89c21` (run 48011392352).
+- **Revisión.** El agente publicó su revisión como comentario propio en el PR #34, sin aprobar a nombre de Paula ni de Sebastián.
+- **Merge.** El agente fusionó con `gh pr merge 34 --merge --delete-branch`; el commit de merge es `3e5ad4f`.
+- **Paquete.** El agente actualizó `main` local con avance rápido, ejecutó `npm run build` y `npm run demo:pack`, y comprimió `build/pyros-v2.1/` en `pyros-v2.1.zip` (2,4 MB).
+- **Release.** El agente publicó el release `v2.1` sobre `3e5ad4f` con ese ZIP.
+  - El primer intento falló con HTTP 422 porque `--target` recibió un SHA abreviado. Se repitió con el SHA completo.
+- **Limpieza.** El agente borró la rama local y remota, detuvo el servidor temporal del puerto 4177 y quitó el worktree temporal.
+- **Autorización.** AGENTS.md, punto 6, del 7 de diciembre de 2026.
