@@ -9,9 +9,12 @@ import { psiChartColumns, psiSeries, psiUrl, scatter, type Ref, type Statement }
 import type { TableRecord } from '../data/psi/ingest';
 import type { Catalog, Measurement, Run, ScenarioSet } from '../data/schema';
 import { DEFAULT_WEIGHTS } from '../data/ranking';
+import { selectionInsights } from '../data/insights';
 import { Chart, type ChartSeries } from './Charts';
 import { EvidenceTag } from './EvidenceTag';
 import { HabitatPanel } from './HabitatPanel';
+import { InsightList } from './Insights';
+import { SafetyPanel } from './SafetyPanel';
 import { RecommendationPanel } from './RecommendationPanel';
 import { ScientistConversation } from './ScientistChat';
 import { useCentro, type CentroVM } from './viewmodels/useCentro';
@@ -243,13 +246,16 @@ export default function CentroView({catalog, scenarios, server, program = ''}: {
         <section className="panel centro-si" aria-labelledby="centro-si"><div className="panel-top"><h2 id="centro-si">Interpretación SI</h2></div>
           <h3 className="centro-sub">Resumen de la selección</h3>
           <Summary items={vm.summary}/>
+          <h3 className="centro-sub">Interpretación sin servidor</h3>
+          <InsightList items={selectionInsights(catalog, vm.runs)} empty="Selecciona al menos dos corridas para interpretar su comparación."/>
           <h3 className="centro-sub">Pregunta sobre estos hallazgos <EvidenceTag kind="INTERPRETACIÓN DE IA"/></h3>
           {server.online ? <ScientistConversation server={server} vm={chat} label="Conversación del Centro SI"
             suggestions={[...(vm.question ? [vm.question] : []), '¿Qué riesgo de incendio hay en la ISS?']}/>
-            : <p className="notice" role="status">{server.checking ? 'Comprobando el servidor de PYROS…' : 'Sin servidor de PYROS: la interpretación con recuperación, modelo abierto propio y verificación no está disponible en esta copia. El resumen anterior es determinista y cita cada fuente; «AI Scientist» ofrece la consulta local.'}</p>}
+            : <p className="notice" role="status">{server.checking ? 'Comprobando el servidor de PYROS…' : 'Sin servidor de PYROS: la interpretación con recuperación, modelo abierto propio y verificación no está disponible en esta copia. El resumen y la interpretación de arriba se calculan en el navegador y citan su base; «AI Scientist» ofrece la consulta local.'}</p>}
           <p className="body-note">La SI interpreta la evidencia recuperada; si no basta, se abstiene y dice qué falta. Una respuesta verificada automáticamente no es una certificación ni una garantía de seguridad.</p>
         </section>
         <HabitatPanel scenarios={scenarios} inventory={inventory} tables={bundledTables}/>
+        <SafetyPanel scenarios={scenarios} inventory={inventory} tables={bundledTables}/>
         <section className="panel" aria-labelledby="centro-tabla"><div className="panel-top"><h2 id="centro-tabla">Valores publicados</h2><EvidenceTag kind="DATO PUBLICADO"/></div><EvidenceTable vm={vm} catalog={catalog}/></section>
         <section className="panel" aria-labelledby="centro-graficas"><div className="panel-top"><h2 id="centro-graficas">Gráficas</h2></div>
           {vm.runs.length ? <><ScatterPanel vm={vm} catalog={catalog}/><D2Panel vm={vm} catalog={catalog}/></> : <p className="body-note">Sin corridas seleccionadas: no hay nada que graficar.</p>}</section>
