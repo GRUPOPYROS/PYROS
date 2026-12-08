@@ -526,7 +526,7 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-
 .pitch-table td,.pitch-table th{text-align:left;padding:10px 14px}
 .pitch-table td{font-family:var(--mono)}
 .pitch-cameras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-block:16px}
-.pitch-cameras .sim-camera header{display:block;padding:8px 12px;font-size:13px}
+.pitch-cameras .sim-camera header{display:block;min-height:0;padding:8px 12px;font-size:13px}
 .pitch-cameras .sim-field{height:clamp(140px,22vw,195px);min-height:0}
 .pitch-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 .pitch-controls span{color:var(--sub);font-size:13px}

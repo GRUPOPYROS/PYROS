@@ -6,7 +6,6 @@ import { EvidenceTag } from './EvidenceTag';
 import { PyroAnswerView, usePyroData } from './PyroChat';
 import { buildRows, comparisonScope, formatReading, type Experiment } from './research';
 import { answerPyro } from './viewmodels/pyroChat.logic';
-import type { Go } from './InicioView';
 
 const steps = [
   {label: 'NASA', title: 'Un dato de la NASA', kind: 'DATO PUBLICADO'},
@@ -35,7 +34,7 @@ function AskPyro({catalog, a, b}: {catalog: Catalog; a: Experiment; b: Experimen
   return <><p className="pitch-question">{question}</p><PyroAnswerView a={answer}/></>;
 }
 
-export default function PitchView({catalog, a, b, go}: {catalog: Catalog; a: Experiment; b: Experiment; go: Go}) {
+export default function PitchView({catalog, a, b}: {catalog: Catalog; a: Experiment; b: Experiment}) {
   const [index, setIndex] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const step = steps[index];
@@ -72,9 +71,9 @@ export default function PitchView({catalog, a, b, go}: {catalog: Catalog; a: Exp
         <p>{comparisonScope(a, b)}</p>
       </>}
       {index === 2 && <>
-        <p>El motor usa las mismas condiciones y el mismo instante para ambas cámaras. Solo cambia la gravedad.</p>
+        <p>El motor usa las mismas condiciones y el mismo instante para ambas cámaras. Solo cambia la gravedad.
+          {' '}<a href="#simulacion" className="text-link">Abrir simulador completo</a>.</p>
         <Cameras/>
-        <button className="btn quiet" onClick={() => go('simulation')}>Abrir simulador completo</button>
       </>}
       {index === 3 && <AskPyro catalog={catalog} a={a} b={b}/>}
       {index === 4 && <>
