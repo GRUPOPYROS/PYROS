@@ -429,3 +429,11 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Entonces veo un dato NASA con su fuente, un par A/B y las dos cámaras del modelo
     Y puedo leer una respuesta de Pyro con su fuente y los límites del modelo
     Y puedo retroceder o empezar de nuevo sin esperar un temporizador
+
+  @RF-57
+  Escenario: RF-57 Compartir un par en su orden original
+    Dado un par A/B visible en el comparador
+    Cuando abro Compartir comparación y envío el enlace
+    Entonces al abrirlo en otro navegador se muestran los mismos registros en el mismo orden
+    Y el enlace no contiene datos de mi cuenta ni del cuaderno
+    Y si el portapapeles no está disponible puedo copiarlo manualmente

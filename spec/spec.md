@@ -202,3 +202,9 @@ Sebastián pidió que Pyro responda mejor. Una batería de 31 preguntas mostró 
 | ID | Criterio verificable | Pruebas |
 | --- | --- | --- |
 | RF-56 | Desde Inicio y el enlace directo `#pitch` se abre una guía de cinco pasos: dato NASA, comparación A/B, simulación de Tierra y microgravedad, respuesta de Pyro con fuente y límites. Usa el catálogo, el motor y Pyro locales. La persona controla el avance por botones o flechas sin límite de tiempo. Cada paso anuncia el progreso y enfoca su título. | `test/e2e/pitch.spec.ts` en escritorio y tablet |
+
+## RF-57 · Compartir una comparación
+
+| ID | Criterio verificable | Pruebas |
+| --- | --- | --- |
+| RF-57 | El comparador genera un enlace que contiene únicamente los identificadores de los registros A y B y conserva su orden. Se puede copiar o seleccionar a mano. Al abrir el enlace, un par válido tiene prioridad sobre el último guardado en el navegador. Un identificador desconocido o un par repetido muestra un aviso y conserva disponible el comparador. Funciona sin cuenta y en la demo estática. | `test/frontend/inicio.test.ts` y `test/e2e/compartir.spec.ts` |
