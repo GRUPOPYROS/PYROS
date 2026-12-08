@@ -56,18 +56,18 @@ export function InicioView({catalog, go}: {catalog: Catalog; go: Go}) {
   const hoverTimer = useRef(0), leaveTimer = useRef(0), quietFocus = useRef(false);
   const sel = cards.find(c => c.id === selected) ?? null;
   const shown = cards.find(c => c.id === preview?.id) ?? null;
-  const {pause} = car;
+  const {pause, viewportRef} = car;
 
   useEffect(() => { pause('detalle', !!selected); }, [selected, pause]);
   useEffect(() => () => { window.clearTimeout(hoverTimer.current); window.clearTimeout(leaveTimer.current); }, []);
   // Pyro calla cuando el carrusel entra en pantalla: su burbuja no tapa las tarjetas ni sus controles (RNF-12).
   useEffect(() => {
-    const el = sectionRef.current;
+    const el = viewportRef.current;
     if (!el) return;
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) quietPyro(); }, {threshold: 0.2});
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [viewportRef]);
   // Al abrir el detalle, el foco pasa al panel y en pantallas pequeñas se desplaza hasta él.
   useEffect(() => {
     const panel = detailRef.current;
@@ -145,11 +145,11 @@ export function InicioView({catalog, go}: {catalog: Catalog; go: Go}) {
   return <main id="main" className="inicio">
     <section className="orbita-hero wrap" aria-labelledby="inicio-titulo">
       <div className="orbita-copy">
+        <p className="home-eyebrow">Laboratorio de combustión espacial</p>
         <h1 id="inicio-titulo" className="orbita-word"><span className="orbita-mark"><span className="orbita-glow" aria-hidden="true"/><BrandMark className="orbita-flame" width={64} height={72}/></span>PYROS</h1>
-        <p className="orbita-lead">Comprende el fuego en el espacio. Explora investigaciones de la NASA y conecta sus hallazgos con la seguridad de las misiones espaciales.</p>
+        <p className="orbita-lead">Explora cómo cambia el fuego cuando cambia la gravedad.</p>
         <div className="orbita-actions">
-          <button className="btn primary" onClick={() => go('centro')}><Icon name="spark"/> Analizar evidencia</button>
-          <button className="btn quiet" onClick={() => go('explorer')}><Icon name="layers"/> Explorar investigaciones</button>
+          <button className="btn primary" onClick={() => go('explorer')}><Icon name="layers"/> Explorar investigaciones</button>
           <button className="btn quiet" onClick={() => go('simulation')}><Icon name="orbit"/> Abrir simulador</button>
         </div>
         <dl className="orbita-facts">
@@ -158,37 +158,28 @@ export function InicioView({catalog, go}: {catalog: Catalog; go: Go}) {
           <div><dt>Investigaciones PSI</dt><dd>{inventory.investigaciones.length}</dd></div>
         </dl>
       </div>
-      <div className="orbita-visual">
-        <svg className="orbita-rings" viewBox="0 0 400 400" aria-hidden="true">
-          <circle cx="200" cy="200" r="196"/><circle cx="200" cy="200" r="150" className="dash"/><circle cx="200" cy="200" r="104"/>
-          <circle cx="396" cy="200" r="4" className="node a"/><circle cx="94" cy="306" r="3.5" className="node b"/><circle cx="200" cy="96" r="3" className="node"/>
-        </svg>
-        <div className="orbita-screen"><img src="./media/flame-design.png" alt="Llama esférica con puntos brillantes de hollín en el experimento Flame Design de la ISS."/></div>
-        <a href={heroSource} target="_blank" rel="noreferrer">Flame Design · ISS, 2020 · NASA <Icon name="out" size={11}/></a>
-      </div>
+
     </section>
 
     <div className="research-steps wrap" aria-label="Cómo usar PYROS"><p><strong>01 · Explora</strong><span>Encuentra estudios y consulta sus fuentes.</span></p><p><strong>02 · Compara</strong><span>Revisa condiciones y resultados publicados.</span></p><p><strong>03 · Interpreta</strong><span>Obtén hallazgos con citas y límites claros.</span></p></div>
-    <section ref={sectionRef} className={'programas wrap' + (sel ? ' has-detail' : '')} aria-labelledby="programas-titulo" aria-roledescription="carrusel" onKeyDown={onKey} onPointerDown={quietPyro} onFocus={quietPyro}>
+    <section ref={sectionRef} className={'programas wrap' + (sel ? ' has-detail' : '')} aria-labelledby="programas-titulo" aria-roledescription="carrusel" onKeyDown={onKey} onPointerDown={() => {quietPyro(); closePreview();}} onWheel={closePreview} onFocus={quietPyro}>
       <div className="programas-head">
         <div>
-          <h2 id="programas-titulo">Programas de combustión de la NASA</h2>
+          <h2 id="programas-titulo">Datos de combustión</h2>
           <p><EvidenceTag kind="DATO PUBLICADO"/> {cards.length} programas del inventario PSI. Cada tarjeta dice si sus corridas ya están en PYROS.</p>
         </div>
-        <div className="programas-ctrl" role="group" aria-label="Controles del carrusel">
-          <button className="icon-only" aria-label="Programa anterior" onClick={() => car.step(-1)}><Icon name="prev"/></button>
-          {!car.reduced && <button className="btn quiet" aria-label={car.userPaused ? 'Reanudar el carrusel' : 'Pausar el carrusel'} onClick={car.toggleUser}>{car.userPaused ? <><Icon name="play" size={13}/>Reanudar</> : <><Icon name="pause"/>Pausar</>}</button>}
-          <button className="icon-only" aria-label="Programa siguiente" onClick={() => car.step(1)}><Icon name="next"/></button>
-        </div>
+        <button className="text-link" onClick={() => go('datos')}>Ver catálogo <Icon name="arrow"/></button>
       </div>
       <div ref={regionRef} className="programas-region" data-estado={car.running ? 'en-marcha' : 'en-pausa'}>
+        <button className="carousel-side prev" aria-label="Programa anterior" onClick={() => car.step(-1)}><Icon name="prev"/></button>
+        <button className="carousel-side next" aria-label="Programa siguiente" onClick={() => car.step(1)}><Icon name="next"/></button>
         <div ref={car.viewportRef} className="programas-viewport" {...car.viewportEvents}>
           <ul ref={car.trackRef} className="programas-track" onTransitionEnd={car.onTransitionEnd} onClick={onTrackClick}>
             {cards.map(c => <li key={c.id}>
               <button type="button" className={'prog-card' + (selected === c.id ? ' is-selected' : '')} data-programa={c.id}
                 aria-expanded={selected === c.id} aria-controls={selected === c.id ? 'programa-detalle' : undefined}
                 aria-describedby={preview?.id === c.id ? 'programa-preview' : undefined}
-                onClick={() => select(c.id)} onPointerEnter={e => hoverIn(e, c.id)} onPointerLeave={hoverOut}
+                onClick={() => { if (!car.suppressClick()) select(c.id); }} onPointerEnter={e => hoverIn(e, c.id)} onPointerLeave={hoverOut}
                 onFocus={e => focusIn(e, c.id)} onBlur={focusOut}><CardBody c={c}/></button>
             </li>)}
             {cards.map(c => <li key={'clon-' + c.id} className="is-clone" data-programa={c.id} aria-hidden="true" inert><div className="prog-card"><CardBody c={c}/></div></li>)}
@@ -236,15 +227,23 @@ export function InicioView({catalog, go}: {catalog: Catalog; go: Go}) {
     <section className="orbita-modulos wrap" aria-labelledby="modulos-titulo">
       <h2 id="modulos-titulo">De la investigación a la comprensión</h2>
       <div className="modulos-grid">
-        <article className="panel modulo">
-          <div className="modulo-visual lab" aria-hidden="true">
-            <div className="cam a"><BrandMark width={30} height={34}/><span>1 g</span></div>
-            <div className="cam b"><span className="sphere"/><span>µg</span></div>
+        <article className="panel modulo laboratory-feature">
+          <div className="laboratory-copy">
+            <EvidenceTag kind="RESULTADO DEL MODELO"/>
+            <h3>Laboratorio de simulación</h3>
+            <p>Una misma llama. Distintas condiciones. Explora la gravedad y la atmósfera con dos cámaras sincronizadas o entra al laboratorio 3D.</p>
+            <div className="lab-environments" aria-label="Entornos del simulador"><span>Tierra</span><span>ISS</span><span>Luna</span><span>Marte</span></div>
+            <div className="row-actions"><button className="btn primary" onClick={() => go('simulation', {view3d: true})}>Abrir el laboratorio 3D <Icon name="arrow" size={15}/></button><button className="text-link" onClick={() => go('simulation')}>Cámaras 2D</button></div>
+            <p className="lab-caption">Modelo educativo · advección y difusión. Fotografía NASA con partículas animadas ilustrativas; no representan mediciones.</p>
           </div>
-          <EvidenceTag kind="RESULTADO DEL MODELO"/>
-          <h3>Laboratorio de simulación</h3>
-          <p>Dos cámaras con escala y reloj comunes, y un laboratorio 3D en la Tierra, la Luna y Marte. Es un modelo educativo de advección y difusión.</p>
-          <div className="row-actions"><button className="btn primary" onClick={() => go('simulation', {view3d: true})}>Abrir el laboratorio 3D <Icon name="arrow" size={15}/></button><button className="text-link" onClick={() => go('simulation')}>Cámaras 2D</button></div>
+      <div className="orbita-visual lab-orbit">
+        <svg className="orbita-rings" viewBox="0 0 400 400" aria-hidden="true">
+          <circle cx="200" cy="200" r="196"/><circle cx="200" cy="200" r="150" className="dash"/><circle cx="200" cy="200" r="104"/>
+          <circle cx="396" cy="200" r="4" className="node a"/><circle cx="94" cy="306" r="3.5" className="node b"/><circle cx="200" cy="96" r="3" className="node"/>
+        </svg>
+        <div className="orbita-screen"><img src="./media/flame-design.png" alt="Llama esférica con puntos brillantes de hollín en el experimento Flame Design de la ISS."/><span className="orbita-particles" aria-hidden="true">{Array.from({length: 36}, (_, i) => <i key={i} style={{left: `${18 + (i * 17 % 65)}%`, top: `${25 + (i * 23 % 53)}%`, animationDelay: `${-i * .37}s`, animationDuration: `${3 + i % 5}s`}}/>)}</span></div>
+        <a href={heroSource} target="_blank" rel="noreferrer">Flame Design · ISS, 2020 · NASA <Icon name="out" size={11}/></a>
+      </div>
         </article>
         <article className="panel modulo">
           <svg className="modulo-visual rings" viewBox="0 0 200 120" aria-hidden="true">

@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { parseCatalog, parseScenarioSet } from '../../src/data/schema.ts';
 import { NX, NY, SOURCE_Y } from '../../src/sim-engine/model.ts';
 import { sceneFromRun, sceneFromScenario } from '../../src/sim-engine/scene3d.logic.ts';
-import { VESSEL, burnClock, dropletBurn, emissionColor, flameAnchorX, flameExtent, flamePalette, flowDuct, labEquipment, labViews, videoCamera, volumeBox } from '../../src/sim-engine/lab3d.logic.ts';
+import { frameDelta, VESSEL, burnClock, dropletBurn, emissionColor, flameAnchorX, flameExtent, flamePalette, flowDuct, labEquipment, labViews, videoCamera, volumeBox } from '../../src/sim-engine/lab3d.logic.ts';
 
 const read = async (p: string) => JSON.parse(await readFile(new URL(p, import.meta.url), 'utf8'));
 const catalog = parseCatalog(await read('../../src/data/catalog.v2.json'));
@@ -144,4 +144,10 @@ test('RF-31 · «Cámara de vídeo» sale del objetivo de la cámara dibujada y 
   assert.equal(gota.video.exposure, gota.recipiente.exposure);
   const tejido = labViews(sceneFromRun(run('SAFFIRE-V-2')), run('SAFFIRE-V-2'));
   assert.ok(tejido.video.exposure < tejido.recipiente.exposure);
+});
+
+test('RNF-15 · el reloj 3D nunca retrocede por una marca RAF anterior a WebGL', () => {
+  assert.equal(frameDelta(100, 180), 0);
+  assert.equal(frameDelta(200, 180), 0.02);
+  assert.equal(frameDelta(5000, 180), 0.1);
 });
