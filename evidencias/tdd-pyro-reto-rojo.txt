@@ -1,0 +1,47 @@
+✔ RF-43 · panorama: cuenta corridas, programas, investigaciones y tablas, cada dato con su fuente (943.99ms)
+✔ RF-43 · lista los 12 programas y las 6 corridas cuando se pide (50.8968ms)
+✔ RF-43 · «¿qué pasó en la comparación?» describe la pareja del comparador: qué cambió y qué se observó, con unidades (12.1038ms)
+✔ RF-43 · compara corridas nombradas en la pregunta y avisa cuando cambian varias condiciones (200.5753ms)
+✔ RF-43 · sin pareja ni corridas nombradas, la comparación pide elegirlas (2.6557ms)
+✔ RF-43 · máximo y mínimo de una magnitud publicada entre las corridas que la reportan (4.8414ms)
+✔ RF-43 · responde sobre una investigación PSI y las estadísticas de su tabla ingerida (8.093ms)
+✔ RF-43 · seguimiento: recuerda las entidades de la respuesta anterior (4.7741ms)
+✔ RF-43 · se abstiene ante causas, hipótesis, riesgo o magnitudes sin fuente y dice qué falta (3.0474ms)
+✔ RF-43 · saludo y entradas inválidas (0.4072ms)
+✔ RF-43 · las sugerencias responden con datos y ninguna respuesta reinterpreta (4.0362ms)
+✔ RF-43 · una magnitud sin corrida nombrada lista su valor en cada corrida, aunque haya memoria (2.3646ms)
+✔ RF-43 · un tema busca literalmente en títulos, subáreas y objetivos publicados de PSI (0.7681ms)
+✔ RF-43 · «¿qué es…?» de un programa incluye el objetivo publicado de sus investigaciones (1.2158ms)
+✔ RF-43 · las filas declaradas por PSI cuentan la cabecera y se distinguen de las filas ingeridas (5.6468ms)
+✖ RF-49 · la comparación añade una interpretación etiquetada, prudente y con advertencia (4.6822ms)
+✖ RF-49 · «¿qué investigaciones sirven para la base lunar?» ordena la evidencia y señala el vacío de sólidos (1.5123ms)
+✖ RF-47 · «¿qué investigación sirve para detectar humo?» responde con los vínculos del reto y la clasificación PYROS aparte (0.9867ms)
+✖ RF-48 · «¿qué aplicaciones hay en la Tierra?» cita las tres del reto sin inventar vínculos (1.3382ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 15
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1707.6408
+✖ failing tests:
+✖ RF-49 · la comparación añade una interpretación etiquetada, prudente y con advertencia (4.6822ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+    actual: false,
+    expected: true,
+✖ RF-49 · «¿qué investigaciones sirven para la base lunar?» ordena la evidencia y señala el vacío de sólidos (1.5123ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+    actual: 'abstencion',
+    expected: 'respuesta',
+✖ RF-47 · «¿qué investigación sirve para detectar humo?» responde con los vínculos del reto y la clasificación PYROS aparte (0.9867ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+    actual: 'abstencion',
+    expected: 'respuesta',
+✖ RF-48 · «¿qué aplicaciones hay en la Tierra?» cita las tres del reto sin inventar vínculos (1.3382ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+    actual: 'abstencion',
+    expected: 'respuesta',

@@ -1,0 +1,38 @@
+✔ RF-49 · el método se declara: reglas en el navegador, sin modelo (1.6856ms)
+✔ RF-49 · con una sola condición cambiada describe una covariación entre dos ensayos, no una causa (2.8891ms)
+✔ RF-49 · con varias condiciones o campañas distintas no atribuye la diferencia a ninguna (0.5567ms)
+✔ RF-49 · la selección se interpreta por grupos comparables y, sin ellos, con todas sus corridas (1.8692ms)
+✔ RF-49 · hábitat lunar: tablas que cubren 30 % de O₂ y vacío de sólidos, con gravedad parcial sin datos (48.6705ms)
+✔ RF-49 · en microgravedad no habla de gravedad parcial y avisa si el O₂ del hábitat es un SUPUESTO (2.269ms)
+✔ RF-43 · panorama: cuenta corridas, programas, investigaciones y tablas, cada dato con su fuente (1011.7553ms)
+✔ RF-43 · lista los 12 programas y las 6 corridas cuando se pide (44.0801ms)
+✔ RF-43 · «¿qué pasó en la comparación?» describe la pareja del comparador: qué cambió y qué se observó, con unidades (6.2522ms)
+✔ RF-43 · compara corridas nombradas en la pregunta y avisa cuando cambian varias condiciones (139.1648ms)
+✔ RF-43 · sin pareja ni corridas nombradas, la comparación pide elegirlas (2.1398ms)
+✔ RF-43 · máximo y mínimo de una magnitud publicada entre las corridas que la reportan (4.001ms)
+✔ RF-43 · responde sobre una investigación PSI y las estadísticas de su tabla ingerida (6.3806ms)
+✔ RF-43 · seguimiento: recuerda las entidades de la respuesta anterior (6.8744ms)
+✔ RF-43 · se abstiene ante causas, hipótesis, riesgo o magnitudes sin fuente y dice qué falta (3.7614ms)
+✔ RF-43 · saludo y entradas inválidas (0.5068ms)
+✔ RF-43 · las sugerencias responden con datos y ninguna respuesta reinterpreta (5.669ms)
+✔ RF-43 · una magnitud sin corrida nombrada lista su valor en cada corrida, aunque haya memoria (4.5357ms)
+✔ RF-43 · un tema busca literalmente en títulos, subáreas y objetivos publicados de PSI (1.6742ms)
+✔ RF-43 · «¿qué es…?» de un programa incluye el objetivo publicado de sus investigaciones (5.3463ms)
+✔ RF-43 · las filas declaradas por PSI cuentan la cabecera y se distinguen de las filas ingeridas (2.1302ms)
+✔ RF-49 · la comparación añade una interpretación etiquetada, prudente y con advertencia (1.3634ms)
+✔ RF-49 · «¿qué investigaciones sirven para la base lunar?» ordena la evidencia y señala el vacío de sólidos (9.3544ms)
+✔ RF-47 · «¿qué investigación sirve para detectar humo?» responde con los vínculos del reto y la clasificación PYROS aparte (1.189ms)
+✔ RF-48 · «¿qué aplicaciones hay en la Tierra?» cita las tres del reto sin inventar vínculos (0.4213ms)
+✔ RF-47 · cada control cita la página del reto y solo vincula investigaciones del inventario (3.8931ms)
+✔ RF-47 · los vínculos del reto: BASS, BASS-II y Saffire en materiales; SAME y SAME-R en humo; FLEX en dilución; CFI-G en oxígeno (0.4543ms)
+✔ RF-47 · separa los vínculos del reto de la clasificación PYROS por eje e indica la tabla ingerida (1.4308ms)
+✔ RF-47 · el tipo de combustible por programa sale de la página del reto (0.4456ms)
+✔ RF-48 · tres aplicaciones en la Tierra citadas, sin vínculo inventado con investigaciones PSI (0.5237ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1994.3472
