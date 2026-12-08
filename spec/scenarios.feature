@@ -396,3 +396,11 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Cuando miro la escena
     Entonces la barra de vistas queda encima, la consola de telemetría, misión y parámetros queda al lado y ningún panel tapa la escena
     Y en un móvil la consola baja bajo la escena sin desplazamiento horizontal
+
+  @RF-53
+  Escenario: RF-53 Análisis SI se entiende de un vistazo
+    Dado Análisis SI con las 6 corridas
+    Cuando abro la pestaña Resumen
+    Entonces leo qué estoy viendo, qué cambió y qué no se puede concluir en tres tarjetas
+    Y la interpretación de la IA aparece en tarjetas con su advertencia
+    Y las demás secciones están en pestañas que manejo con el teclado
