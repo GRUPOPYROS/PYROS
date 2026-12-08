@@ -1,0 +1,14 @@
+# RNF-18 · verde: pages.yml, src/frontend/base.ts y enlace local con la base (rama ci/github-pages, 2026-12-08T17:02Z)
+# node --test test/frontend/pages.test.ts
+✔ RNF-18 · el flujo de Pages compila con la base /PYROS/ y publica con las acciones oficiales (24.1831ms)
+✔ RNF-18 · las fichas locales de public/evidence llevan la base del build (3.7694ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+
+# MSYS_NO_PATHCONV=1 npm run build -- --base=/PYROS/  (dist servido bajo http://127.0.0.1:4185/PYROS/)
+href="/PYROS/pyros.svg"
+src="/PYROS/assets/index-BXt1G2bW.js"
+href="/PYROS/assets/index-CjbPUW8I.css"
+# Comprobación en el navegador del agente: «Ver página local» de FLEX-005 → href=/PYROS/evidence/flex.html (200);
+# simulador: engine.worker, media y Volumen WebGL 2 cargan bajo /PYROS/. Único 404: /api/health (la demo estática no tiene API, como en local).
