@@ -1,0 +1,38 @@
+✔ RF-43 · panorama: cuenta corridas, programas, investigaciones y tablas, cada dato con su fuente (1301.0095ms)
+✔ RF-43 · lista los 12 programas y las 6 corridas cuando se pide (67.3344ms)
+✔ RF-43 · «¿qué pasó en la comparación?» describe la pareja del comparador: qué cambió y qué se observó, con unidades (11.1807ms)
+✔ RF-43 · compara corridas nombradas en la pregunta y avisa cuando cambian varias condiciones (338.1863ms)
+✔ RF-43 · sin pareja ni corridas nombradas, la comparación pide elegirlas (3.9222ms)
+✔ RF-43 · máximo y mínimo de una magnitud publicada entre las corridas que la reportan (8.0186ms)
+✔ RF-43 · responde sobre una investigación PSI y las estadísticas de su tabla ingerida (12.5401ms)
+✔ RF-43 · seguimiento: recuerda las entidades de la respuesta anterior (7.794ms)
+✔ RF-43 · se abstiene ante causas, hipótesis, riesgo o magnitudes sin fuente y dice qué falta (7.5078ms)
+✔ RF-43 · saludo y entradas inválidas (1.1112ms)
+✔ RF-43 · las sugerencias responden con datos y ninguna respuesta reinterpreta (13.2407ms)
+✔ RF-43 · una magnitud sin corrida nombrada lista su valor en cada corrida, aunque haya memoria (10.2106ms)
+✔ RF-43 · un tema busca literalmente en títulos, subáreas y objetivos publicados de PSI (4.1891ms)
+✔ RF-43 · «¿qué es…?» de un programa incluye el objetivo publicado de sus investigaciones (12.9782ms)
+✔ RF-43 · las filas declaradas por PSI cuentan la cabecera y se distinguen de las filas ingeridas (5.647ms)
+✔ RF-49 · la comparación añade una interpretación etiquetada, prudente y con advertencia (3.8191ms)
+✔ RF-49 · «¿qué investigaciones sirven para la base lunar?» ordena la evidencia y señala el vacío de sólidos (22.0814ms)
+✔ RF-47 · «¿qué investigación sirve para detectar humo?» responde con los vínculos del reto y la clasificación PYROS aparte (3.6302ms)
+✔ RF-48 · «¿qué aplicaciones hay en la Tierra?» cita las tres del reto sin inventar vínculos (1.1765ms)
+✖ RF-51 · «explícame el FLEX-2» abre con una explicación en español, sin mezclarlo con FLEX (4.8651ms)
+✖ RF-51 · «dame los datos sobre flex 2» muestra los 8 ensayos de su tabla (30.7722ms)
+✖ RF-51 · una tabla grande muestra columnas y algunas filas; un programa con varias investigaciones las resume (4.8178ms)
+✔ RF-51 · un nombre corto se reconoce si aparece por separado del largo (6.4491ms)
+SyntaxError: The requested module '../../src/frontend/viewmodels/pyro.logic.ts' does not provide an export named 'TIP_MS'
+✖ test\frontend\tema-pyro.test.ts (428.8458ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 20
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3703.2817
+✖ failing tests:
+✖ RF-51 · «explícame el FLEX-2» abre con una explicación en español, sin mezclarlo con FLEX (4.8651ms)
+✖ RF-51 · «dame los datos sobre flex 2» muestra los 8 ensayos de su tabla (30.7722ms)
+✖ RF-51 · una tabla grande muestra columnas y algunas filas; un programa con varias investigaciones las resume (4.8178ms)
+✖ test\frontend\tema-pyro.test.ts (428.8458ms)

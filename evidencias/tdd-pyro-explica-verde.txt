@@ -1,0 +1,40 @@
+✔ RF-43 · panorama: cuenta corridas, programas, investigaciones y tablas, cada dato con su fuente (888.1545ms)
+✔ RF-43 · lista los 12 programas y las 6 corridas cuando se pide (52.9604ms)
+✔ RF-43 · «¿qué pasó en la comparación?» describe la pareja del comparador: qué cambió y qué se observó, con unidades (5.5914ms)
+✔ RF-43 · compara corridas nombradas en la pregunta y avisa cuando cambian varias condiciones (163.2597ms)
+✔ RF-43 · sin pareja ni corridas nombradas, la comparación pide elegirlas (1.8737ms)
+✔ RF-43 · máximo y mínimo de una magnitud publicada entre las corridas que la reportan (3.603ms)
+✔ RF-43 · responde sobre una investigación PSI y las estadísticas de su tabla ingerida (9.3792ms)
+✔ RF-43 · seguimiento: recuerda las entidades de la respuesta anterior (6.1737ms)
+✔ RF-43 · se abstiene ante causas, hipótesis, riesgo o magnitudes sin fuente y dice qué falta (5.8022ms)
+✔ RF-43 · saludo y entradas inválidas (0.7072ms)
+✔ RF-43 · las sugerencias responden con datos y ninguna respuesta reinterpreta (8.0022ms)
+✔ RF-43 · una magnitud sin corrida nombrada lista su valor en cada corrida, aunque haya memoria (3.8371ms)
+✔ RF-43 · un tema busca literalmente en títulos, subáreas y objetivos publicados de PSI (1.6825ms)
+✔ RF-43 · «¿qué es…?» de un programa incluye el objetivo publicado de sus investigaciones (2.1974ms)
+✔ RF-43 · las filas declaradas por PSI cuentan la cabecera y se distinguen de las filas ingeridas (2.2835ms)
+✔ RF-49 · la comparación añade una interpretación etiquetada, prudente y con advertencia (1.7908ms)
+✔ RF-49 · «¿qué investigaciones sirven para la base lunar?» ordena la evidencia y señala el vacío de sólidos (9.5933ms)
+✔ RF-47 · «¿qué investigación sirve para detectar humo?» responde con los vínculos del reto y la clasificación PYROS aparte (1.4816ms)
+✔ RF-48 · «¿qué aplicaciones hay en la Tierra?» cita las tres del reto sin inventar vínculos (0.4943ms)
+✔ RF-51 · «explícame el FLEX-2» abre con una explicación en español, sin mezclarlo con FLEX (2.1854ms)
+✔ RF-51 · «dame los datos sobre flex 2» muestra los 8 ensayos de su tabla (3.3977ms)
+✔ RF-51 · una tabla grande muestra columnas y algunas filas; un programa con varias investigaciones las resume (3.9392ms)
+✔ RF-51 · un nombre corto se reconoce si aparece por separado del largo (2.5398ms)
+✔ RF-51 · cada investigación del inventario tiene su objetivo traducido (0.7393ms)
+✔ RF-28 · los tokens viven en un solo archivo y el tema oscuro conserva la identidad grafito de v1 (4.1076ms)
+✔ RF-28 · ninguna hoja de estilos de la app declara colores fuera de tokens.css (7.3187ms)
+✔ RF-28 · contraste AA en ambos temas y en las pantallas de instrumento (1.6314ms)
+✔ RF-28 · preferencia de tema: sistema por defecto, datos corruptos se ignoran y el selector recorre los tres estados (0.4382ms)
+✔ RF-29 · Pyro ofrece una burbuja por contexto y no la repite una vez vista (0.5006ms)
+✔ RF-52 · preferencias de Pyro: sin voz, animación activa por defecto y lectura validada del navegador (0.8513ms)
+✔ RF-52 · las burbujas duran 4 s y Pyro ya no usa síntesis de voz (3.1776ms)
+✔ RNF-12 · en el inicio Pyro no abre su burbuja por iniciativa propia: el carrusel queda libre y la ayuda sigue a un toque (0.515ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1766.4914

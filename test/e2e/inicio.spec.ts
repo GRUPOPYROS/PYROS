@@ -5,7 +5,7 @@ import { test, expect, type Page } from '@playwright/test';
 const SEEN = ['tip-inicio', 'tip-comparador', 'tip-centro', 'tip-explorador', 'tip-escenarios', 'tip-camaras', 'tip-3d', 'tip-ia', 'tip-datos', 'tip-cuenta'];
 test.beforeEach(async ({page, context}) => {
   await context.route(/^https?:\/\//, route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
-  await page.addInitScript(seen => localStorage.setItem('pyros-pyro', JSON.stringify({hidden: false, voice: false, still: true, seen})), SEEN);
+  await page.addInitScript(seen => localStorage.setItem('pyros-pyro', JSON.stringify({v: 2, hidden: false, still: true, seen})), SEEN);
 });
 const region = (page: Page) => page.locator('.programas-region');
 const card = (page: Page, id: string) => page.locator(`.programas-track button[data-programa="${id}"]`);
@@ -228,7 +228,7 @@ test('RF-37 · tema oscuro: el inicio usa los tokens oscuros y el detalle sigue 
 });
 
 test('RNF-12 · en el inicio Pyro no abre su burbuja solo y, si se abre, el carrusel la cierra al aparecer', async ({page}) => {
-  await page.addInitScript(() => localStorage.setItem('pyros-pyro', JSON.stringify({hidden: false, voice: false, still: true, seen: []})));
+  await page.addInitScript(() => localStorage.setItem('pyros-pyro', JSON.stringify({v: 2, hidden: false, still: true, seen: []})));
   await page.setViewportSize({width: 390, height: 844});
   await page.goto('/');
   const pyro = page.getByRole('complementary', {name: 'Pyro, ayudante'});
@@ -240,7 +240,7 @@ test('RNF-12 · en el inicio Pyro no abre su burbuja solo y, si se abre, el carr
 });
 
 test('RF-43 · Pyro responde con fuentes sobre los datos NASA y se abstiene sin evidencia', async ({page}) => {
-  await page.addInitScript(() => localStorage.setItem('pyros-pyro', JSON.stringify({hidden: false, voice: false, still: true, seen: ['tip-comparador']})));
+  await page.addInitScript(() => localStorage.setItem('pyros-pyro', JSON.stringify({v: 2, hidden: false, still: true, seen: ['tip-comparador']})));
   await page.goto('/#comparador');
   const pyro = page.getByRole('complementary', {name: 'Pyro, ayudante'});
   await pyro.getByRole('button', {name: 'Abrir el chat de Pyro'}).click();
@@ -281,7 +281,7 @@ test('RF-45 · Datos PSI descarga la tabla de PSI-69 en CSV y en JSON con su pro
 });
 
 test('RF-47 y RF-49 · Pyro responde sobre hábitats y controles de seguridad con fuentes e interpretación etiquetada', async ({page}) => {
-  await page.addInitScript(() => localStorage.setItem('pyros-pyro', JSON.stringify({hidden: false, voice: false, still: true, seen: ['tip-comparador']})));
+  await page.addInitScript(() => localStorage.setItem('pyros-pyro', JSON.stringify({v: 2, hidden: false, still: true, seen: ['tip-comparador']})));
   await page.goto('/#comparador');
   const pyro = page.getByRole('complementary', {name: 'Pyro, ayudante'});
   await pyro.getByRole('button', {name: 'Abrir el chat de Pyro'}).click();
@@ -319,4 +319,19 @@ test('RF-50 · esfera contextual, controles laterales y gestos sin clic accident
   await expect(page.locator('#programa-detalle')).toHaveCount(0);
   await page.emulateMedia({reducedMotion: 'reduce'});
   expect(await lab.locator('.orbita-particles i').first().evaluate(e => getComputedStyle(e).animationName)).toBe('none');
+});
+
+test('RF-51 · Pyro explica FLEX-2 en español, muestra sus ensayos y no lo mezcla con FLEX', async ({page}) => {
+  await page.addInitScript(() => localStorage.setItem('pyros-pyro', JSON.stringify({v: 2, hidden: false, still: true, seen: ['tip-comparador']})));
+  await page.goto('/#comparador');
+  const pyro = page.getByRole('complementary', {name: 'Pyro, ayudante'});
+  await pyro.getByRole('button', {name: 'Abrir el chat de Pyro'}).click();
+  const chat = pyro.getByRole('dialog', {name: 'Pyro'});
+  const log = chat.getByRole('log', {name: 'Conversación con Pyro'});
+  await chat.getByLabel('Pregunta a Pyro').fill('dame los datos sobre flex 2 y que es eso');
+  await chat.getByLabel('Pregunta a Pyro').press('Enter');
+  await expect(log).toContainText('Experimento de extinción de llamas 2');
+  await expect(log).toContainText('traducción de PYROS');
+  await expect(log).toContainText('Ensayo 8 de PSI-68');
+  await expect(log).not.toContainText('PSI-69');
 });
