@@ -7,7 +7,7 @@ Estas instrucciones se aplican a todo el repositorio. `CLAUDE.md` importa este a
 PYROS es el proyecto final de Paula Gallardo y Sebastián Rosero para Programación Asistida de Aplicaciones, USFQ, periodo 2026-10. Responde al reto *Flame in Freefall*. Documenta en el repositorio el trabajo que vaya a presentarse para la rúbrica de `Proyecto_Final.pdf`.
 
 - **NASA Research Center.** La pantalla inicial permite elegir un par entre seis corridas FLEX y Saffire, comparar condiciones y observaciones, abrir el fragmento citado, guardar el par y recuperarlo desde IndexedDB.
-- **Simulation Lab.** El modo jurado pide una predicción y revela dos cámaras sincronizadas. Ambas usan una escala y un reloj común. La exploración añade Luna y Marte.
+- **Simulation Lab.** Dos cámaras sincronizadas comparan la misma llama con distinta gravedad. Ambas usan una escala y un reloj común, y se pueden pausar y reiniciar a la vez. La exploración añade Luna y Marte. El modo jurado con predicción se retiró en RF-42; el enlace antiguo `#jurado` abre este simulador.
 - **AI Scientist.** Responde sobre los registros seleccionados con fragmentos consultables localmente. El proveedor Ollama opcional ordena identificadores de evidencias ya recuperadas.
 
 La propuesta y el análisis preservan el diseño inicial. Para cambios en la versión ejecutable, consulta [arquitectura](docs/arquitectura.md), [contratos](docs/api.md) y [especificación](spec/spec.md).
@@ -56,7 +56,7 @@ Ejecutar en la raíz con Node 22.17 o superior y npm. La demo estándar arranca 
 | Desarrollo local | `npm run dev` |
 | Lint, pruebas y cobertura de Node | `npm run lint`, `npm test`, `npm run test:coverage` |
 | TypeScript estricto y compilación de Vite | `npm run build` |
-| Servir el build o abrir el modo jurado | `node scripts/servir.mjs` y abrir `http://127.0.0.1:4173/#jurado` |
+| Servir el build y abrir la app | `node scripts/servir.mjs` y abrir `http://127.0.0.1:4173/` (Análisis SI en `#centro`, simulador en `#simulacion`) |
 | Instalar Chromium y probar escritorio y tablet | `npx playwright install chromium`, `npm run build`, `npm run test:e2e` |
 | Configurar y probar el hook | `npm run hook:install`, `node scripts/verificar-hook.mjs` |
 | Hooks del agente (Claude Code) | `.claude/settings.json`: PreToolUse bloquea `.env` (`scripts/hooks/bloquear-env.mjs`) y PostToolUse ejecuta ESLint sobre el archivo editado (`scripts/hooks/lint-editado.mjs`). Pruebas: `node --test test/hooks/hooks-agente.test.mjs`. |

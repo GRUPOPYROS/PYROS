@@ -1,14 +1,14 @@
 # PYROS · Fuego en microgravedad
 
-¿Cómo cambia la forma de una llama cuando solo cambia la gravedad? PYROS invita al jurado a hacer una predicción, comparar dos cámaras sincronizadas y contrastar su respuesta con una fotografía de la NASA. El laboratorio también permite recorrer los 12 programas de combustión de la NASA del inventario PSI, investigar seis corridas publicadas, compararlas, ordenarlas por similitud con un escenario de misión y guardar sesiones de investigación con sus citas.
+¿Cómo cambia la forma de una llama cuando solo cambia la gravedad? PYROS reúne los datos publicados de la NASA, resume qué pasó en cada comparación con su fuente y muestra dos cámaras sincronizadas de un modelo educativo que solo cambia la gravedad. También permite recorrer los 12 programas de combustión de la NASA del inventario PSI, investigar seis corridas publicadas, compararlas, ordenarlas por similitud con un escenario de misión y guardar sesiones de investigación con sus citas.
 
 PYROS está inspirado en el reto *Flame in Freefall* de NASA Space Apps Challenge 2026. No es software de certificación ni predice incendios reales: el simulador es un **modelo educativo** y el ranking mide **similitud de condiciones, no riesgo**.
 
-Proyecto final de **Programación Asistida de Aplicaciones, USFQ**, de Paula Gallardo y Sebastián Rosero. [Guía para Sebastián: instalar, probar y colaborar](docs/guia-para-sebastian.md) · [Guion de defensa](docs/defensa.md) · [Demo grabada](evidencias/demo-jurado.webm) · [Notas de la versión v2.0](docs/release-v2.md) · [Entrega y rúbrica](docs/entrega.md)
+Proyecto final de **Programación Asistida de Aplicaciones, USFQ**, de Paula Gallardo y Sebastián Rosero. [Guía para Sebastián: instalar, probar y colaborar](docs/guia-para-sebastian.md) · [Guion de defensa](docs/defensa.md) · [Demo grabada](evidencias/demo-recorrido.webm) · [Notas de la versión v2.0](docs/release-v2.md) · [Entrega y rúbrica](docs/entrega.md)
 
-![Página de inicio «Órbita» en escritorio: logotipo PYROS, Modo jurado, Explorar datos, Abrir simulador y el carrusel de los programas de la NASA.](evidencias/orbita-escritorio.png)
+![Página de inicio en escritorio: logotipo PYROS, Analizar evidencia, Explorar investigaciones, Abrir simulador, los tres pasos y el carrusel de los programas de la NASA.](evidencias/orbita-escritorio.png)
 
-**Página de inicio «Órbita».** El logotipo de llama se anima (quieto con movimiento reducido). **Modo jurado** es la acción principal. El carrusel recorre los 12 programas del inventario PSI y cada tarjeta dice si sus corridas ya están en PYROS o si los datos aún no se han ingerido. Al pasar el puntero o enfocar una tarjeta aparece una previsualización; al pulsarla se abre un detalle con acciones reales: el Explorador filtrado, el Centro SI, Datos PSI y los enlaces a PSI y DOI. **Pausar**, **Anterior** y **Siguiente** controlan el carrusel, que también se detiene con el puntero, el foco o la pestaña oculta.
+**Página de inicio.** El logotipo de llama se anima (quieto con movimiento reducido). **Analizar evidencia** es la acción principal; **Explorar investigaciones** y **Abrir simulador** la acompañan, y tres pasos explican el recorrido: explora, compara, interpreta. El carrusel recorre los 12 programas del inventario PSI y cada tarjeta dice si sus corridas ya están en PYROS o si los datos aún no se han ingerido. Al pasar el puntero o enfocar una tarjeta aparece una previsualización; al pulsarla se abre un detalle con acciones reales: el Explorador filtrado, Análisis SI, Datos PSI y los enlaces a PSI y DOI. **Pausar**, **Anterior** y **Siguiente** controlan el carrusel, que también se detiene con el puntero, el foco o la pestaña oculta.
 
 | Tableta | Móvil | Detalle de un programa |
 | --- | --- | --- |
@@ -35,19 +35,18 @@ Abre **http://127.0.0.1:4173/**: verás el inicio con el carrusel de programas. 
 | Tiempo | En pantalla | Pregunta o resultado |
 | --- | --- | --- |
 | Antes | Deja el inicio a la vista y pulsa la tarjeta **FLEX** del carrusel. | El detalle muestra su investigación PSI-69, DOI, fechas y las acciones. [Guion completo](docs/defensa.md) |
-| 0–15 s | Pulsa **Modo jurado**. Pide al público que elija una de las tres formas. | ¿Qué forma esperas ver en la cámara en caída libre? |
-| 15–40 s | Marca la predicción, pulsa **Revelar comparación** y después **Pausar**. | Lee la relación alto/ancho de ambos canales en el mismo instante. La presión, el O₂, la temperatura, la fuente y el flujo están igualados. |
-| 40–55 s | Abre la fotografía de las dos velas. | La imagen de NASA Glenn permite contrastar el contorno. Las dimensiones en celdas corresponden a la simulación. |
+| 0–25 s | Pulsa **Analizar evidencia**. Lee el resumen de la selección: cada línea es un dato publicado con su fuente. | ¿Qué cambió entre los ensayos? Oxígeno, presión, flujo y tiempo de combustión, con la corrida que lo publica. |
+| 25–55 s | Pulsa **Simulador** y, a los cinco segundos, **Pausar**. | Lee la relación alto/ancho de ambos canales en el mismo instante. La presión, el O₂, la temperatura, la fuente y el flujo están igualados; solo cambia la gravedad. Es un modelo educativo, no una medición. |
 | 55–90 s | Pulsa **Volver al catálogo**. Abre **Observaciones** para FLEX-005 y FLEX-006, luego la fuente de FLEX-005. | A igual presión y fracción de O₂, la tabla publica 6,34 s y 9,6 s de combustión. Los diámetros iniciales de gota también cambian. |
 
-![Dos cámaras sincronizadas en la vista horizontal de tablet. Cada canal muestra la forma calculada y su relación alto/ancho.](evidencias/tablet-jurado.png)
+![Dos cámaras sincronizadas en la vista horizontal de tablet. Cada canal muestra la forma calculada y su relación alto/ancho.](evidencias/tablet-simulador.png)
 
 ## PYROS v2: servicio, cuentas e IA propia
 
 La v2 añade un servicio HTTP propio sobre la misma app. Si no está en marcha, PYROS funciona como antes (demo estática). Con él:
 
 - **AI Scientist** conversa con memoria y cita evidencia. Un modelo local opcional (Ollama) redacta y una verificación automática revisa citas, números y unidades. Si no hay respaldo, la respuesta es «no hay evidencia suficiente».
-- **Centro SI** reúne en un panel la selección de evidencia, gráficas, ensayos comparables, clasificaciones, interpretación SI y la escena 3D.
+- **Análisis SI** (antes Centro SI) reúne en un panel la selección de evidencia, gráficas, ensayos comparables, clasificaciones, interpretación SI y la escena 3D.
 - **Datos PSI** muestra la cobertura de los 12 programas y las 19 investigaciones del reto.
 - **Cuenta** permite guardar en el servidor con Google, con consentimiento, exportar en JSON y borrar la cuenta. Explorar no exige cuenta.
 - **Laboratorio 3D** dentro de **Simulación**: Tierra, órbita, Luna y Marte, con el modo de cada vista declarado.
@@ -63,16 +62,18 @@ STATIC_DIR=dist npm run server   # http://127.0.0.1:8787 · memoria, IA en modo 
 - **Variables:** se documentan en `.env.example`, sin valores reales.
 - **Datos:** [inventario y límites científicos](docs/inventario-datos.md).
 
-## Inicio y los ocho módulos
+## Inicio y los módulos
+
+La navegación principal tiene tres secciones (RF-42): **Investigaciones** (Explorador, Datos PSI y Comparador), **Análisis SI** (Análisis SI, Escenarios y AI Scientist) y **Simulador**. Cada módulo conserva su enlace directo. La Cuenta se abre en `#cuenta`.
 
 | Módulo | Qué permite | Requisitos |
 | --- | --- | --- |
-| **Inicio «Órbita»** | Entrada de PYROS: Modo jurado, accesos a datos y simulador, carrusel de los 12 programas PSI con previsualización y detalle, y tres bloques que abren el laboratorio 3D, AI Scientist y el Centro SI. Rutas por hash. | RF-37, RF-38, RF-39, RF-40, RF-41 |
+| **Inicio** | Entrada de PYROS: Analizar evidencia, accesos a investigaciones y simulador, los tres pasos del recorrido, carrusel de los 12 programas PSI con previsualización y detalle, y tres bloques que abren el laboratorio 3D, AI Scientist y Análisis SI. Rutas por hash. | RF-37, RF-38, RF-39, RF-40, RF-41 |
 | **Comparador** | Contrastar dos corridas: condiciones, observaciones, unidades, límites y fuente de cada valor. | RF-01, RF-02 |
-| **Centro SI** | Panel de inteligencia de evidencia: filtros solo donde hay datos, tabla de valores publicados con fuente, gráficas de dispersión y de la ley d² (modelo frente a dato publicado), estado PSI de los 12 programas, ensayos comparables con criterios visibles, tres clasificaciones separadas (similitud, cobertura de la evidencia y riesgo solo si hay datos), interpretación SI con la conversación verificada y escena 3D de una corrida o dos lado a lado, sin validar. | RF-32, RF-33, RF-34, RF-35, RF-36 |
+| **Análisis SI** (antes Centro SI) | Panel de inteligencia de evidencia: filtros solo donde hay datos, tabla de valores publicados con fuente, gráficas de dispersión y de la ley d² (modelo frente a dato publicado), estado PSI de los 12 programas, ensayos comparables con criterios visibles, tres clasificaciones separadas (similitud, cobertura de la evidencia y riesgo solo si hay datos), interpretación SI con la conversación verificada y escena 3D de una corrida o dos lado a lado, sin validar. | RF-32, RF-33, RF-34, RF-35, RF-36 |
 | **Explorador** | Filtrar por texto, investigación, combustible, tipo, eje de seguridad y rangos de O₂, presión y flujo; comparar de 2 a 6 corridas; guardar sesiones con nota y citas, y exportarlas en JSON. | RF-08, RF-09, RF-13 |
 | **Escenarios** | Elegir una plantilla de misión (ISS, Luna, Marte, Tierra) cuyos parámetros tienen fuente o se marcan SUPUESTO, editarla y ordenar las corridas por similitud con pesos editables y desglose por variable. | RF-10, RF-11, RF-12 |
-| **Simulación** | Dos cámaras sincronizadas con un modelo educativo en un Web Worker, con WebGL 2 (o Canvas 2D como respaldo) y modo jurado. **Laboratorio 3D** con modo declarado y respaldo sin WebGL. | RF-03, RF-04, RF-07, RF-25, RNF-06 |
+| **Simulador** | Dos cámaras sincronizadas con un modelo educativo en un Web Worker, con WebGL 2 (o Canvas 2D como respaldo), pausa y reinicio comunes. El enlace antiguo `#jurado` abre este simulador (el modo jurado se retiró en RF-42). **Laboratorio 3D** con modo declarado y respaldo sin WebGL. | RF-04, RF-07, RF-25, RF-42, RNF-06 |
 | **AI Scientist** | Sin servidor: preguntas sobre el par activo con citas, o abstención con «no hay evidencia suficiente». Con el servidor v2: conversación con memoria, verificación y un informe descargable (Markdown y HTML). | RF-05, RF-14, RF-20, RF-21, RF-24 |
 | **Datos PSI** | Cobertura de los 12 programas y las 19 investigaciones PSI del reto, con lo que falta por ingerir. | RF-17, RF-18 |
 | **Cuenta** | Uso sin cuenta. Inicio de sesión con Google para guardar en el servidor, con consentimiento, exportación y borrado. Administración de cuotas. | RF-26, RF-27 |
@@ -120,7 +121,7 @@ La investigación midió el tiempo de espera de una tarea de la interfaz durante
 | Desapareció una comparación guardada | Usa el mismo dispositivo, perfil de navegador y dirección de origen con los que la guardaste. El cuaderno de desarrollo y el de la demo usan puertos diferentes. |
 | El proyector muestra la etiqueta «Sección 2D» | Continúa con la demostración. La vista de respaldo dibuja el campo del mismo motor y conserva el reloj y la medida alto/ancho. |
 | La red del aula impide abrir el original de NASA | En la cita, pulsa **Ver página local**. Puedes abrir también el extracto PDF original de FLEX desde su ficha local. [Tabla IX, páginas originales](public/evidence/flex-tabla-ix.pdf) |
-| El equipo de la sala impide ejecutar el programa | Reproduce la grabación del recorrido completo. [Vídeo de respaldo, WebM](evidencias/demo-jurado.webm) |
+| El equipo de la sala impide ejecutar el programa | Reproduce la grabación del recorrido completo. [Vídeo de respaldo, WebM](evidencias/demo-recorrido.webm) |
 
 ## Documentación y créditos
 
