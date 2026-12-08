@@ -16,6 +16,8 @@ import { runsAsExperiments } from '../data/adapter';
 import { useServer } from './viewmodels/useServer';
 import { AccountView } from './AccountView';
 import { ComparisonNotebook } from './ComparisonNotebook';
+import { ShareComparison } from './ShareComparison';
+import { assignSlot, type Slot } from './viewmodels/comparison.logic';
 import { ScientistChat } from './ScientistChat';
 
 import { Icon } from './Icon';
@@ -40,11 +42,11 @@ const catalog = catalogV2 as Catalog;
 const scenarios = scenarioData as ScenarioSet;
 const records: Experiment[] = runsAsExperiments(catalog);
 const recordIds = new Set(records.map(record => record.id));
-type Overlay = 'catalog' | 'notebook' | Reference | null;
+type Overlay = 'catalog' | 'notebook' | 'share' | Reference | null;
 const heroSource = 'https://www.nasa.gov/image-article/studying-flames-microgravity/';
 /** RF-38 · La ruta vive en el hash (#explorar, #datos/FLEX…). Los enlaces antiguos #jurado y ?jurado abren el simulador (RF-42). */
 function initialRoute(): Route {
-  const route = parseHash(location.hash);
+  const route = parseHash(location.hash, recordIds);
   return new URLSearchParams(location.search).has('jurado') ? {...route, page: 'simulation', view3d: false} : route;
 }
 const names = {research:'Comparar ensayos', centro:'Análisis SI', explorer:'Investigaciones', ranking:'Clasificar evidencia', simulation:'Simulador', scientist:'Consultar IA', datos:'Archivos PSI', cuenta:'Cuenta'};
@@ -136,7 +138,7 @@ export default function App() {
   const [route,setRoute]=useState<Route>(initialRoute);
   const {page,program}=route,simView=route.view3d?'3d':'2d';
   const [overlay,setOverlay]=useState<Overlay>(null);
-  const {pair,a,b,history,loading,saving,notice,choose,restore,save}=useComparison(records);
+  const {pair,a,b,history,loading,saving,notice,choose,restore,save}=useComparison(records, route.comparison);
   const server=useServer();
   const {theme,setTheme}=useTheme(),{prefs:pyroPrefs,update:updatePyro}=usePyroPrefs();
   const navRef=useNavOverflow(page);
@@ -147,7 +149,11 @@ export default function App() {
   const navigate=(dest:Page)=>go(dest);
   const setSimView=(v:'2d'|'3d')=>show({...route,view3d:v==='3d'},true);
   useEffect(()=>{
-    const sync=()=>{const next=parseHash(location.hash);setRoute(r=>toHash(r)===toHash(next)?r:next);setOverlay(null);};
+    const sync=()=>{
+      const next=parseHash(location.hash, recordIds);
+      setRoute(r=>toHash(r)===toHash(next) && (r.comparison===null)===(next.comparison===null) ? r : next);
+      setOverlay(null);
+    };
     window.addEventListener('hashchange',sync);window.addEventListener('popstate',sync);
     return ()=>{window.removeEventListener('hashchange',sync);window.removeEventListener('popstate',sync);};
   },[]);
@@ -157,6 +163,16 @@ export default function App() {
   function openComparison(item: {a: string; b: string}) {
     restore(item);
     navigate('research');
+  }
+  function chooseRecord(id: string, slot: Slot) {
+    choose(id, slot);
+    if (route.comparison) show({...route, comparison: assignSlot(pair, id, slot)}, true);
+  }
+  function shareUrl() {
+    const url = new URL(location.href);
+    url.search = '';
+    url.hash = toHash({page: 'research', program: '', view3d: false, comparison: pair});
+    return url.href;
   }
   function focusMain(event: MouseEvent<HTMLAnchorElement>) {
     const main = document.getElementById('main');
@@ -180,9 +196,10 @@ export default function App() {
       <PitchView catalog={catalog} a={records[0]} b={records[1]}/>
     </Suspense>}
     {page==='research'&&<main id="main" className="wrap research"><section className="research-hero"><div className="hero-copy"><span className="eyebrow"><span className="pulse"/> Laboratorio de combustión</span><h1>Fuego en <em>microgravedad.</em></h1><p>Compara experimentos de la NASA y descubre qué sucede con una llama cuando cambia la gravedad.</p><button className="btn primary" onClick={()=>navigate('centro')}>Analizar esta evidencia <Icon name="arrow"/></button></div><div className="hero-visual"><img src="./media/flame-design.png" alt="Llama esférica con puntos brillantes de hollín en el experimento Flame Design de la ISS."/><i className="reticle r1"/><i className="reticle r2"/><a href={heroSource} target="_blank" rel="noreferrer">Flame Design · ISS, 2020 · NASA <Icon name="out" size={11}/></a></div></section>
-      <div className="section-heading"><div><span className="eyebrow"><span className="micro-rule"/> NASA Research Center</span><h2>Comparador de corridas</h2></div><div className="row-actions"><button className="btn quiet" onClick={()=>setOverlay('catalog')}><Icon name="filter"/> Catálogo <span className="n-count">{records.length}</span></button><button className="btn outline" disabled={loading||saving} onClick={save}><Icon name="save"/>{saving?'Guardando…':'Guardar comparación'}</button></div></div>
+      <div className="section-heading"><div><span className="eyebrow"><span className="micro-rule"/> NASA Research Center</span><h2>Comparador de corridas</h2></div><div className="row-actions"><button className="btn quiet" onClick={()=>setOverlay('catalog')}><Icon name="filter"/> Catálogo <span className="n-count">{records.length}</span></button><button className="btn quiet" onClick={()=>setOverlay('share')}>Compartir comparación</button><button className="btn outline" disabled={loading||saving} onClick={save}><Icon name="save"/>{saving?'Guardando…':'Guardar comparación'}</button></div></div>
+      {route.comparison===null&&<p className="notice" role="status">El enlace de comparación no es válido. Elige dos registros para continuar.</p>}
       {(notice||loading)&&<p className="notice" role="status">{notice||(loading?'Abriendo cuaderno…':'')}</p>}
-      <div className="pair-grid"><Selector slot="A" record={a} change={id=>choose(id,'A')} open={open}/><Selector slot="B" record={b} change={id=>choose(id,'B')} open={open}/></div>
+      <div className="pair-grid"><Selector slot="A" record={a} change={id=>chooseRecord(id,'A')} open={open}/><Selector slot="B" record={b} change={id=>chooseRecord(id,'B')} open={open}/></div>
       <Results a={a} b={b} open={open}/>
       <details className="limits" key={pair.join('/')}><summary>Límites de esta comparación</summary><p>{comparisonScope(a,b)}</p>{[a,b].map(r=><p key={r.id}><strong>{r.id}.</strong> {r.limitation}</p>)}</details><div className="footer-nav"><span><span className="pulse"/> Catálogo local · {records.length} registros</span><button className="text-link" onClick={()=>navigate('scientist')}>Consultar con AI Scientist <Icon name="arrow" size={14}/></button></div>
     </main>}
@@ -198,7 +215,8 @@ export default function App() {
       {simView==='2d'?<SimulationLab onExit={()=>navigate('research')}/>
         :<Suspense fallback={<p role="status">Cargando el laboratorio 3D…</p>}><Lab3D catalog={catalog} scenarios={scenarios}/></Suspense>}
     </main>}
-    {overlay==='catalog'&&<Modal title="Catálogo de experimentos" onClose={()=>setOverlay(null)}><Catalog choose={(id,slot)=>{choose(id,slot);setOverlay(null)}}/></Modal>}
+    {overlay==='catalog'&&<Modal title="Catálogo de experimentos" onClose={()=>setOverlay(null)}><Catalog choose={(id,slot)=>{chooseRecord(id,slot);setOverlay(null)}}/></Modal>}
+    {overlay==='share'&&<Modal title="Compartir comparación" onClose={()=>setOverlay(null)}><ShareComparison href={shareUrl()}/></Modal>}
     {overlay==='notebook'&&<Modal title="Cuaderno de comparaciones" onClose={()=>setOverlay(null)}>
       <ComparisonNotebook key={server.user?.id ?? 'visitor'} history={history} loading={loading} server={server}
         onRestore={openComparison} onAccount={()=>setOverlay(null)}/>
