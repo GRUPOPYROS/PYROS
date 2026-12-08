@@ -1,11 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildRows, ask, comparisonScope, type Experiment } from '../../src/frontend/research.ts';
+import { comparisonToCsv } from '../../src/frontend/comparisonExport.ts';
 
 // Fixtures test interpretation, independently of the NASA catalogue.
 const sample = (id: string, pressure: string): Experiment => ({ id, title: id, program: 'Fixture', type: 'Gota', fuel: 'Ficticio', platform: 'Ensayo', summary: 'Resumen de prueba.', limitation: 'Prueba sintética.', sources: [{id: 'table', title:'Tabla de prueba', locator:'Fila ' + id, url:'https://example.test/', excerpt:'Datos sintéticos para pruebas.'}], conditions: [{key:'pressure', label:'Presión', value:pressure, unit:'kPa', sourceId:'table'}], observations: [] });
 const a = sample('test-a', '100');
 const b = sample('test-b', '90');
+test('RF-58 · el CSV exporta ambos grupos, el orden A/B y cada fuente sin inventar valores ausentes', () => {
+  const left = {...a, observations: [{...a.conditions[0], key: 'medida', label: 'Medida, "control"', value: '-0.5'}]};
+  const right = {...b, conditions: [{...b.conditions[0], unit: 'psi', value: null}], observations: [
+    {...b.conditions[0], key: 'medida', label: 'Medida, "control"', value: ' =prueba()'},
+  ]};
+  const csv = comparisonToCsv(left, right);
+  assert.match(csv, /^Sección,Variable,A · Registro,A · Valor,A · Unidad,A · Fuente,A · Localizador,B · Registro/);
+  assert.ok(csv.includes('Condiciones,Presión,test-a,100,kPa,https://example.test/,Fila test-a,test-b,,psi,https://example.test/,Fila test-b,Sin par\r\n'));
+  assert.ok(csv.includes('Observaciones,"Medida, ""control""",test-a,-0.5,kPa,https://example.test/,Fila test-a,test-b,\' =prueba()'));
+});
 test('una variable ausente queda sin comparar, aunque haya una medición en A', () => {
   const rows = buildRows(a, {...b, conditions:[]}, 'conditions');
   assert.equal(rows[0].relation, 'incomplete');
