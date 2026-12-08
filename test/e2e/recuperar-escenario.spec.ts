@@ -14,7 +14,7 @@ test('RF-59 · el cuaderno recupera la plantilla, los valores, la nota y el rank
   await expect(oxygenWeight).toHaveValue('5');
   const ranking = await results.innerText();
   await page.getByRole('button', {name: 'Guardar en cuaderno'}).click();
-  await expect(page.locator('.scenario-panel').getByRole('status')).toContainText('guardados en el cuaderno');
+  await expect(page.locator('.scenario-panel').getByRole('status').filter({hasText: 'guardados en el cuaderno'})).toBeVisible();
 
   await page.goto('/#explorar');
   await page.reload();
