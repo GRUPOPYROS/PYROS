@@ -412,3 +412,10 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Entonces Pyro explica el concepto marcado como explicación de PYROS, con datos citados que lo respaldan
     Y nombra FLEX-006 con 9.6 s como la corrida que ardió más tiempo
     Y «gracias» recibe una respuesta corta sin datos de la pregunta anterior
+
+  @RNF-18
+  Escenario: RNF-18 Abrir la demo pública sin instalar nada
+    Dado que se fusiona un cambio en main
+    Cuando termina el flujo de GitHub Pages
+    Entonces https://grupopyros.github.io/PYROS/ abre el inicio de PYROS
+    Y «Ver página local» de una fuente abre su ficha dentro de /PYROS/evidence/
