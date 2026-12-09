@@ -4,6 +4,8 @@ El recorrido en vivo usa el [ZIP de PYROS v2.1](https://github.com/GRUPOPYROS/PY
 
 La [presentación individual de Paula](defensa-paula.pptx) documenta sus aportes en los PR #36 a #41. Para mostrar esos cambios se necesita la rama correspondiente. El recorrido del ZIP empieza en la página de inicio y se describe a continuación. [Pull requests del equipo](https://github.com/GRUPOPYROS/PYROS/pulls?q=is%3Apr)
 
+Diapositivas: [docs/presentacion/index.html](presentacion/index.html) (sin red, flechas para avanzar) y [PDF](presentacion/presentacion.pdf).
+
 ## Guion v2.1: recorrido de tres minutos
 
 Abrir **http://127.0.0.1:4173/** (página de inicio), zoom normal y tema según la sala (claro con proyector en una sala iluminada). Tener abierto en otra pestaña el [vídeo de respaldo](../evidencias/demo-recorrido.webm).
@@ -20,7 +22,7 @@ Abrir **http://127.0.0.1:4173/** (página de inicio), zoom normal y tema según 
 
 ## Plan B: recorrido de 90 segundos sin el inicio
 
-Si el inicio o el carrusel fallan, abrir directamente **http://127.0.0.1:4173/#comparador**. Si la proyección se interrumpe, reproducir el [vídeo local](../evidencias/demo-recorrido.webm) y continuar con imágenes fijas: [inicio en escritorio](../evidencias/orbita-escritorio.png), [comparador](../evidencias/escritorio.png), [Análisis SI](../evidencias/analisis.png) y [simulador](../evidencias/simulador.png).
+Si el inicio o el carrusel fallan, abrir directamente **http://127.0.0.1:4173/#comparador**. Si la proyección se interrumpe, reproducir el [vídeo local](../evidencias/demo-recorrido.webm) y continuar con imágenes fijas: [inicio en escritorio](../evidencias/inicio-escritorio.png), [comparador](../evidencias/escritorio.png), [Análisis SI](../evidencias/analisis.png) y [simulador](../evidencias/simulador.png).
 
 | Tiempo | Acción en pantalla | Qué señalar |
 |---|---|---|
