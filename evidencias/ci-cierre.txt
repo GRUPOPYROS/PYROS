@@ -1,0 +1,35 @@
+# CI, protección de main y Pages al cierre (2026-12-09T02:00Z), leído con gh desde GitHub
+
+## Protección de main (gh api repos/GRUPOPYROS/PYROS/branches/main/protection)
+{"allow_deletions":false,"allow_force_pushes":false,"enforce_admins":true,"required_approving_review_count":0,"required_conversation_resolution":true,"required_status_checks":["verificar"],"strict":false}
+
+## Últimas ejecuciones del workflow PYROS (job verificar) y Pages
+2026-12-09T01:58:41Z PYROS docs/presentacion-capturas pull_request  https://github.com/GRUPOPYROS/PYROS/actions/runs/48209266027
+2026-12-09T01:58:39Z PYROS test/evidencia-laboratorio-3d pull_request  https://github.com/GRUPOPYROS/PYROS/actions/runs/48209261822
+2026-12-09T01:55:18Z PYROS feat/google-login-real pull_request success https://github.com/GRUPOPYROS/PYROS/actions/runs/48208830655
+2026-12-09T01:54:02Z PYROS main push success https://github.com/GRUPOPYROS/PYROS/actions/runs/48208660836
+2026-12-09T01:54:01Z Pages main push success https://github.com/GRUPOPYROS/PYROS/actions/runs/48208660504
+2026-12-09T01:48:40Z PYROS ci/github-pages pull_request success https://github.com/GRUPOPYROS/PYROS/actions/runs/48207939579
+2026-12-09T01:48:00Z PYROS main push success https://github.com/GRUPOPYROS/PYROS/actions/runs/48207845044
+2026-12-09T01:46:22Z PYROS feat/google-login-real pull_request success https://github.com/GRUPOPYROS/PYROS/actions/runs/48207633135
+2026-12-09T01:38:28Z PYROS feat/pitch-y-pulido pull_request success https://github.com/GRUPOPYROS/PYROS/actions/runs/48206539256
+2026-12-09T01:32:57Z PYROS main push success https://github.com/GRUPOPYROS/PYROS/actions/runs/48205758297
+2026-12-09T01:28:22Z PYROS docs/video-v2.1 pull_request success https://github.com/GRUPOPYROS/PYROS/actions/runs/48205110920
+2026-12-09T01:20:02Z PYROS main push success https://github.com/GRUPOPYROS/PYROS/actions/runs/48203920694
+2026-12-09T01:15:48Z PYROS docs/bitacora-pages pull_request success https://github.com/GRUPOPYROS/PYROS/actions/runs/48203304598
+2026-12-09T00:59:39Z PYROS main push success https://github.com/GRUPOPYROS/PYROS/actions/runs/48200929370
+
+## GitHub Pages
+{"build_type":"workflow","source":{"branch":"main","path":"/"},"url":"https://grupopyros.github.io/PYROS/"}
+curl https://grupopyros.github.io/PYROS/ → 200
+Comprobación en el navegador del agente: #centro abre «Comprende los hallazgos» con sus cinco pestañas; único 404: /api/health (sin API en la demo estática).
+
+## Revisiones en GitHub de los PR de cierre
+#36 OPEN revisiones=[]
+#37 MERGED revisiones=[]
+#38 MERGED revisiones=[]
+#39 MERGED revisiones=[]
+#40 MERGED revisiones=[]
+#41 MERGED revisiones=[]
+#42 MERGED revisiones=[paugallardo-collab:APPROVED]
+#43 MERGED revisiones=[paugallardo-collab:APPROVED]
