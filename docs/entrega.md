@@ -1,10 +1,16 @@
 # Entrega de PYROS v2.1
 
-PYROS v2.1 se entrega en la rama `main` del [repositorio público](https://github.com/GRUPOPYROS/PYROS), con el [release `v2.1`](https://github.com/GRUPOPYROS/PYROS/releases/tag/v2.1) y su paquete `pyros-v2.1.zip`. [Notas de la versión v2.1](release-v2.1.md) · [Notas de la v2.0](release-v2.md) · [Guion de defensa](defensa.md)
+PYROS v2.1 se entrega en la rama `main` del [repositorio público](https://github.com/GRUPOPYROS/PYROS). Para la demo están disponibles el [ZIP de v2.1](https://github.com/GRUPOPYROS/PYROS/releases/download/v2.1/pyros-v2.1.zip), el [guion de defensa](defensa.md) y el [video de respaldo](../evidencias/demo-recorrido.webm). El [release `v1.0`](https://github.com/GRUPOPYROS/PYROS/releases/tag/v1.0) que pide la consigna también incluye su propio ZIP. [Notas de v2.1](release-v2.1.md) · [Notas de v2.0](release-v2.md)
 
 ## Estado en GitHub
 
 El repositorio es público y vive en la organización del equipo, GRUPOPYROS (antes estaba en la cuenta de Paula; GitHub redirige los enlaces antiguos). La integración la hizo el agente (Claude Code) con la autorización que el equipo registró en [AGENTS.md](../AGENTS.md) el 7 de diciembre de 2026: revisar los PR, fusionarlos en `main` con la CI en verde, reapuntar los PR apilados, cambiar la rama por defecto, borrar las ramas ya fusionadas y publicar el release. Cada revisión del agente está publicada como comentario propio en su PR y registrada en la [bitácora](bitacora_ia.md); ninguna figura como aprobación de Paula ni de Sebastián.
+
+`main` es la rama predeterminada y está protegida. GitHub exige el control `verificar`. La ejecución de `main` comprobada durante el cierre incluye el build de la demo y el informe de cobertura. [Ejecución y artefactos](https://github.com/GRUPOPYROS/PYROS/actions/runs/48105892208)
+
+**Revisión cruzada.** Paula informó el 8 de diciembre de 2026 que ella y Sebastián revisaron el trabajo del otro y quedaron conformes. Al cierre de esta revisión documental, GitHub mostraba commits y PRs de ambos integrantes y ninguna revisión formal registrada. [Historial de PRs](https://github.com/GRUPOPYROS/PYROS/pulls?q=is%3Apr) · [Registro en la bitácora](bitacora_ia.md#2026-12-08--codex--cierre-documental-de-la-entrega)
+
+Los PR #36 a #43 siguen en ramas de trabajo al cierre documental. Sus cambios se pueden consultar desde cada PR. La demo que acompaña la entrega corresponde al ZIP publicado. [PRs abiertos](https://github.com/GRUPOPYROS/PYROS/pulls)
 
 Orden de integración de la v2.0, cada PR comparado con el anterior:
 
@@ -36,18 +42,16 @@ La historia de la v1.0 (gobernanza, catálogo y MCP, laboratorio y jurado, integ
 |---|---:|---|
 | Proceso | 20 | [Requisitos RF-01 a RF-54 y RNF-01 a RNF-16](../spec/spec.md) con su tabla de trazabilidad, [escenarios BDD](../spec/scenarios.feature) escritos antes del código, commits por fase con Conventional Commits, PR con plantilla y la [bitácora de IA](bitacora_ia.md) con errores detectados. TDD con salida real del caso rojo y del verde: por ejemplo [inicio rojo](../evidencias/tdd-inicio-rojo.txt) y [verde](../evidencias/tdd-inicio-verde.txt), [Pyro en el inicio rojo](../evidencias/tdd-pyro-inicio-rojo.txt) y [verde](../evidencias/tdd-pyro-inicio-verde.txt), [mutación de la voz de Pyro](../evidencias/tdd-voz-pyro-mutacion.txt), [Análisis SI en pestañas rojo](../evidencias/tdd-analisis-rojo.txt) y [verde](../evidencias/tdd-analisis-verde.txt), [respuestas de Pyro rojo](../evidencias/tdd-pyro-respuestas-rojo.txt) y [verde](../evidencias/tdd-pyro-respuestas-verde.txt), [HUD 3D rojo](../evidencias/tdd-hud-3d-rojo.txt) y [verde](../evidencias/tdd-hud-3d-verde.txt). |
 | Producto y arquitectura | 20 | [Arquitectura](arquitectura.md), [contratos](api.md), [modelo de datos](modelo-datos.md), [ADR](adr/), [sistema visual](../DESIGN.md). Capturas del inicio: [escritorio](../evidencias/orbita-escritorio.png), [tableta](../evidencias/orbita-tablet.png), [móvil](../evidencias/orbita-movil.png), [detalle de un programa](../evidencias/orbita-detalle.png) y [tema oscuro](../evidencias/orbita-oscuro.png). Análisis SI en pestañas: [Resumen en escritorio](../evidencias/analisis-resumen-1440.png) y [en móvil](../evidencias/analisis-resumen-390.png). Pyro: [respuestas citadas](../evidencias/pyro-chat-respuestas.png). Laboratorio 3D: [HUD en escritorio](../evidencias/hud-3d-escritorio.png). |
-| Calidad y automatización | 15 | [Lint](../evidencias/final-lint.txt), [pruebas y cobertura](../evidencias/final-cobertura.txt), [build](../evidencias/final-build.txt), [E2E en escritorio y tableta](../evidencias/orbita-e2e.txt), [workflow de CI](../.github/workflows/ci.yml) que sube el paquete de la demo como artefacto. |
+| Calidad y automatización | 15 | [CI en verde con cobertura y paquete de la demo](https://github.com/GRUPOPYROS/PYROS/actions/runs/48105892208), [E2E de v2.1 en escritorio y tableta](../evidencias/v21-e2e.txt) y [workflow de CI](../.github/workflows/ci.yml). |
 | Agentes y MCP | 15 | [Servidor MCP y cliente](mcp.md), [salida del cliente](../evidencias/final-mcp-demo.txt), [traza](../evidencias/consulta-mcp.json), [hook de Git](../evidencias/final-hook.txt) y [hooks del agente](../evidencias/hooks-agente.txt). |
 | Seguridad | 10 | [Fronteras, permisos y datos](seguridad.md), [auditoría de dependencias](../evidencias/auditoria-npm.json). Sin `GOOGLE_CLIENT_ID`, Cuenta lo explica y no carga Google (prueba E2E «RF-26»). |
 | Investigación | 10 | [Pregunta, protocolo y resultados](investigacion.md), [datos brutos](../evidencias/medicion-motor.json), [inventario PSI y límites](inventario-datos.md), [evaluación de la IA](../evidencias/evaluacion-ia-llama3.2-3b.json). |
-| Documentación y defensa | 10 | [README](../README.md), [guion de defensa](defensa.md) que empieza en el carrusel y conserva el recorrido v1.0 como plan B, [retrospectiva](retrospectiva.md), [notas de la versión](release-v2.md). |
+| Documentación y defensa | 10 | [README](../README.md), [guion de defensa](defensa.md), [video de respaldo](../evidencias/demo-recorrido.webm), [retrospectiva](retrospectiva.md) y [notas de v2.1](release-v2.1.md). |
 
-## Qué no se verificó
-
-- **Rama por defecto.** Es `main` desde el 7 de diciembre de 2026. El agente la cambió cuando el equipo le dio permiso de administración; `ci/entrega-hackaton` ya estaba fusionada en `main`.
+## Límites de la verificación
 
 - **Docker.** `docker compose build` no se pudo ejecutar en el equipo de la entrega: el daemon respondió con error 500 y la composición exige variables de entorno ([salida](../evidencias/final-docker.txt)).
 - **Dispositivos reales.** Tableta y móvil se probaron con emulación de viewport en Chromium; no hubo prueba en un dispositivo físico ni con lector de pantalla.
-- **Revisión humana.** La revisión cruzada de Paula y Sebastián, y el contraste manual del catálogo frente a los PDF, quedan a cargo del equipo bajo su propia identidad.
+- **Catálogo.** Queda pendiente un contraste manual completo de los valores frente a los PDF originales.
 - **Umbral de extinción del simulador.** El corte en 16 % de O₂ sigue siendo un umbral educativo con fuente PENDIENTE para una mecha ([auditoría del motor](auditoria-motor.md)); no se presenta como dato de la NASA.
 - **Respuestas de Pyro.** Se comprobaron con las pruebas RF-43 a RF-54 y con una batería de 31 preguntas que ejecutó el agente; no hubo una prueba con usuarios ni con el jurado.
