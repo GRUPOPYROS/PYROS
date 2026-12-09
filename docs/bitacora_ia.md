@@ -1125,6 +1125,34 @@ Verificación: lint y build correctos; 188/188 pruebas unitarias. Inicio y Centr
 - **Limpieza.** El agente borró la rama local y remota, detuvo el servidor temporal del puerto 4177 y quitó el worktree temporal.
 - **Autorización.** AGENTS.md, punto 6, del 7 de diciembre de 2026.
 
+## 2026-12-08 · Codex · Cierre documental de la entrega
+
+**Solicitud.** Paula pidió corregir la documentación de entrega, retirar archivos prescindibles y publicar los cambios. Indicó que ella y Sebastián ya revisaron el trabajo del otro y quedaron conformes. En la consulta de GitHub previa a este cambio figuraban 43 PRs con autorías de ambos integrantes y ninguna revisión formal registrada. La declaración del equipo quedó asentada en el [índice de entrega](entrega.md).
+
+**Cambios.** Codex corrigió el repositorio de la propuesta, actualizó el modelo de datos y enlazó la implementación y las mediciones del Web Worker. Aclaró el alcance de la presentación individual de Paula frente al ZIP publicado y actualizó el índice de evidencias. Retiró los marcadores `.gitkeep` prescindibles y la copia PDF de la [continuidad de la sesión](continuidad-v2.html). La demo de la entrega sigue en el release `v2.1`.
+
+**Comprobaciones.** En la auditoría previa, Codex descargó el ZIP de `v2.1` y comprobó en Chromium el guardado y la recuperación en IndexedDB, la ficha local de FLEX-005 y las dos cámaras, con la red externa bloqueada. También ejecutó el cliente MCP. Para este cierre reprodujo hasta el final los 31,64 segundos del video de respaldo en Chromium y comprobó el contenido del PowerPoint para identificar las funciones que pertenecen a los PRs de Paula.
+
+**Corrección en Windows.** La prueba RF-18 falló localmente porque esta versión de Node interpretaba el byte `0x96` como un carácter de control. La columna de tiempo quedaba clasificada como texto. Se incorporó la [corrección del PR #37](https://github.com/GRUPOPYROS/PYROS/commit/bd304109f52b34655b1371dbdadc36f0ef724e2d) y las 13 pruebas de ingestión pasaron. El cambio afecta la importación de archivos PSI. La demo sigue leyendo el JSON ya generado.
+
+**Integración.** Los cambios y la inspección de Codex se documentan en el [PR #44](https://github.com/GRUPOPYROS/PYROS/pull/44).
+
+## 2026-12-08 · Codex · Evidencia de GitHub Pages (RNF-18)
+
+**Solicitud.** Paula pidió completar la bitácora pendiente del [PR #43](https://github.com/GRUPOPYROS/PYROS/pull/43) para el cierre de la entrega.
+
+**Trabajo registrado en el PR.** La descripción atribuye a Claude Code la preparación de la publicación y la configuración de GitHub Pages con autorización de Sebastián. El workflow compila la demo estática con `--base=/PYROS/`, publica `dist/` mediante las acciones oficiales de GitHub y ajusta los enlaces a las fichas locales de la NASA para que incluyan esa base. El workflow declara `contents: read`, `pages: write` e `id-token: write` y usa la identidad de la ejecución para publicar. La demo estática conserva el cuaderno local. Las funciones que requieren la API se ejecutan con el servidor de PYROS. [Cambios del PR #43](https://github.com/GRUPOPYROS/PYROS/pull/43/files)
+
+**Verificación.** Codex comprobó que el control `verificar` terminó correctamente para el commit `9b1dec0`. El PR conserva las salidas de la prueba en rojo y en verde, y registra que la ficha de FLEX-005 respondió HTTP 200 en la vista previa local bajo `/PYROS/`. La aprobación de Paula aparece en GitHub desde su propia cuenta. [Ejecución de CI](https://github.com/GRUPOPYROS/PYROS/actions/runs/48127049326) · [Revisión de Paula](https://github.com/GRUPOPYROS/PYROS/pull/43#pullrequestreview-6252452412)
+
+**Estado del despliegue.** Al registrar esta evidencia, el PR seguía abierto y la dirección de Pages respondía HTTP 404. La comprobación pública queda pendiente de la primera publicación. La demo de la entrega se puede ejecutar con el [ZIP de `v2.1`](https://github.com/GRUPOPYROS/PYROS/releases/download/v2.1/pyros-v2.1.zip) y el [video de respaldo](../evidencias/demo-recorrido.webm) está disponible en el repositorio.
+
+## 2026-12-08 · Codex · Actualización del video de respaldo
+
+**Solicitud.** Después de la defensa, Paula pidió sustituir la grabación anterior por un recorrido de la versión actual. Codex abrió el [ZIP publicado de `v2.1`](https://github.com/GRUPOPYROS/PYROS/releases/download/v2.1/pyros-v2.1.zip) y grabó la demo en Chromium con las conexiones externas bloqueadas.
+
+**Verificación.** El recorrido muestra una comparación con cita, el guardado y la recuperación tras recargar, el resumen y la gráfica PSI-69 de Análisis SI, las cámaras sincronizadas, el laboratorio 3D y una respuesta de Pyro con fuente. Codex reprodujo el archivo final hasta el cierre e inspeccionó fotogramas de cada paso. [Video actualizado](../evidencias/demo-recorrido.webm)
+
 ## 2026-12-08 · Codex · Cuenta y cuaderno (RF-60)
 
 Paula encargó verificar el acceso con Google y conectar la cuenta con el cuaderno de pares. Codex registró el criterio y el escenario antes de modificar la interfaz. La prueba en rojo esperaba un acceso a Cuenta en la cabecera. La interfaz muestra el nombre de la sesión y pide el consentimiento antes de enviar el par. La cuenta permite recuperar el orden A/B, y el cuaderno local sigue disponible después de cerrar sesión.
