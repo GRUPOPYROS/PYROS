@@ -420,3 +420,18 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Entonces el agente diseno solo edita estilos, marcado visual, capturas y presentación
     Y el agente simulacion-3d solo edita el motor, el laboratorio 3D y sus pruebas
     Y ninguno de los dos fusiona ni publica: el orquestador revisa e integra
+
+  @RF-55
+  Escenario: RF-55 Tendencia lineal con incertidumbre en una tabla PSI
+    Dado que abro «Datos y gráficas» en Análisis SI con la tabla PSI-69 de FLEX
+    Cuando marco «Mostrar tendencia lineal»
+    Entonces veo la recta y su banda del 95 % etiquetadas RESULTADO DEL MODELO
+    Y leo n, la pendiente con su intervalo del 95 %, r y R² con unidades
+    Y leo qué otras condiciones varían en esas filas y que la tendencia no indica causa
+
+  @RNF-18
+  Escenario: RNF-18 Abrir la demo pública sin instalar nada
+    Dado que se fusiona un cambio en main
+    Cuando termina el flujo de GitHub Pages
+    Entonces https://grupopyros.github.io/PYROS/ abre el inicio de PYROS
+    Y «Ver página local» de una fuente abre su ficha dentro de /PYROS/evidence/

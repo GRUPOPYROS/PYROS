@@ -142,6 +142,8 @@ Archivos: `model` = `test/sim-engine/model.test.ts`, `catalog` = `test/frontend/
 | RF-53 | Análisis SI se entiende de un vistazo | e2e: «RF-53 · Análisis SI en pestañas con lo esencial primero…» (`test/e2e/centro.spec.ts`) |
 | RF-54 | Pyro responde preguntas generales y superlativos con datos citados | `test/frontend/pyro-chat.test.ts`: 8 pruebas «RF-54 · …» |
 | RNF-17 | El orquestador delega en dos agentes especializados | `test/hooks/agentes.test.mjs`: formato de subagente, alcances sin solape y sin datos, IA, MCP ni servidor, AGENTS.md y `docs/multiagente.md` |
+| RF-55 | Tendencia lineal con incertidumbre en una tabla PSI | `test/frontend/tendencia.test.ts` (cuantiles t, Anscombe I, casos sin cálculo, PSI-69 real, texto sin causas); e2e: «RF-55 · …» (`test/e2e/centro.spec.ts`) |
+| RNF-18 | Abrir la demo pública sin instalar nada | `test/frontend/pages.test.ts` (flujo con acciones oficiales, base `/PYROS/`, permisos mínimos y enlaces locales con la base); comprobación manual en https://grupopyros.github.io/PYROS/ |
 
 
 ## RF-42 · Experiencia centrada en NASA
@@ -213,3 +215,17 @@ Sebastián pidió que `AGENTS.md` deje de describir un único agente que hace to
 | ID | Criterio verificable | Pruebas |
 | --- | --- | --- |
 | RNF-17 | Existen `.claude/agents/simulacion-3d.md` y `.claude/agents/diseno.md` con el formato de subagente de Claude Code (nombre, descripción y herramientas). Ninguno tiene acceso a la web ni puede lanzar otros agentes. Sus rutas editables no se solapan y ninguna toca `src/data/`, `src/server/` ni `src/mcp-server/`. Ninguno fusiona, publica ni añade trailers de coautoría. `AGENTS.md` describe al orquestador, los dos agentes y que solo el orquestador integra. `docs/multiagente.md` documenta el flujo, un caso real con ambos agentes y la comparación con un único agente generalista. | `test/hooks/agentes.test.mjs` |
+
+## RF-55 · Tendencia con incertidumbre sobre las tablas PSI
+El reto pide analizar tendencias en los datos. Las gráficas de «Datos y gráficas» dibujaban cada fila de las tablas PSI sin ajustar nada. Ahora el usuario puede pedir una tendencia lineal sobre las dos columnas elegidas, con su incertidumbre y sus límites a la vista.
+
+| ID | Criterio verificable | Pruebas |
+| --- | --- | --- |
+| RF-55 | En la gráfica de una tabla PSI, la casilla «Mostrar tendencia lineal» (apagada por defecto) añade la recta de mínimos cuadrados y su banda de confianza del 95 % para la media, etiquetadas RESULTADO DEL MODELO. Muestra n, pendiente con su intervalo del 95 % (t de Student con n − 2 grados de libertad), intercepto, r, R² y error estándar residual, con unidades. Si el intervalo de la pendiente incluye el cero, lo dice. Lista las otras columnas que varían en esas filas (por ejemplo, combustible y presión) porque la recta no separa sus efectos. No se calcula con menos de tres filas o sin variación en X. El texto declara que describe una covariación en el rango observado: no habla de causas ni extrapola. | `test/frontend/tendencia.test.ts`; e2e «RF-55 · …» en `test/e2e/centro.spec.ts` |
+
+## RNF-18 · Demo pública en GitHub Pages
+La defensa necesita una dirección que abra PYROS sin instalar nada. El build estático ya funciona sin servidor; se publica con las acciones oficiales de GitHub Pages en cada push a `main`.
+
+| ID | Criterio verificable | Pruebas |
+| --- | --- | --- |
+| RNF-18 | El flujo `.github/workflows/pages.yml` se ejecuta en cada push a `main` y a mano. Instala con `npm ci`, compila con `--base=/PYROS/` y publica `dist/` con `actions/configure-pages`, `actions/upload-pages-artifact` y `actions/deploy-pages`. Solo tiene los permisos `contents: read`, `pages: write` e `id-token: write`. Los enlaces a las fichas locales de `public/evidence/` llevan la base del build, así que funcionan en `/PYROS/` y en la raíz. La demo pública no tiene API: la cuenta, el guardado en servidor y el asistente con modelo quedan desactivados, igual que en la demo local. | `test/frontend/pages.test.ts`; comprobación manual en la URL publicada |
