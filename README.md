@@ -6,13 +6,13 @@ PYROS está inspirado en el reto *Flame in Freefall* de NASA Space Apps Challeng
 
 Proyecto final de **Programación Asistida de Aplicaciones, USFQ**, de Paula Gallardo y Sebastián Rosero. [Guía para Sebastián: instalar, probar y colaborar](docs/guia-para-sebastian.md) · [Guion de defensa](docs/defensa.md) · [Demo grabada](evidencias/demo-recorrido.webm) · [Notas de la versión v2.1](docs/release-v2.1.md) · [Entrega y rúbrica](docs/entrega.md)
 
-![Página de inicio en escritorio: logotipo PYROS, Analizar evidencia, Explorar investigaciones, Abrir simulador, los tres pasos y el carrusel de los programas de la NASA.](evidencias/orbita-escritorio.png)
+![Página de inicio en escritorio: marca PYROS, Explorar investigaciones, Abrir simulador, las cifras del catálogo (6 ensayos, 12 programas, 19 investigaciones PSI), los tres pasos y el carrusel de programas NASA.](evidencias/inicio-escritorio.png)
 
 **Página de inicio.** El logotipo de llama se anima (quieto con movimiento reducido). **Analizar evidencia** es la acción principal; **Explorar investigaciones** y **Abrir simulador** la acompañan, y tres pasos explican el recorrido: explora, compara, interpreta. El carrusel recorre los 12 programas del inventario PSI y cada tarjeta dice si sus corridas ya están en PYROS o si los datos aún no se han ingerido. Al pasar el puntero o enfocar una tarjeta aparece una previsualización; al pulsarla se abre un detalle con acciones reales: el Explorador filtrado, Análisis SI, Datos PSI y los enlaces a PSI y DOI. **Pausar**, **Anterior** y **Siguiente** controlan el carrusel, que también se detiene con el puntero, el foco o la pestaña oculta.
 
 | Tableta | Móvil | Detalle de un programa |
 | --- | --- | --- |
-| ![Inicio en tableta horizontal](evidencias/orbita-tablet.png) | ![Inicio en un teléfono de 390 px](evidencias/orbita-movil.png) | ![Detalle de FLEX abierto debajo del carrusel](evidencias/orbita-detalle.png) |
+| ![Inicio en tableta horizontal](evidencias/inicio-tablet.png) | ![Inicio en un teléfono de 390 px](evidencias/inicio-movil.png) | ![Detalle de FLEX abierto debajo del carrusel](evidencias/inicio-detalle.png) |
 
 ## Abrir la demo
 

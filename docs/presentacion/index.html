@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PYROS · Defensa del proyecto final</title>
+<!-- Diapositivas autocontenidas: sin CDN ni fuentes externas. Las imágenes son capturas de evidencias/ y una foto de
+     public/media/, con rutas relativas. Teclado: flechas, Re Pág/Av Pág, espacio, Inicio y Fin; N muestra las notas. -->
+<style>
+@font-face{font-family:'Barlow Semi Condensed';src:url('../../public/fonts/BarlowSemiCondensed-SemiBold.ttf') format('truetype');font-weight:600;font-display:swap}
+:root{
+  /* Valores oscuros (grafito) de src/frontend/tokens.css: la identidad de instrumento de PYROS. */
+  --page:#101215;--panel:#191c20;--panel-alt:#1f2227;--line:#363a40;--line-strong:#5d636b;
+  --ink:#f5f4ee;--ink-2:#d1d5da;--sub:#b3b8be;
+  --a:#ff9464;--accent:#ff834c;--accent-ink:#ffb48f;--b:#80cced;--link:#a5e0f4;--focus:#80cced;
+  --green:#9bd8b5;--violet:#d7b8ff;--warn:#f0d27a;--danger-ink:#ffb3a3;
+  --display:'Barlow Semi Condensed','Arial Narrow',Arial,sans-serif;
+  --body:'Inter','Segoe UI',Arial,sans-serif;
+  --mono:'IBM Plex Mono',Consolas,'Courier New',monospace;
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--page);color:var(--ink);font-family:var(--body)}
+body{overflow:hidden}
+.deck{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;transform:translate(-50%,-50%) scale(var(--k,1))}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;padding:64px 88px 76px;background:var(--page);overflow:hidden}
+.slide[hidden]{display:none}
+.slide.is-in{animation:entra .24s var(--ease-out)}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.is-in{animation:none}}
+
+/* Tipografía para proyector: nada baja de 20 px en la diapositiva de 1600 × 900. */
+.eyebrow{font:600 20px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--b);margin:0 0 14px}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;letter-spacing:-.005em}
+h2{font-size:60px;line-height:1.02;max-width:1250px}
+h3{font-size:32px;line-height:1.1}
+p,li{font-size:26px;line-height:1.42;color:var(--ink-2)}
+ul{margin:0;padding-left:1.1em}
+li{margin:.28em 0}
+li::marker{color:var(--sub)}
+strong{color:var(--ink);font-weight:650}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.sub{color:var(--sub)}
+.a{color:var(--a)}.b{color:var(--b)}
+a{color:var(--link)}
+.fuente{margin-top:auto;padding-top:18px;font:20px/1.35 var(--mono);color:var(--sub)}
+.fuente code{color:var(--ink-2)}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:34px;flex:1;min-height:0}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:34px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:26px 30px}
+.panel.a-line{border-top:3px solid var(--a)}.panel.b-line{border-top:3px solid var(--b)}
+.panel p,.panel li{font-size:23px}
+.shot{display:block;width:100%;border:1px solid var(--line);border-radius:6px;object-fit:cover;object-position:top}
+figure{margin:0;display:flex;flex-direction:column;gap:10px;min-height:0}
+figcaption{font:20px/1.35 var(--mono);color:var(--sub)}
+/* Recorte ampliado de una captura: muestra la respuesta del chat legible en el proyector (misma imagen, sin retoque). */
+.zoom{height:280px;overflow:hidden;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.zoom img{display:block;width:357%;transform:translate(-66.5%,-53.4%)}
+
+/* Etiquetas de origen: el texto manda, el color refuerza (como EvidenceTag). */
+.tag{display:inline-block;font:600 20px/1 var(--mono);letter-spacing:.06em;padding:8px 10px;border:1.5px solid currentColor;border-radius:4px;white-space:nowrap}
+.t-pub{color:var(--green)}.t-mod{color:var(--accent-ink)}.t-rank{color:var(--b)}.t-ia{color:var(--violet)}.t-sup{color:var(--warn)}.t-lim{color:var(--sub)}.t-pend{color:var(--danger-ink)}
+
+/* Cifras grandes */
+.stats{display:flex;gap:28px;margin-top:30px}
+.stat{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:22px 26px}
+.stat .num{display:block;font-size:64px;line-height:1;color:var(--ink);font-weight:600}
+.stat span:not(.num){display:block;margin-top:10px;font-size:22px;color:var(--sub);line-height:1.3}
+
+/* Portada */
+.portada{justify-content:center;background:radial-gradient(circle at 78% 42%,#2a211e 0,var(--page) 46%)}
+.portada h1{font-size:168px;line-height:.9;letter-spacing:.02em;display:flex;align-items:flex-end;gap:22px}
+.portada .lead{font-size:38px;color:var(--ink);max-width:1000px;margin:26px 0 0;line-height:1.3}
+.portada .equipo{margin-top:48px;font-size:28px;color:var(--ink-2)}
+.portada .curso{font:22px/1.4 var(--mono);color:var(--sub);margin-top:8px}
+.marca{width:108px;height:122px;flex:none;margin-bottom:12px}
+
+/* Capas */
+.capas{display:flex;flex-direction:column;gap:14px;margin-top:30px}
+.capa{display:grid;grid-template-columns:270px 1fr;gap:26px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:6px;padding:16px 26px}
+.capa h3{font-size:30px}
+.capa p{margin:0;font-size:23px}
+.capa.v{border-left-color:var(--a)}.capa.vm{border-left-color:var(--accent-ink)}.capa.d{border-left-color:var(--b)}.capa.p{border-left-color:var(--green)}
+.capa .split{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+
+table{border-collapse:collapse;width:100%;margin-top:26px}
+th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);font-size:23px;vertical-align:top;color:var(--ink-2)}
+th{font:600 19px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sub)}
+td code,li code,p code{font-family:var(--mono);font-size:.9em;color:var(--ink)}
+
+/* Barra de control y número de diapositiva */
+.hud{position:fixed;right:18px;bottom:14px;display:flex;align-items:center;gap:10px;z-index:5}
+.hud button{min-width:44px;min-height:44px;border-radius:6px;border:1px solid var(--line-strong);background:var(--panel);color:var(--ink);font:600 22px/1 var(--body);cursor:pointer}
+.hud button:focus-visible,.slide a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.contador{font:600 20px/1 var(--mono);color:var(--ink-2);min-width:76px;text-align:center}
+@media (hover:hover) and (pointer:fine){.hud button:hover{background:var(--panel-alt)}}
+.progreso{position:fixed;left:0;bottom:0;height:4px;background:var(--a);width:0;transition:width .2s var(--ease-out);z-index:5}
+
+/* Notas del orador: ocultas; N las muestra para ensayar. */
+.notas{display:none}
+.ver-notas .slide:not([hidden]) .notas{display:block;position:absolute;left:0;right:0;bottom:0;max-height:42%;overflow:auto;background:#000000ee;border-top:2px solid var(--b);padding:18px 88px 84px;font-size:22px;line-height:1.45;color:var(--ink)}
+.ver-notas .slide .notas::before{content:'Notas del orador';display:block;font:600 18px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--b);margin-bottom:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@page{size:1600px 900px;margin:0}
+@media print{
+  html,body{height:auto;overflow:visible;background:var(--page)}
+  .deck{position:static;transform:none;width:1600px;height:auto}
+  .slide,.slide[hidden]{position:relative;display:flex;width:1600px;height:900px;break-after:page;page-break-after:always;animation:none}
+  .hud,.progreso,.notas{display:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<p class="sr" aria-live="polite" id="anuncio"></p>
+<main class="deck" id="deck" aria-label="Presentación de PYROS">
+
+<!-- 1 · Portada -->
+<section class="slide portada" aria-label="Portada">
+  <p class="eyebrow">Programación Asistida de Aplicaciones · USFQ · 2026-10</p>
+  <h1><svg class="marca" viewBox="0 0 64 72" aria-hidden="true"><path fill="var(--a)" d="M32 4C40 16 52 25 52 42C52 56 43 66 32 66C21 66 12 56 12 42C12 32 18 26 21 18C23 25 26 29 28 29C26 20 28 12 32 4Z"/><path fill="var(--accent-ink)" d="M32 36C37 42 41 46 41 52C41 58 37 62 32 62C27 62 23 58 23 52C23 47 28 42 32 36Z"/></svg>PYROS</h1>
+  <p class="lead">Fuego en microgravedad: datos de la NASA con su fuente, un modelo educativo de dos cámaras y una IA que cita o se abstiene.</p>
+  <p class="equipo">Paula Gallardo · Sebastián Rosero</p>
+  <p class="curso">Reto <em>Flame in Freefall</em> · NASA Space Apps Challenge 2026 · versión 2.1</p>
+  <aside class="notas">Paula abre. Una frase: PYROS ayuda a comparar cómo cambia una llama cuando cambia la gravedad, sin inventar datos. Presentamos la versión 2.1 (package.json 2.1.0), que corre en local en 127.0.0.1:4173 sin red.</aside>
+</section>
+
+<!-- 2 · El reto -->
+<section class="slide" aria-label="El reto">
+  <p class="eyebrow">El reto · Flame in Freefall</p>
+  <h2>¿Cómo cambia una llama cuando cambia la gravedad?</h2>
+  <div class="grid-2">
+    <div>
+      <ul>
+        <li>En la Tierra el gas caliente sube y la llama se alarga; en órbita esa flotación casi desaparece y el contorno se redondea.</li>
+        <li>Los datos existen, pero repartidos en informes técnicos y en el archivo PSI de la NASA: <strong>12 programas</strong> y <strong>19 investigaciones</strong> del reto.</li>
+        <li>El riesgo: comparar ensayos distintos sin unidades ni fuente, o dejar que una IA complete un dato que nadie midió.</li>
+      </ul>
+      <p class="fuente">Fuente: inventario PSI del repositorio (<code>data/psi/inventario.json</code>), README.</p>
+    </div>
+    <figure>
+      <img class="shot" style="height:440px;object-fit:contain;background:#000" src="../../public/media/candle-gravity.jpg" alt="Fotografía de NASA Glenn: a la izquierda una vela en gravedad terrestre con llama alargada; a la derecha una vela en microgravedad con llama redonda y azulada.">
+      <figcaption>NASA Glenn · GRC-1998-C-00485. Contraste cualitativo de forma; no es una medición.</figcaption>
+    </figure>
+  </div>
+  <aside class="notas">La foto es solo para ver la tendencia de forma. La pregunta del reto es comparativa, por eso PYROS pone siempre dos condiciones una al lado de la otra. Los números 12 y 19 son los del inventario PSI que trae el repositorio.</aside>
+</section>
+
+<!-- 3 · La solución -->
+<section class="slide" aria-label="La solución">
+  <p class="eyebrow">La solución</p>
+  <h2>Un laboratorio de evidencia que funciona sin servidor ni red</h2>
+  <div class="grid-2" style="grid-template-columns:1.25fr 1fr">
+    <figure>
+      <img class="shot" style="height:420px" src="../../evidencias/inicio-escritorio.png" alt="Inicio de PYROS en escritorio: marca, acciones Explorar investigaciones y Abrir simulador, cifras 6, 12 y 19 y el carrusel de programas.">
+      <figcaption>Inicio Glaciar (RF-50) · captura del build real, 1440 × 900</figcaption>
+    </figure>
+    <div>
+      <div class="stats" style="margin-top:0;flex-wrap:wrap">
+        <div class="stat"><span class="num">6</span><span>corridas FLEX y Saffire comparables</span></div>
+        <div class="stat"><span class="num">20</span><span>tablas experimentales PSI originales, de 18 investigaciones</span></div>
+      </div>
+      <ul style="margin-top:26px">
+        <li>Cada valor lleva unidad y fuente; lo que falta se lee <em>«no reportado»</em>.</li>
+        <li>React y TypeScript estricto, servidos por Node en <span class="mono">127.0.0.1</span>.</li>
+      </ul>
+      <p class="fuente">Fuentes: <code>src/data/catalog.v2.json</code> (6 corridas), README y docs/release-v2.1.md (20 tablas, 18 investigaciones).</p>
+    </div>
+  </div>
+  <aside class="notas">La idea central: datos publicados primero, el modelo después y la IA solo interpreta lo que tiene cita. Todo lo que se ve funciona como demo estática: si se cae la red de la sala, la presentación sigue.</aside>
+</section>
+
+<!-- 4 · Investigaciones y Análisis SI -->
+<section class="slide" aria-label="Módulos: Investigaciones y Análisis SI">
+  <p class="eyebrow">Módulos 1 y 2</p>
+  <h2>Investigaciones y Análisis SI</h2>
+  <div class="grid-2">
+    <figure class="panel a-line">
+      <h3>Investigaciones</h3>
+      <p style="margin:8px 0 14px">Explorador con filtros, comparador A/B con la fuente de cada valor y cuaderno en IndexedDB.</p>
+      <img class="shot" style="height:300px" src="../../evidencias/escritorio.png" alt="Comparador de corridas con FLEX-005 en el canal A y SAFFIRE-V-2 en el canal B, y la matriz experimental de condiciones.">
+      <figcaption>Par FLEX-005 / SAFFIRE-V-2 guardado en el cuaderno</figcaption>
+    </figure>
+    <figure class="panel b-line">
+      <h3>Análisis SI</h3>
+      <p style="margin:8px 0 14px">Cinco pestañas con teclado; «Lo esencial» dice qué cambió y qué no se puede concluir.</p>
+      <img class="shot" style="height:300px" src="../../evidencias/analisis.png" alt="Análisis SI en la pestaña Resumen con las tres tarjetas de Lo esencial.">
+      <figcaption>Resumen · Datos y gráficas · Comparar y clasificar · Hábitats y seguridad · Escena 3D</figcaption>
+    </figure>
+  </div>
+  <aside class="notas">Investigaciones: elegimos un par, abrimos la fuente (tabla IX del informe FLEX) y lo guardamos; al recargar se recupera desde IndexedDB. Análisis SI: «Lo esencial» son frases calculadas con los mismos datos, sin cifras nuevas (RF-53). La interpretación de IA va en tarjetas con su advertencia.</aside>
+</section>
+
+<!-- 5 · Simulador y Pyro -->
+<section class="slide" aria-label="Módulos: Simulador y Pyro">
+  <p class="eyebrow">Módulos 3 y 4</p>
+  <h2>Simulador con laboratorio 3D, y Pyro</h2>
+  <div class="grid-2">
+    <figure class="panel a-line">
+      <h3>Simulador</h3>
+      <p style="margin:8px 0 14px">Dos cámaras con el mismo reloj (pasos de 1/12 s) y la misma escala: solo cambia la gravedad. Laboratorio 3D con Three.js y respaldo sin WebGL.</p>
+      <img class="shot" style="height:280px" src="../../evidencias/simulador.png" alt="Dos cámaras en pausa: Tierra con llama alargada, alto/ancho 2,75, y microgravedad con llama redonda, alto/ancho 1,03.">
+      <figcaption><span class="tag t-mod">RESULTADO DEL MODELO</span> alto/ancho 2,75 frente a 1,03</figcaption>
+    </figure>
+    <figure class="panel b-line">
+      <h3>Pyro</h3>
+      <p style="margin:8px 0 14px">Chat en el navegador con reglas, sin modelo generativo. Cada dato con su fuente; sin respaldo responde «no hay evidencia suficiente».</p>
+      <div class="zoom"><img src="../../evidencias/pyro-chat-respuestas.png" alt="Chat de Pyro respondiendo a ¿Cuál ardió más tiempo?: FLEX-006, 9,6 s, con etiquetas DATO PUBLICADO y LÍMITE."></div>
+      <figcaption>«¿Cuál ardió más tiempo?» → FLEX-006 (9,6 s), con su fuente</figcaption>
+    </figure>
+  </div>
+  <aside class="notas">Las cifras 2,75 y 1,03 son del modelo educativo (captura simulador.png y docs/defensa.md: 88 × 32 y 39 × 38 celdas). La flotación está prescrita en función de g, así que la diferencia de forma sale por construcción: lo decimos en pantalla. Pyro respondió FLEX-006 con 9,6 s en la grabación del 8 de diciembre (scripts/grabar-demo.mjs) y FLEX-005 con 6,34 s; las corridas Saffire no reportan ese tiempo y lo dice con una etiqueta LÍMITE.</aside>
+</section>
+
+<!-- 6 · Datos y honestidad -->
+<section class="slide" aria-label="Datos y honestidad">
+  <p class="eyebrow">Datos y honestidad</p>
+  <h2>Cada bloque dice de dónde sale lo que muestra</h2>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:30px">
+    <span class="tag t-pub">DATO PUBLICADO</span><span class="tag t-mod">RESULTADO DEL MODELO</span><span class="tag t-rank">RANKING</span><span class="tag t-ia">INTERPRETACIÓN DE IA</span><span class="tag t-sup">SUPUESTO</span><span class="tag t-lim">LÍMITE</span>
+  </div>
+  <div class="grid-3">
+    <div class="panel"><h3>Dato con localizador</h3><p>FLEX-005: metanol, <span class="num">760 mmHg</span>, <span class="num">21 %</span> de O₂ y <span class="num">6,34 s</span> de combustión, en la tabla IX del apéndice A de NASA/TP-2015-216046.</p></div>
+    <div class="panel"><h3>Lo que falta, se dice</h3><p>Un campo conocido sin valor es <span class="mono">null</span> y se lee «no reportado». El ranking mide similitud de condiciones, <strong>no riesgo</strong>.</p></div>
+    <div class="panel"><h3><span class="tag t-pend">PENDIENTE</span></h3><p style="margin-top:14px">El corte de extinción del simulador en 16 % de O₂ no tiene fuente para una mecha. Ningún valor del catálogo se ha cotejado todavía a mano con los PDF.</p></div>
+  </div>
+  <p class="fuente">Fuentes: docs/mcp.md y docs/defensa.md (FLEX-005), DESIGN.md (etiquetas), docs/auditoria-motor.md y README (pendientes).</p>
+  <aside class="notas">Este es nuestro criterio de calidad científica. Si alguien pregunta por la temperatura máxima, PYROS dice que el catálogo no tiene esa medición y qué ensayo haría falta. Mostramos lo PENDIENTE en vez de esconderlo.</aside>
+</section>
+
+<!-- 7 · Arquitectura -->
+<section class="slide" aria-label="Arquitectura en capas">
+  <p class="eyebrow">Arquitectura en capas · MVVM</p>
+  <h2>La vista pinta; la lógica vive en funciones puras</h2>
+  <div class="capas">
+    <div class="capa v"><h3>Vista</h3><p>Componentes React 19 con TypeScript estricto y Vite (<code>src/frontend/*.tsx</code>). Solo pintan estado y llaman acciones.</p></div>
+    <div class="capa vm"><h3>ViewModel</h3><p>Hooks en <code>src/frontend/viewmodels/</code> (<code>useComparison</code>, <code>useCatalog</code>, <code>useScientist</code>…) y reglas en <code>*.logic.ts</code> probadas sin React.</p></div>
+    <div class="capa d"><h3>Dominio y motor</h3><p>Catálogo validado con Zod y adaptador (<code>src/data/</code>); motor de advección y difusión en un Web Worker con reloj común.</p></div>
+    <div class="capa p"><h3>Persistencia</h3><div class="split"><p><strong>Sin servidor:</strong> IndexedDB guarda pares y sesiones en transacciones y valida al leer.</p><p><strong>Servicio v2 opcional:</strong> interfaz <code>Store</code> con PostgreSQL o memoria; el mismo contrato prueba ambas.</p></div></div>
+  </div>
+  <p class="fuente">Fuentes: docs/arquitectura.md, AGENTS.md. El servidor MCP lee el mismo catálogo por stdio.</p>
+  <aside class="notas">Elegimos MVVM con hooks: la vista no tiene reglas de negocio. El servicio de la v2 (node:http, PostgreSQL) es opcional; si no responde, la app sigue en modo local. Three.js solo se descarga al abrir el laboratorio 3D.</aside>
+</section>
+
+<!-- 8 · Calidad -->
+<section class="slide" aria-label="Calidad">
+  <p class="eyebrow">Calidad y automatización</p>
+  <h2>Especificación, pruebas y CI antes de integrar</h2>
+  <div class="stats">
+    <div class="stat"><span class="num">248</span><span>pruebas de Node en verde (<code>npm test</code>)</span></div>
+    <div class="stat"><span class="num">98,85 %</span><span>cobertura de líneas · ramas 89,18 % · funciones 95,66 %</span></div>
+    <div class="stat"><span class="num">88</span><span>casos E2E de Playwright: 44 en escritorio y 44 en tableta</span></div>
+    <div class="stat"><span class="num">86</span><span>pares de color AA auditados en dos temas</span></div>
+  </div>
+  <ul style="margin-top:30px">
+    <li>Requisito <span class="mono">RF-xx</span> en <code>spec/spec.md</code> y escenario en <code>spec/scenarios.feature</code> antes del código; TDD con la salida real del caso rojo y del verde en <code>evidencias/tdd-*</code>.</li>
+    <li>CI en cada PR: auditoría de dependencias, lint, pruebas con cobertura, hook, build, paquete de la demo y E2E.</li>
+  </ul>
+  <p class="fuente">Fuentes: <code>npm run test:coverage</code>, <code>npx playwright test --list</code>, <code>node scripts/auditar-contraste.mjs</code> y <code>.github/workflows/ci.yml</code>.</p>
+  <aside class="notas">Todas las cifras de esta diapositiva salen de comandos ejecutados el 8 de diciembre de 2026 sobre el commit de la presentación; el detalle está en docs/presentacion/README.md. Los umbrales de cobertura están en scripts/tests.mjs (líneas 90, ramas 80, funciones 85).</aside>
+</section>
+
+<!-- 9 · MCP -->
+<section class="slide" aria-label="Servidor MCP">
+  <p class="eyebrow">Agentes y MCP</p>
+  <h2>Otro cliente consulta el catálogo con procedencia</h2>
+  <table>
+    <thead><tr><th>Herramienta</th><th>Entrada</th><th>Devuelve</th></tr></thead>
+    <tbody>
+      <tr><td><code>listar_experimentos</code></td><td>objeto vacío</td><td>identificadores, títulos y programas</td></tr>
+      <tr><td><code>consultar_experimento</code></td><td><code>{"id":"FLEX-005"}</code></td><td>mediciones con unidad, fuentes con localizador y límites</td></tr>
+      <tr><td><code>listar_escenarios</code></td><td>objeto vacío</td><td>plantillas de misión con DATO PUBLICADO o SUPUESTO</td></tr>
+      <tr><td><code>calcular_ranking</code></td><td>escenario o condiciones y pesos</td><td>ranking de similitud rotulado RANKING, nunca riesgo</td></tr>
+    </tbody>
+  </table>
+  <ul style="margin-top:24px">
+    <li>SDK oficial de MCP sobre <strong>stdio</strong>: sin puerto abierto y sin claves. Argumentos validados con Zod y herramientas de solo lectura.</li>
+    <li><code>npm run mcp:demo</code> arranca el servidor como proceso hijo, descubre las herramientas y comprueba también un ID inexistente.</li>
+  </ul>
+  <p class="fuente">Fuentes: docs/mcp.md, docs/seguridad.md, evidencias/consulta-mcp.json. <code>npm run mcp:demo</code> (8 de diciembre de 2026): FLEX-005 con su localizador e ID desconocido rechazado.</p>
+  <aside class="notas">Ejemplo para contar: un docente pregunta qué significan los 6,34 s de FLEX-005 y recibe el valor con el localizador de la tabla IX. El servidor carga un archivo fijo y busca solo por ID: un argumento no puede apuntar a otro archivo.</aside>
+</section>
+
+<!-- 10 · Seguridad -->
+<section class="slide" aria-label="Seguridad">
+  <p class="eyebrow">Seguridad</p>
+  <h2>Mínimo privilegio en cada frontera</h2>
+  <div class="grid-2" style="grid-template-columns:1fr 1fr">
+    <div class="panel">
+      <h3>La aplicación</h3>
+      <ul>
+        <li>Servidor de la demo solo en <span class="mono">127.0.0.1</span>, solo GET/HEAD y solo archivos de <code>dist/</code>.</li>
+        <li>CSP estricta sin scripts en línea, <span class="mono">frame-ancestors 'none'</span>, <span class="mono">nosniff</span> y <span class="mono">no-referrer</span>.</li>
+        <li>Ollama opcional en loopback: los ID que devuelve se validan contra la selección.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>El proceso</h3>
+      <ul>
+        <li>Hook del agente que bloquea cualquier acceso a <code>.env</code> y falla cerrado.</li>
+        <li><code>npm audit --audit-level=high</code> en la CI y Dependabot semanal.</li>
+        <li>Modelo STRIDE con amenaza, mitigación y riesgo residual.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="fuente">Fuente: docs/seguridad.md (auditoría del 2026-12-01: 0 vulnerabilidades en 255 dependencias, evidencias/auditoria-npm.json).</p>
+  <aside class="notas">Riesgos que reconocemos: la CSP solo aplica con scripts/servir.mjs, no con npm run dev; quien comparte el perfil del navegador ve el cuaderno; la protección de la rama main depende de quien administre el repositorio.</aside>
+</section>
+
+<!-- 11 · IA en el proceso -->
+<section class="slide" aria-label="Uso de IA en el proceso">
+  <p class="eyebrow">Uso de IA en el proceso</p>
+  <h2>Un orquestador y dos agentes con alcance cerrado</h2>
+  <div class="grid-3">
+    <div class="panel"><h3>Orquestador</h3><p>Claude Code reparte tareas con archivos, criterio de aceptación y comando de verificación; revisa, integra con la CI en verde y registra cada paso en la bitácora.</p></div>
+    <div class="panel a-line"><h3>simulacion-3d</h3><p>Motor, worker, cámaras 2D y laboratorio 3D. No toca estilos globales, datos, IA, MCP ni servidor.</p></div>
+    <div class="panel b-line"><h3>diseno</h3><p>Tokens, estilos, marcado visual, capturas, vídeo y esta presentación. No toca lógica, datos ni view models.</p></div>
+  </div>
+  <ul style="margin-top:28px">
+    <li>Autoría real: el agente publica sus revisiones como comentarios propios y nunca aprueba en nombre de Paula ni de Sebastián.</li>
+    <li>Todo queda en <code>docs/bitacora_ia.md</code>: instrucción, herramientas, decisiones, comprobaciones y errores.</li>
+  </ul>
+  <p class="fuente">Fuentes: AGENTS.md (autorización del 7 de diciembre de 2026) y <code>.claude/agents/</code> en la rama <code>docs/agentes-especializados</code>, <span class="t-pend">PENDIENTE de fusión</span>.</p>
+  <aside class="notas">Si nos preguntan por el reparto: cada agente recibe una tarea pequeña y termina con un informe de archivos, comandos y lo que no pudo verificar. Lo que queda fuera de su alcance vuelve al orquestador como petición concreta. La revisión cruzada humana es de Paula y Sebastián.</aside>
+</section>
+
+<!-- 12 · Demo, límites y siguientes pasos -->
+<section class="slide" aria-label="Demo, límites y siguientes pasos">
+  <p class="eyebrow">Demo, límites y siguientes pasos</p>
+  <h2>Lo que mostramos, lo que no sabemos y lo que sigue</h2>
+  <div class="grid-3" style="flex:1">
+    <div class="panel a-line"><h3>Demo de 3 minutos</h3><ul><li>Inicio y detalle de FLEX</li><li>Análisis SI: «Lo esencial»</li><li>Simulador en pausa y laboratorio 3D</li><li>Pyro: «¿Cuál ardió más tiempo?»</li></ul><p class="sub" style="font-size:21px">Plan B: <code>evidencias/demo-recorrido.webm</code> (98,5 s) y las capturas.</p></div>
+    <div class="panel"><h3>Límites</h3><ul><li>Modelo educativo: la forma depende de g por construcción.</li><li>No hay ensayos en gravedad lunar o marciana.</li><li>Tableta y móvil solo emulados; sin dispositivo físico ni lector de pantalla.</li><li><code>docker compose</code> sin ejecutar.</li></ul></div>
+    <div class="panel b-line"><h3>Siguientes pasos</h3><ul><li>Cotejar el catálogo a mano con los PDF.</li><li>Fuente para el umbral de 16 % de O₂.</li><li>Ingerir los volúmenes completos de PSI.</li><li>Revisión cruzada humana y protección de <code>main</code>.</li></ul></div>
+  </div>
+  <p class="fuente">Fuentes: docs/defensa.md, docs/entrega.md («Qué no se verificó»), docs/release-v2.1.md.</p>
+  <aside class="notas">Cerramos con la pregunta del guion: ¿qué los convenció más, la silueta simulada, la fotografía o el dato medido? La respuesta honesta de PYROS es que solo el dato medido es evidencia; lo demás ayuda a entenderla.</aside>
+</section>
+
+</main>
+<nav class="hud" aria-label="Control de la presentación">
+  <button type="button" id="prev" aria-label="Diapositiva anterior">&larr;</button>
+  <span class="contador" id="contador" aria-hidden="true">1 / 12</span>
+  <button type="button" id="next" aria-label="Diapositiva siguiente">&rarr;</button>
+  <button type="button" id="notas" aria-pressed="false" aria-label="Mostrar notas del orador">N</button>
+</nav>
+<div class="progreso" id="progreso" aria-hidden="true"></div>
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const total = slides.length;
+  const counter = document.getElementById('contador');
+  const live = document.getElementById('anuncio');
+  const bar = document.getElementById('progreso');
+  const notes = document.getElementById('notas');
+  let i = 0;
+  const fit = () => document.getElementById('deck').style.setProperty('--k', Math.min(innerWidth / 1600, innerHeight / 900));
+  function show(n, announce = true) {
+    i = Math.max(0, Math.min(total - 1, n));
+    slides.forEach((s, k) => {
+      s.hidden = k !== i;
+      s.setAttribute('aria-roledescription', 'diapositiva');
+      if (k === i) { s.classList.remove('is-in'); void s.offsetWidth; s.classList.add('is-in'); }
+    });
+    counter.textContent = (i + 1) + ' / ' + total;
+    bar.style.width = ((i + 1) / total * 100) + '%';
+    if (announce) live.textContent = 'Diapositiva ' + (i + 1) + ' de ' + total + ': ' + slides[i].getAttribute('aria-label');
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+  }
+  function toggleNotes() {
+    const on = document.body.classList.toggle('ver-notas');
+    notes.setAttribute('aria-pressed', String(on));
+  }
+  document.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'ArrowDown') { e.preventDefault(); show(i + 1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'ArrowUp') { e.preventDefault(); show(i - 1); }
+    else if (k === 'Home') { e.preventDefault(); show(0); }
+    else if (k === 'End') { e.preventDefault(); show(total - 1); }
+    else if (k === 'n' || k === 'N') toggleNotes();
+  });
+  document.getElementById('prev').addEventListener('click', () => show(i - 1));
+  document.getElementById('next').addEventListener('click', () => show(i + 1));
+  notes.addEventListener('click', toggleNotes);
+  addEventListener('resize', fit);
+  addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(1), 10); if (n && n - 1 !== i) show(n - 1); });
+  fit();
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1, false);
+})();
+</script>
+</body>
+</html>
