@@ -1,0 +1,9 @@
+# RNF-18 · rojo: pages.test.ts antes del flujo de Pages y de src/frontend/base.ts (rama ci/github-pages, b79bdd5, 2026-12-08T16:59Z)
+# node --test test/frontend/pages.test.ts
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\Users\USER\AppData\Local\Temp\claude\50f7f1ca04d6f73e\e9a6748a-8430-48f1-9327-e775ac1c3574\scratchpad\wt-pages\src\frontend\base.ts' imported from C:\Users\USER\AppData\Local\Temp\claude\50f7f1ca04d6f73e\e9a6748a-8430-48f1-9327-e775ac1c3574\scratchpad\wt-pages\test\frontend\pages.test.ts
+✖ test\frontend\pages.test.ts (307.1822ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+✖ test\frontend\pages.test.ts (307.1822ms)

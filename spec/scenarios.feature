@@ -420,3 +420,10 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Entonces veo la recta y su banda del 95 % etiquetadas RESULTADO DEL MODELO
     Y leo n, la pendiente con su intervalo del 95 %, r y R² con unidades
     Y leo qué otras condiciones varían en esas filas y que la tendencia no indica causa
+
+  @RNF-18
+  Escenario: RNF-18 Abrir la demo pública sin instalar nada
+    Dado que se fusiona un cambio en main
+    Cuando termina el flujo de GitHub Pages
+    Entonces https://grupopyros.github.io/PYROS/ abre el inicio de PYROS
+    Y «Ver página local» de una fuente abre su ficha dentro de /PYROS/evidence/
