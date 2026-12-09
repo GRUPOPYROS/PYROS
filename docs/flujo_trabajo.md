@@ -36,62 +36,17 @@ test(backend): cover invalid oxygen fraction (RF-05)
 
 1. `git push -u origin <rama>` y abre un PR hacia `main`. La plantilla (`.github/pull_request_template.md`) se carga sola.
 2. **Revisión cruzada:** Sebastián revisa los PRs de Paula y Paula revisa los de Sebastián. La revisión deja comentarios reales, no solo "LGTM".
-3. Se une solo con **1 aprobación** y el **CI en verde**. Usa *Squash and merge* o *Merge commit*, pero el mismo para todo el proyecto.
+3. La política del equipo pide revisión cruzada y **CI en verde** antes de unir. La revisión humana se registra desde la cuenta del integrante que revisa.
 4. Borra la rama después del merge.
 
-Ningún agente de IA hace merge ni aprueba PRs.
+El equipo puede autorizar que un agente integre un PR con CI en verde. La autorización y el merge se registran en la bitácora. Las aprobaciones humanas corresponden a sus respectivas cuentas. [Instrucciones del repositorio](../AGENTS.md)
 
-## 4. Protección de `main` (ruleset)
+## 4. Protección de `main`
 
-El repositorio es público, así que los *rulesets* de GitHub son gratuitos.
+Al cierre, la regla de `GRUPOPYROS/PYROS` exige PR y el control `verificar`. La protección se aplica a administradores y bloquea los force pushes. GitHub tiene configurado un mínimo de cero aprobaciones. La revisión cruzada sigue siendo una responsabilidad del equipo. [Estado de la entrega](entrega.md) · [Historial de Actions](https://github.com/GRUPOPYROS/PYROS/actions/workflows/ci.yml)
 
-### Pasos en la web (los hace el dueño del repo)
-
-1. Ve a **Settings → Rules → Rulesets → New ruleset → New branch ruleset**.
-2. Configura la cabecera:
-   - **Name:** `protect-main`.
-   - **Enforcement status:** `Active`.
-   - **Bypass list:** vacía, para que nadie se salte las reglas, ni siquiera el dueño.
-3. En **Target branches**, elige **Add target → Include default branch**.
-4. En **Rules**, marca:
-   - ☑ **Restrict deletions**.
-   - ☑ **Block force pushes**.
-   - ☑ **Require a pull request before merging**, con:
-     - Required approvals: **1**;
-     - ☑ Dismiss stale pull request approvals when new commits are pushed;
-     - ☑ Require conversation resolution before merging.
-   - ☑ **Require status checks to pass**. Actívalo **en la Fase 4**, cuando exista el workflow de CI, y añade los checks por nombre de job. Marca también *Require branches to be up to date before merging*.
-5. Pulsa **Create**.
-6. Guarda una captura en `evidencias/` (por ejemplo, `2026-12-01_fase-1_ruleset-main.png`).
-
-### Equivalente con GitHub CLI (requiere `gh auth login` con permisos de administración)
+Para consultar la protección con una cuenta que tenga permisos de administración:
 
 ```bash
-gh api --method POST repos/SebastianRKN/PYROS/rulesets --input - <<'JSON'
-{
-  "name": "protect-main",
-  "target": "branch",
-  "enforcement": "active",
-  "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
-  "rules": [
-    { "type": "deletion" },
-    { "type": "non_fast_forward" },
-    { "type": "pull_request", "parameters": {
-        "required_approving_review_count": 1,
-        "dismiss_stale_reviews_on_push": true,
-        "require_code_owner_review": false,
-        "require_last_push_approval": false,
-        "required_review_thread_resolution": true
-    } }
-  ]
-}
-JSON
+gh api repos/GRUPOPYROS/PYROS/branches/main/protection
 ```
-
-En la Fase 4 se añadirá la regla `required_status_checks` con los nombres reales de los jobs de CI.
-
-### Comprobación
-
-- Un `git push origin main` directo debe ser **rechazado**.
-- En un PR sin aprobación, el botón de merge debe estar bloqueado.
-- Guarda capturas de ambos casos en `evidencias/`.

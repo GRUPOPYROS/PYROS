@@ -1,0 +1,27 @@
+# RF-55 · rojo: tendencia.test.ts antes de src/data/trend.ts (rama feat/tendencias-psi, 6a4f0a7, 2026-12-08T16:45Z)
+# node --test test/frontend/tendencia.test.ts
+node:internal/modules/esm/resolve:241
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\Users\USER\AppData\Local\Temp\claude\50f7f1ca04d6f73e\e9a6748a-8430-48f1-9327-e775ac1c3574\scratchpad\wt-tend\src\data\trend.ts' imported from C:\Users\USER\AppData\Local\Temp\claude\50f7f1ca04d6f73e\e9a6748a-8430-48f1-9327-e775ac1c3574\scratchpad\wt-tend\test\frontend\tendencia.test.ts
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///C:/Users/USER/AppData/Local/Temp/claude/50f7f1ca04d6f73e/e9a6748a-8430-48f1-9327-e775ac1c3574/scratchpad/wt-tend/src/data/trend.ts'
+}
+
+Node.js v26.13.1
+✖ test\frontend\tendencia.test.ts (716.7915ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 747.2574
+
+✖ failing tests:
+
+test at test\frontend\tendencia.test.ts:1:1
+✖ test\frontend\tendencia.test.ts (716.7915ms)
+  'test failed'

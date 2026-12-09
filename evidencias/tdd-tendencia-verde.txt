@@ -1,0 +1,16 @@
+# RF-55 · verde: src/data/trend.ts y la casilla de tendencia en Análisis SI (rama feat/tendencias-psi, 2026-12-08T16:58Z)
+# node --test test/frontend/tendencia.test.ts
+✔ RF-55 · el cuantil t de Student coincide con las tablas para 1, 9, 10, 30 y 272 grados de libertad (9.0974ms)
+✔ RF-55 · Anscombe I: pendiente, intercepto, r², errores e intervalo del 95 % de la referencia (3.1385ms)
+✔ RF-55 · sin cálculo con menos de tres filas, sin variación en X o con valores no finitos (0.6863ms)
+✔ RF-55 · PSI-69 real: la tendencia usa las filas con ambos valores y nombra las condiciones que también varían (59.8251ms)
+✔ RF-55 · el texto da la cifra con unidades, el intervalo y sus límites, sin hablar de causas (5.1455ms)
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+
+# npx playwright test test/e2e/centro.spec.ts (build estático en 127.0.0.1, escritorio 1440×900 y tablet 1180×820)
+ok  9 [escritorio] › test\e2e\centro.spec.ts:187:1 › RF-55 · tendencia lineal de PSI-69 con banda del 95 %, cifras con unidades y límites (19.9s)
+ok 18 [tablet] › test\e2e\centro.spec.ts:187:1 › RF-55 · tendencia lineal de PSI-69 con banda del 95 %, cifras con unidades y límites (3.6s)
+1 skipped
+17 passed (4.9m)
