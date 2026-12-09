@@ -11,6 +11,7 @@ import { useScientist } from './viewmodels/useScientist';
 import catalogV2 from '../data/catalog.v2.json';
 import scenarioData from '../data/scenarios.json';
 import type { Catalog, ScenarioSet } from '../data/schema';
+import type { ResearchSession } from '../data/sessions';
 import { EvidenceTag } from './EvidenceTag';
 import { RankingView } from './RankingView';
 import { ExplorerView } from './ExplorerView';
@@ -20,6 +21,7 @@ import { AccountView } from './AccountView';
 import { ComparisonNotebook } from './ComparisonNotebook';
 import { ShareComparison } from './ShareComparison';
 import { assignSlot, type Slot } from './viewmodels/comparison.logic';
+import { scenarioFromSession, type ScenarioSnapshot } from './viewmodels/ranking.logic';
 import { ScientistChat } from './ScientistChat';
 
 import { Icon } from './Icon';
@@ -139,6 +141,7 @@ export default function App() {
   const [route,setRoute]=useState<Route>(initialRoute);
   const {page,program}=route,simView=route.view3d?'3d':'2d';
   const [overlay,setOverlay]=useState<Overlay>(null);
+  const [restoredScenario,setRestoredScenario]=useState<{key: string; snapshot: ScenarioSnapshot} | null>(null);
   const {pair,a,b,history,loading,saving,notice,choose,restore,save}=useComparison(records, route.comparison);
   const server=useServer();
   const {theme,setTheme}=useTheme(),{prefs:pyroPrefs,update:updatePyro}=usePyroPrefs();
@@ -146,13 +149,19 @@ export default function App() {
   const pyroContext:PyroContext=page==='simulation'&&simView==='3d'?'simulation-3d':page;
   /** Cambia de ruta y la deja en el hash: atrás y adelante del navegador, y los enlaces compartidos, abren el mismo módulo. */
   function show(next:Route,replace=false){const hash=toHash(next);if(location.hash!==hash)window.history[replace?'replaceState':'pushState'](null,'',hash);setRoute(next);}
-  const go:Go=(dest,opts={})=>{show({page:dest,program:opts.program??'',view3d:!!opts.view3d});setOverlay(null);window.scrollTo({top:0});};
+  const go:Go=(dest,opts={})=>{
+    show({page:dest,program:opts.program??'',view3d:!!opts.view3d});
+    setRestoredScenario(null);
+    setOverlay(null);
+    window.scrollTo({top:0});
+  };
   const navigate=(dest:Page)=>go(dest);
   const setSimView=(v:'2d'|'3d')=>show({...route,view3d:v==='3d'},true);
   useEffect(()=>{
     const sync=()=>{
       const next=parseHash(location.hash, recordIds);
       setRoute(r=>toHash(r)===toHash(next) && (r.comparison===null)===(next.comparison===null) ? r : next);
+      if (next.page !== 'ranking') setRestoredScenario(null);
       setOverlay(null);
     };
     window.addEventListener('hashchange',sync);window.addEventListener('popstate',sync);
@@ -164,6 +173,13 @@ export default function App() {
   function openComparison(item: {a: string; b: string}) {
     restore(item);
     navigate('research');
+  }
+  function openSavedScenario(session: ResearchSession) {
+    const snapshot = scenarioFromSession(session, scenarios);
+    if (!snapshot) return false;
+    navigate('ranking');
+    setRestoredScenario({key: session.key, snapshot});
+    return true;
   }
   function chooseRecord(id: string, slot: Slot) {
     choose(id, slot);
@@ -208,8 +224,8 @@ export default function App() {
       <details className="limits" key={pair.join('/')}><summary>Límites de esta comparación</summary><p>{comparisonScope(a,b)}</p>{[a,b].map(r=><p key={r.id}><strong>{r.id}.</strong> {r.limitation}</p>)}</details><div className="footer-nav"><span><span className="pulse"/> Catálogo local · {records.length} registros</span><button className="text-link" onClick={()=>navigate('scientist')}>Consultar con AI Scientist <Icon name="arrow" size={14}/></button></div>
     </main>}
     {page==='centro'&&<Suspense fallback={<main id="main" className="wrap"><p role="status">Cargando el Centro SI…</p></main>}><CentroView key={program} catalog={catalog} scenarios={scenarios} server={server} program={program}/></Suspense>}
-    {page==='explorer'&&<ExplorerView key={program} catalog={catalog} program={program}/>}
-    {page==='ranking'&&<RankingView catalog={catalog} set={scenarios} server={server}/>}
+    {page==='explorer'&&<ExplorerView key={program} catalog={catalog} program={program} onRestoreScenario={openSavedScenario}/>}
+    {page==='ranking'&&<RankingView key={restoredScenario?.key ?? 'plantilla'} catalog={catalog} set={scenarios} server={server} snapshot={restoredScenario?.snapshot}/>}
     {page==='scientist'&&(server.online?<ScientistChat server={server}/>:<Scientist a={a} b={b} openRef={setOverlay} checking={server.checking}/>)}
     {page==='datos'&&<Suspense fallback={<main id="main" className="wrap"><p role="status">Cargando el inventario PSI…</p></main>}><PsiDataView program={program}/></Suspense>}
 

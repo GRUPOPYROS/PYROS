@@ -1,0 +1,9 @@
+﻿npm run test:e2e -- test/e2e/recuperar-escenario.spec.ts test/e2e/compartir.spec.ts test/e2e/comparacion-csv.spec.ts
+
+  ok 1 [escritorio] › test\e2e\comparacion-csv.spec.ts:4:1 › RF-63 · el CSV guarda los IDs A/B, las unidades y las fuentes del comparador (2.6s)
+  ok 2 [escritorio] › test\e2e\compartir.spec.ts:3:1 › RF-62 · un enlace restaura el orden A/B incluso con otro par local (3.4s)
+  ok 3 [escritorio] › test\e2e\recuperar-escenario.spec.ts:3:1 › RF-64 · el cuaderno recupera la plantilla, los valores, la nota y el ranking tras recargar (2.1s)
+  ok 4 [tablet] › test\e2e\comparacion-csv.spec.ts:4:1 › RF-63 · el CSV guarda los IDs A/B, las unidades y las fuentes del comparador (1.5s)
+  ok 5 [tablet] › test\e2e\compartir.spec.ts:3:1 › RF-62 · un enlace restaura el orden A/B incluso con otro par local (3.1s)
+  ok 6 [tablet] › test\e2e\recuperar-escenario.spec.ts:3:1 › RF-64 · el cuaderno recupera la plantilla, los valores, la nota y el ranking tras recargar (1.9s)
+  6 passed (21.1s)

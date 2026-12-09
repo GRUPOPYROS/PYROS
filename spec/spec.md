@@ -84,7 +84,7 @@ Archivos: `model` = `test/sim-engine/model.test.ts`, `catalog` = `test/frontend/
 | RF-11 | Distinguir el origen de la información | e2e: «RF-11 · cada módulo muestra su etiqueta de origen»; `EvidenceTag` y `EVIDENCE_KINDS` |
 | RF-12 | Ordenar por similitud | ranking: 7 pruebas (determinismo, faltantes, unidades, pesos, gravedad parcial, límites); e2e: «RF-10/RF-12…» |
 | RF-09 | Comparar varias corridas | explore (`test/frontend/explore.test.ts`): 7 pruebas (filtros categóricos, rangos normalizados y abiertos, faltantes, relaciones, conversión mmHg/kPa, avisos, límites 2–6); e2e: «RF-09/RF-13 · filtra, compara tres corridas…» |
-| RF-13 | Guardar una sesión de investigación | sessions (`test/frontend/sessions.test.ts`): 4 pruebas (creación determinista, rechazo de datos inexistentes, validación al leer, exportación con citas); e2e: «RF-09/RF-13…», «RF-13 · un escenario editado se guarda…». Límite: una sesión de escenario se guarda y exporta, pero aún no se restaura en la vista Escenarios. |
+| RF-13 | Guardar una sesión de investigación | sessions (`test/frontend/sessions.test.ts`): creación determinista, rechazo de datos inexistentes, validación al leer y exportación con citas. E2E: «RF-09/RF-13…» y «RF-13 · un escenario editado se guarda…». La recuperación de escenarios se comprueba en RF-64. |
 | RF-08 (comparador) | Validar el catálogo versionado | adapter (`test/frontend/adapter.test.ts`): el comparador lee v2 y obtiene exactamente los registros v1 |
 | RNF-01 | Presentar en tablet · Usar el laboratorio con teclado y lector de pantalla | e2e (proyectos escritorio y tablet): «accesibilidad del laboratorio…», «el simulador conserva cámaras sincronizadas, pausa y reinicio sin WebGL»; `scripts/auditar-contraste.mjs` |
 | RNF-02 | Desconectar red externa | e2e: todas las pruebas bloquean dominios externos en `beforeEach` |
@@ -214,3 +214,9 @@ Sebastián pidió que Pyro responda mejor. Una batería de 31 preguntas mostró 
 | ID | Criterio verificable | Pruebas |
 | --- | --- | --- |
 | RF-63 | El comparador descarga un CSV del par actual A/B. Incluye condiciones y observaciones, valores y unidades originales, relación de cada variable y, cuando la medición la tiene, su URL y localizador. Los datos ausentes se muestran como celdas vacías. El archivo se genera en el navegador y funciona en la demo estática. | `test/frontend/research.test.ts` y `test/e2e/comparacion-csv.spec.ts` |
+
+## RF-64 · Recuperar escenarios del cuaderno
+
+| ID | Criterio verificable | Pruebas |
+| --- | --- | --- |
+| RF-64 | Tras recargar PYROS, el cuaderno del Explorador permite abrir una sesión de escenario en Escenarios con su plantilla, valores, pesos y nota. El ranking se vuelve a calcular. Una medición editada conserva la etiqueta SUPUESTO, y un dato publicado conserva su fuente cuando coincide con la plantilla vigente. Si la sesión está dañada o su plantilla ya no es compatible, el cuaderno la conserva y avisa. | `test/frontend/sessions.test.ts` y `test/e2e/recuperar-escenario.spec.ts` |

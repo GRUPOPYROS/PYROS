@@ -444,3 +444,10 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Cuando descargo el CSV de la comparación
     Entonces el archivo conserva el orden A/B, las unidades y el localizador de la fuente
     Y cualquier valor ausente queda como celda vacía
+
+  @RF-64
+  Escenario: RF-64 Continuar un escenario que guardé
+    Dado que guardé un escenario con condiciones editadas, pesos y una nota
+    Cuando recargo PYROS y pulso «Abrir escenario» en su tarjeta del Cuaderno
+    Entonces vuelvo a Escenarios y recupero los valores, los pesos y la nota
+    Y el ranking se recalcula con los valores recuperados

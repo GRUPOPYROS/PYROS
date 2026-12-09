@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { parseCatalog } from '../../src/data/schema.ts';
+import { parseCatalog, parseScenarioSet } from '../../src/data/schema.ts';
 import { EMPTY_EXPLORER_FILTERS } from '../../src/data/explore.ts';
 import { createSession, exportSessions, MAX_NOTE, readStoredSession } from '../../src/data/sessions.ts';
+import { scenarioFromSession } from '../../src/frontend/viewmodels/ranking.logic.ts';
 
 const catalog = parseCatalog(JSON.parse(await readFile(new URL('../../src/data/catalog.v2.json', import.meta.url), 'utf8')));
+const scenarios = parseScenarioSet(JSON.parse(await readFile(new URL('../../src/data/scenarios.json', import.meta.url), 'utf8')));
 const base = {kind: 'explorer' as const, title: 'Saffire I frente a III', runIds: ['SAFFIRE-I-1', 'SAFFIRE-III-1'],
   filters: {...EMPTY_EXPLORER_FILTERS, investigation: 'SAFFIRE'}, scenario: null, weights: null,
   note: 'El flujo cambia de 20 a 25 cm/s.', citations: ['SAFFIRE-I-1-T2']};
@@ -46,4 +48,31 @@ test('RF-13 · la exportación JSON incluye cada cita con su fuente completa', (
   assert.ok(cite.url.startsWith('https://ntrs.nasa.gov/'));
   assert.ok(cite.locator.length > 0 && cite.organization === 'NASA' && cite.year === 2021);
   assert.match(out.notice, /DATO PUBLICADO/);
+});
+
+test('RF-64 · recuperar una sesión conserva valores, pesos y nota y valida la procedencia', () => {
+  const template = scenarios.scenarios.find(s => s.id === 'LUNA-EXPLORACION')!;
+  const session = createSession(catalog, {
+    ...base, kind: 'scenario', note: 'Prueba del escenario lunar', filters: null,
+    scenario: {...template, pressure: {...template.pressure, value: 88, sourceId: 'NASA-FM2'}},
+    weights: {oxygen: 5, pressure: 1, flow: 0, gravity: 3},
+  }, 1);
+  const restored = scenarioFromSession(session, scenarios);
+  assert.ok(restored);
+  assert.equal(restored.scenario.id, template.id);
+  assert.deepEqual(restored.scenario.gravity, template.gravity);
+  assert.deepEqual(restored.scenario.pressure, {value: 88, unit: 'kPa', sourceId: null, assumption: true});
+  assert.deepEqual(restored.weights, session.weights);
+  assert.equal(restored.note, session.note);
+});
+
+test('RF-64 · recuperar un escenario dañado devuelve null', () => {
+  const template = scenarios.scenarios[0];
+  const weights = {oxygen: 3, pressure: 2, flow: 2, gravity: 3};
+  const saved = createSession(catalog, {...base, kind: 'scenario', scenario: template, weights}, 1);
+  assert.equal(scenarioFromSession({...saved, scenario: null}, scenarios), null);
+  assert.equal(scenarioFromSession({...saved, scenario: {...template, id: 'RETIRADO'}}, scenarios), null);
+  assert.equal(scenarioFromSession({...saved, scenario: {...template, flow: {...template.flow, unit: 'm'} }}, scenarios), null);
+  assert.equal(scenarioFromSession({...saved, scenario: {...template, pressure: {...template.pressure, value: -5} }}, scenarios), null);
+  assert.equal(scenarioFromSession({...saved, weights: {...weights, pressure: 10}}, scenarios), null);
 });
