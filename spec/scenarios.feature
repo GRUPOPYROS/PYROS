@@ -437,3 +437,10 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Entonces al abrirlo en otro navegador se muestran los mismos registros en el mismo orden
     Y el enlace no contiene datos de mi cuenta ni del cuaderno
     Y si el portapapeles no está disponible puedo copiarlo manualmente
+
+  @RF-63
+  Escenario: RF-63 Descargar las mediciones con fuentes
+    Dado que seleccioné dos corridas en el comparador
+    Cuando descargo el CSV de la comparación
+    Entonces el archivo conserva el orden A/B, las unidades y el localizador de la fuente
+    Y cualquier valor ausente queda como celda vacía

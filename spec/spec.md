@@ -208,3 +208,9 @@ Sebastián pidió que Pyro responda mejor. Una batería de 31 preguntas mostró 
 | ID | Criterio verificable | Pruebas |
 | --- | --- | --- |
 | RF-62 | El comparador genera un enlace que contiene únicamente los identificadores de los registros A y B y conserva su orden. Se puede copiar o seleccionar a mano. Al abrir el enlace, un par válido tiene prioridad sobre el último guardado en el navegador. Un identificador desconocido o un par repetido muestra un aviso y conserva disponible el comparador. Funciona sin cuenta y en la demo estática. | `test/frontend/inicio.test.ts` y `test/e2e/compartir.spec.ts` |
+
+## RF-63 · Descargar la evidencia de una comparación
+
+| ID | Criterio verificable | Pruebas |
+| --- | --- | --- |
+| RF-63 | El comparador descarga un CSV del par actual A/B. Incluye condiciones y observaciones, valores y unidades originales, relación de cada variable y, cuando la medición la tiene, su URL y localizador. Los datos ausentes se muestran como celdas vacías. El archivo se genera en el navegador y funciona en la demo estática. | `test/frontend/research.test.ts` y `test/e2e/comparacion-csv.spec.ts` |

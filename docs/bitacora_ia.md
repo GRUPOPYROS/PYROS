@@ -1156,3 +1156,9 @@ Revisor sugerido Sebastián Rosero. La configuración de Pages en GitHub indica 
 Paula pidió ampliar sus contribuciones a PYROS y autorizó los cambios y los commits desde su identidad Git. Codex propuso e implementó el enlace del comparador y preparó pruebas y documentación. Se definieron primero el requisito y el escenario. La prueba de rutas falló antes de añadir el par y pasó tras implementar la navegación. Se comprobó que el enlace contiene solamente dos IDs públicos, que abre el par en un navegador nuevo y con un cuaderno previo, y que se puede copiar manualmente si el portapapeles está bloqueado. Pasa en escritorio y tablet emulados. [Rojo](../evidencias/rf62-rojo.txt) · [Verde](../evidencias/rf62-verde.txt).
 
 Rama `feat/compartir-comparacion`. Revisor sugerido Sebastián Rosero. La revisión humana corresponde al equipo.
+
+## 2026-12-08 · Paula Gallardo con asistencia de Codex · CSV con fuentes (RF-63)
+
+Paula pidió ampliar sus aportes y autorizó los commits desde su identidad Git. Codex implementó la descarga de condiciones y observaciones del par actual con valores, unidades, URL y localizador por corrida. Reutilizó el escritor CSV de PSI. Una prueba unitaria cubrió celdas vacías, valores negativos, comillas y texto que una hoja de cálculo podría interpretar como fórmula. Las cinco pruebas de PSI se mantuvieron en verde. Chromium descargó y leyó el CSV con FLEX-006 en A y FLEX-005 en B en ambos tamaños. [Rojo](../evidencias/rf63-rojo.txt) · [Verde](../evidencias/rf63-verde.txt).
+
+Rama `feat/exportar-comparacion`, sobre `feat/compartir-comparacion`. Revisor sugerido Sebastián Rosero. El equipo conserva la revisión humana.
