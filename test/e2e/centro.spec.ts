@@ -183,3 +183,25 @@ test('RF-53 · Análisis SI en pestañas con lo esencial primero, interpretació
   await essentials.nth(0).getByRole('button', {name: 'Ver valores y gráficas'}).click();
   await expect(tabs.getByRole('tab', {name: /^Datos y gráficas/})).toHaveAttribute('aria-selected', 'true');
 });
+
+test('RF-55 · tendencia lineal de PSI-69 con banda del 95 %, cifras con unidades y límites', async ({page}) => {
+  await openCentro(page);
+  await tab(page, 'Datos y gráficas');
+  await page.getByLabel(/^Programa/).selectOption('FLEX');
+  const chart = page.locator('.psi-table-chart').filter({hasText: 'PSI-69 · tabla experimental'});
+  const toggle = chart.getByRole('checkbox', {name: 'Mostrar tendencia lineal con su incertidumbre'});
+  await expect(toggle).not.toBeChecked();
+  await expect(chart.locator('.trend-box')).toHaveCount(0);
+  await toggle.press('Space');
+  const box = chart.getByRole('group', {name: 'Tendencia lineal de PSI-69'});
+  await expect(box).toContainText('RESULTADO DEL MODELO');
+  await expect(box).toContainText(/n = \d+ filas/);
+  await expect(box).toContainText(/Pendiente [\d,.]+ mm por mole fraction \(IC 95 %: [\d,.]+ a [\d,.]+\)/);
+  await expect(box).toContainText('no indica causa');
+  await expect(box).toContainText('Fuel (2 valores: Methanol, Heptane)');
+  await expect(chart.locator('.chart-legend')).toContainText('Tendencia lineal · RESULTADO DEL MODELO');
+  await expect(chart.locator('.chart-series.tone-model polyline')).toHaveCount(3);
+  await expect(chart.getByRole('img', {name: /Con tendencia lineal: pendiente/})).toBeVisible();
+  await toggle.uncheck();
+  await expect(chart.locator('.chart-series.tone-model')).toHaveCount(0);
+});

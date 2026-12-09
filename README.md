@@ -16,7 +16,7 @@ Proyecto final de **Programación Asistida de Aplicaciones, USFQ**, de Paula Gal
 
 ## Abrir la demo
 
-**Con el ZIP de la entrega.** Instala Node.js 22.17 o posterior, extrae todo el ZIP y abre `ABRIR-PYROS.cmd` en Windows. En otros sistemas, ejecuta `node scripts/servir.mjs` desde la carpeta extraída. Con el servidor en marcha, abre la dirección local. Los datos, imágenes, tipografía y páginas de evidencia vienen en el paquete. [Inicio](http://127.0.0.1:4173/) · [Análisis SI](http://127.0.0.1:4173/#centro) · [Comparador](http://127.0.0.1:4173/#comparador)
+**Con el ZIP de la entrega.** Instala Node.js 22.17 o posterior, extrae todo el ZIP y abre `ABRIR-PYROS.cmd` en Windows. En otros sistemas, ejecuta `node scripts/servir.mjs` desde la carpeta extraída. Con el servidor en marcha, abre la dirección local. Los datos, imágenes, tipografía y páginas de evidencia vienen en el paquete. [Descargar PYROS v2.1](https://github.com/GRUPOPYROS/PYROS/releases/download/v2.1/pyros-v2.1.zip) · [Inicio](http://127.0.0.1:4173/) · [Análisis SI](http://127.0.0.1:4173/#centro) · [Comparador](http://127.0.0.1:4173/#comparador)
 
 **Desde GitHub.** Con Node.js 22.17 o posterior, abre una terminal y ejecuta estos comandos. La rama `main` contiene la versión integrada. [Estado de publicación y revisión](docs/entrega.md)
 

@@ -2,6 +2,8 @@
 
 Durante una demostración el profesor necesita poder pausar ambos escenarios mientras el motor calcula la forma de las llamas. Medimos cuánto se retrasa una tarea en la cola del navegador al evaluar un lote de fotogramas idénticos en dos configuraciones.
 
+El laboratorio envía los parámetros de las dos cámaras a un Web Worker. El worker calcula ambos campos y devuelve los resultados para que la interfaz pueda procesar las acciones de pausa y reinicio durante el cálculo. El protocolo de medición ejecuta el mismo lote en el hilo principal y en el worker. [Implementación del worker y su integración](https://github.com/GRUPOPYROS/PYROS/commit/f19beae73eb81c1a7a849e4a64d16eb8ca220010) · [Commit del experimento reproducible](https://github.com/GRUPOPYROS/PYROS/commit/16de0b35d9ccd7c4613d56abe32034867118c4dd)
+
 ## Experimento reproducible
 
 Desde la raíz del repositorio, después de instalar dependencias:

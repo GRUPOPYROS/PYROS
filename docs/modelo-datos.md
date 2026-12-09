@@ -1,6 +1,6 @@
 # Modelo de datos científico (esquema 2.0.0)
 
-Fuente de verdad: `src/data/schema.ts` (Zod). Datos: `src/data/catalog.v2.json`, generado una sola vez desde `catalog.json` con `scripts/migrar-catalogo-v2.mjs`. Desde ahora se edita a mano y se valida con `test/frontend/schema.test.ts`. **Estado:** la app aún lee `catalog.json` (v1); el cambio de la interfaz a v2 es trabajo de la Fase 2.
+La aplicación, la API y el servidor MCP usan [el catálogo v2](../src/data/catalog.v2.json). Su estructura se define en [el esquema Zod](../src/data/schema.ts) y se comprueba con [pruebas de esquema](../test/frontend/schema.test.ts). El [adaptador](../src/data/adapter.ts) transforma sus corridas para el comparador. El catálogo surgió de una [migración única](../scripts/migrar-catalogo-v2.mjs) desde la versión anterior, que se conserva como [dato de prueba](../test/fixtures/catalog-v1.json).
 
 ```mermaid
 erDiagram

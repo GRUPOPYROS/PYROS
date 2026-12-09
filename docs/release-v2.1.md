@@ -34,4 +34,4 @@ La verificación de esta versión está en el PR que la integra y en la [bitáco
 - **Pyro no es un modelo generativo.** Reconoce intenciones con reglas y responde con los datos integrados. Una pregunta que no reconoce recibe «no hay evidencia suficiente» y lo que faltaría; no inventa una respuesta.
 - **Gravedad parcial.** No hay ensayos de combustión en gravedad lunar o marciana: Pyro y Análisis SI no extrapolan; el simulador lo muestra como modelo educativo.
 - **Umbral de extinción.** El corte del simulador en 16 % de O₂ sigue con fuente PENDIENTE ([auditoría del motor](auditoria-motor.md)).
-- **Pendiente del equipo.** Revisión humana cruzada, prueba en un dispositivo físico, `docker compose` real y `GOOGLE_CLIENT_ID` de producción ([entrega](entrega.md)).
+- **Pendiente de verificar.** Prueba en un dispositivo físico, `docker compose` real y `GOOGLE_CLIENT_ID` de producción. El estado de la revisión del equipo se registra en el [índice de entrega](entrega.md).

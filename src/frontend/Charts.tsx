@@ -3,7 +3,7 @@
 import { useId } from 'react';
 
 export interface ChartPoint { x: number; y: number; label: string; note?: string }
-export interface ChartSeries { id: string; label: string; tone: 'a' | 'b' | 'model' | 'data'; points: ChartPoint[]; line?: boolean }
+export interface ChartSeries { id: string; label: string; tone: 'a' | 'b' | 'model' | 'data'; points: ChartPoint[]; line?: boolean; band?: boolean }
 export interface ChartAxis { label: string; unit: string | null }
 
 const W = 560, H = 300, PAD = {l: 58, r: 18, t: 14, b: 46};
@@ -44,7 +44,7 @@ export function Chart({title, x, y, series, summary, zeroY = false}: {title: str
         <text className="chart-axis" x={(PAD.l + W - PAD.r) / 2} y={H - 8} textAnchor="middle">{unitText(x)}</text>
         <text className="chart-axis" transform={`translate(14 ${(PAD.t + H - PAD.b) / 2}) rotate(-90)`} textAnchor="middle">{unitText(y)}</text>
       </g>
-      {series.map((s, si) => <g key={s.id} className={'chart-series tone-' + s.tone}>
+      {series.map((s, si) => <g key={s.id} className={'chart-series tone-' + s.tone + (s.band ? ' is-band' : '')}>
         {s.line && <polyline fill="none" points={s.points.map(p => `${sx(p.x)},${sy(p.y)}`).join(' ')}/>}
         {!s.line && s.points.map(p => si % 2
           ? <rect key={p.label} x={sx(p.x) - 5} y={sy(p.y) - 5} width="10" height="10"><title>{`${p.label}: ${fmt(p.x)}, ${fmt(p.y)}${p.note ? ' · ' + p.note : ''}`}</title></rect>
@@ -53,7 +53,7 @@ export function Chart({title, x, y, series, summary, zeroY = false}: {title: str
           return <text key={'l' + p.label} className="chart-label" x={sx(p.x) + (right ? -9 : 9)} y={sy(p.y) - 9} textAnchor={right ? 'end' : 'start'}>{p.label}</text>; })}
       </g>)}
     </svg></div>
-    <ul className="chart-legend">{series.map(s => <li key={s.id}><span className={'chart-key tone-' + s.tone + (s.line ? ' is-line' : '')} aria-hidden="true"/>{s.label}</li>)}</ul>
+    <ul className="chart-legend">{series.map(s => <li key={s.id}><span className={'chart-key tone-' + s.tone + (s.line ? ' is-line' : '') + (s.band ? ' is-band' : '')} aria-hidden="true"/>{s.label}</li>)}</ul>
     <details className="chart-data"><summary>Ver los datos de la gráfica</summary><div className="table-scroll"><table className="many">
       <caption className="sr">{title}</caption>
       <thead><tr><th scope="col">Serie</th><th scope="col">Punto</th><th scope="col">{unitText(x)}</th><th scope="col">{unitText(y)}</th></tr></thead>
