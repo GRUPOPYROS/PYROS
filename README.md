@@ -15,7 +15,7 @@ Proyecto final de **Programación Asistida de Aplicaciones, USFQ**, de Paula Gal
 
 | Tableta | Móvil | Detalle de un programa |
 | --- | --- | --- |
-| ![Inicio en tableta horizontal](evidencias/paula-inicio-tablet.png) | ![Inicio en un teléfono de 390 px](evidencias/orbita-movil.png) | ![Detalle de FLEX abierto debajo del carrusel](evidencias/orbita-detalle.png) |
+| ![Inicio en tableta horizontal](evidencias/paula-inicio-tablet.png) | ![Inicio en un teléfono de 390 px](evidencias/inicio-movil.png) | ![Detalle de FLEX abierto debajo del carrusel](evidencias/inicio-detalle.png) |
 
 ## Abrir la demo
 

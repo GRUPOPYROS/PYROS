@@ -1,0 +1,47 @@
+✔ RF-25 · los tres modos se nombran tal como exige la especificación (10.535ms)
+✔ RF-25 · una corrida publicada se ve en modo datos, en órbita, con valores normalizados y su fuente (1.1748ms)
+✔ RF-25 · las plantillas de escenario son exploratorias y la gravedad del cuerpo sale de la plantilla con su fuente (0.6025ms)
+✔ RF-25 · editar un parámetro de una corrida la convierte en escenario exploratorio y valida rangos (1.5822ms)
+✔ RF-25 · los vectores de gravedad y flujo llevan magnitud con unidades y crecen de forma monótona (36.6208ms)
+✔ RF-25 · los sensores se ubican como esquema rotulado SUPUESTO porque las fuentes no reportan su posición (0.7772ms)
+✔ RF-25 · el tejido se dibuja a escala real (1 unidad = 10 cm) o con un tamaño genérico declarado (1.1901ms)
+✔ RF-25 · las condiciones para el motor educativo se recortan a su contrato y sin flujo se usa 0 declarado (1.194ms)
+✖ RNF-06 · el HUD del laboratorio 3D usa el contrato del motor: un parámetro editado nunca se recorta en silencio (6.5735ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 942.829
+
+✖ failing tests:
+
+test at test\sim-engine\escena3d.test.ts:96:1
+✖ RNF-06 · el HUD del laboratorio 3D usa el contrato del motor: un parámetro editado nunca se recorta en silencio (6.5735ms)
+  AssertionError [ERR_ASSERTION]: pressure
+  + actual - expected
+  
+    [
+  +   0,
+  +   200,
+  -   60,
+  -   125,
+      'kPa'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/USER/AppData/Local/Temp/claude/50f7f1ca04d6f73e/e9a6748a-8430-48f1-9327-e775ac1c3574/scratchpad/wt-sim3d/test/sim-engine/escena3d.test.ts:99:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 0, 200, 'kPa' ],
+    expected: [ 60, 125, 'kPa' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

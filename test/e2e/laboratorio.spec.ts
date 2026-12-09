@@ -192,6 +192,9 @@ test('RF-30 · el laboratorio 3D dibuja un laboratorio completo con la llama en 
   const lab=page.locator('.lab3d');
   await expect(lab.getByRole('img',{name:/laboratorio completo.*cámara de combustión.*Llama en volumen del motor educativo/})).toBeVisible({timeout:20_000});
   await expect(lab.locator('.scene3d-hud')).toHaveText(/t = \d+,\d s · d = \d,\d\d mm/);
+  // RF-11 · La llama y la lectura de telemetría salen del motor educativo: llevan RESULTADO DEL MODELO.
+  await expect(lab.getByRole('group',{name:'Telemetría'}).locator('[data-evidence="RESULTADO DEL MODELO"]')).toBeVisible();
+  await expect(lab.locator('.legend3d [data-evidence="RESULTADO DEL MODELO"]')).toBeVisible();
   await expect(lab.locator('.legend3d')).toContainText('ley d² con la tasa publicada de 0,48 mm²/s');
   await expect(lab.locator('.legend3d')).toContainText('el catálogo publica 6,34 s');
   await expect(lab.locator('.legend3d')).toContainText('el catálogo no reporta el tamaño de la llama');
@@ -285,6 +288,8 @@ test('RF-25 · sin WebGL el laboratorio 3D muestra la tabla de parámetros y el 
   await expect(page.locator('.lab3d canvas')).toHaveCount(0);
   await expect(page.getByRole('row',{name:/Oxígeno/})).toContainText('DATO PUBLICADO');
   await expect(page.getByRole('group',{name:'Parámetros'})).toBeVisible();
+  // RF-11 · Sin WebGL la leyenda sigue declarando que la llama es RESULTADO DEL MODELO.
+  await expect(page.locator('.legend3d [data-evidence="RESULTADO DEL MODELO"]')).toBeVisible();
 });
 test('RF-28 · el tema sigue al sistema, se fija a mano desde Preferencias y se conserva al recargar',async({page})=>{
   await page.emulateMedia({colorScheme:'dark'});

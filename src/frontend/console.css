@@ -192,7 +192,7 @@ button,select{cursor:pointer}button{color:inherit}a{color:inherit}button:disable
 .hud-param-head output.hud-missing{color:var(--screen-sub);font-weight:500;font-style:italic}
 .hud-param input[type=range]{width:100%;margin:0}
 .hud-param-foot{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:12px;align-items:center}
-.hud-kind{margin-right:auto;font:600 10px var(--mono,ui-monospace,monospace);letter-spacing:.06em;color:var(--screen-sub)}
+.hud-kind{margin-right:auto;font:600 11px var(--mono,ui-monospace,monospace);letter-spacing:.06em;color:var(--screen-sub)}
 .hud-error{margin:0;padding:6px 8px;border-left:3px solid var(--logo);color:var(--screen-ink);font-size:12px}
 .hud-readings{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .hud-sw{display:inline-block;width:14px;height:3px;margin-right:8px;vertical-align:middle}.hud-sw-g{background:var(--gravity)}.hud-sw-f{background:var(--flow)}
