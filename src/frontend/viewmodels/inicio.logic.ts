@@ -6,12 +6,12 @@ import { PROGRAM_IDS, psiUrl, type ProgramId } from '../../data/psi/programs.ts'
 
 export { psiUrl };
 
-export type Page = 'inicio' | 'research' | 'centro' | 'explorer' | 'ranking' | 'scientist' | 'simulation' | 'datos' | 'cuenta';
+export type Page = 'inicio' | 'research' | 'centro' | 'explorer' | 'ranking' | 'scientist' | 'simulation' | 'datos' | 'cuenta' | 'pitch';
 export interface Route { page: Page; program: '' | ProgramId; view3d: boolean }
 
 const SLUGS: Record<Page, string> = {
   inicio: 'inicio', research: 'comparador', centro: 'centro', explorer: 'explorar', ranking: 'escenarios',
-  simulation: 'simulacion', scientist: 'ia', datos: 'datos', cuenta: 'cuenta',
+  simulation: 'simulacion', scientist: 'ia', datos: 'datos', cuenta: 'cuenta', pitch: 'pitch',
 };
 const BY_SLUG = new Map(Object.entries(SLUGS).map(([page, slug]) => [slug, page as Page]));
 const HOME: Route = {page: 'inicio', program: '', view3d: false};

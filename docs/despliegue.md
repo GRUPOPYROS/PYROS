@@ -23,6 +23,16 @@ Esta guía es para el equipo. El agente **no** crea cuentas, no contrata servido
 
 Consulta la [guía oficial de Google Identity Services](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid) para configurar el cliente.
 
+## Demo estática en GitHub Pages
+
+El repositorio del equipo ya tiene **GitHub Actions** como origen en **Settings → Pages**. El [PR #43](https://github.com/GRUPOPYROS/PYROS/pull/43) aporta el workflow **Pages**, que compila y publica `dist/` tras integrarse en `main`. También se puede ejecutar desde **Actions → Pages**. GitHub asignó [grupopyros.github.io/PYROS](https://grupopyros.github.io/PYROS/). La primera ejecución del workflow confirma el despliegue.
+
+La demo incluye el recorrido `#pitch`, los datos del comparador y Análisis SI, Pyro con citas locales, las dos cámaras, el laboratorio 3D y el cuaderno del navegador. Cuenta y las consultas de AI Scientist con memoria remota requieren el servicio HTTP y muestran el aviso de modo estático. El PR #43 configura la ruta base de los recursos y las fuentes locales. Su workflow publica solo `dist/`.
+
+Para reproducir el prefijo localmente, ejecuta `npm run build -- --base=/PYROS/` y `npm run preview -- --base=/PYROS/`, y abre [la vista previa](http://127.0.0.1:4173/PYROS/#pitch). Para volver a probar el servidor HTTP local, recompila con `npm run build`.
+
+Consulta la [guía de despliegue estático de Vite](https://vite.dev/guide/static-deploy.html#github-pages).
+
 ## Pasos
 
 1. **Preparar el servidor.**

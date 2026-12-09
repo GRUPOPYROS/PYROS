@@ -15,3 +15,14 @@
 El comando `npm run test:coverage` también genera `coverage/lcov.info` para las herramientas de cobertura. Actions conserva ese archivo con el nombre `pyros-cobertura`.
 
 La tabla conserva los resultados de la verificación local. Para comprobar la ejecución en GitHub y descargar los artefactos, abre el control `verificar` desde el PR de la entrega. [PR de integración](https://github.com/paugallardo-collab/PYROS/pull/4/checks) · [Historial de Actions](https://github.com/paugallardo-collab/PYROS/actions/workflows/ci.yml) · [Orden de revisión](../docs/entrega.md)
+
+## Cuenta, recorrido y demo estática
+
+| Evidencia | Qué verifica |
+| --- | --- |
+| [RF-60 rojo](rf60-rojo.txt) · [RF-60 verde](rf60-verde.txt) | Cuenta, simulación de Google, consentimiento, reintento, recuperación A/B y salida |
+| [RF-61 rojo](rf61-rojo.txt) · [RF-61 verde](rf61-verde.txt) · [animación](paula-pitch.gif) | Cinco pasos del recorrido y navegación por teclado |
+| [Inicio 1440 × 900](paula-inicio-escritorio.png) · [Inicio 1180 × 820](paula-inicio-tablet.png) | Inicio en Chromium, modo oscuro y claro |
+| [Pitch 1440 × 900](paula-pitch-escritorio.png) · [Pitch 1180 × 820](paula-pitch-tablet.png) · [contraste](paula-contraste.txt) | Cámaras y navegación en los dos tamaños de pantalla; auditoría de tokens en ambos temas |
+| [Lint](paula-lint.txt) · [Node](paula-unitarias.txt) · [cobertura](paula-cobertura.txt) · [build](paula-build.txt) · [navegador](paula-e2e.txt) · [navegador con ajustes finales](paula-e2e-focalizado.txt) | Salidas de las suites y la compilación |
+| [GitHub Pages](paula-pages.txt) | Vista previa en `/PYROS/` con la configuración inicial del PR #38. El workflow definitivo está en el [PR #43](https://github.com/GRUPOPYROS/PYROS/pull/43). |

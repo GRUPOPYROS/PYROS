@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import { SimulationLab } from '../sim-engine/SimulationLab';
 import { buildRows, comparisonScope, formatReading } from './research';
 import type { Citation, Experiment, Reading, Reference, Section } from './research';
@@ -25,6 +25,7 @@ const PsiDataView = lazy(() => import('./PsiDataView'));
 const CentroView = lazy(() => import('./CentroView'));
 // Three.js solo se descarga al abrir el laboratorio 3D (ADR 0008).
 const Lab3D = lazy(() => import('../sim-engine/Scene3D'));
+const PitchView = lazy(() => import('./PitchView'));
 import { Pyro } from './Pyro';
 import { Preferences } from './Preferences';
 import { usePyroPrefs, useTheme } from './viewmodels/usePreferences';
@@ -157,8 +158,15 @@ export default function App() {
     restore(item);
     navigate('research');
   }
+  function focusMain(event: MouseEvent<HTMLAnchorElement>) {
+    const main = document.getElementById('main');
+    if (!main) return;
+    event.preventDefault();
+    main.tabIndex = -1;
+    main.focus();
+  }
   const accountName = server.user?.name || names.cuenta;
-  return <div className="pyros" data-page={page}><a className="skip" href="#main">Saltar al contenido</a><header className="app-bar"><div className="bar-inner wrap"><button className="logo-btn" aria-label="PYROS, inicio" aria-current={page==='inicio'?'page':undefined} onClick={()=>navigate('inicio')}><Logo/></button><nav ref={navRef} aria-label="Módulos">{(['explorer','centro','simulation'] as const).map((dest,i)=><button key={dest} aria-current={(page===dest || dest==='explorer'&&['datos','research'].includes(page) || dest==='centro'&&['ranking','scientist'].includes(page))?'page':undefined} onClick={()=>navigate(dest)}><Icon name={(['layers','spark','orbit'] as const)[i]}/>{names[dest]}</button>)}</nav>
+  return <div className="pyros" data-page={page}><a className="skip" href="#main" onClick={focusMain}>Saltar al contenido</a><header className="app-bar"><div className="bar-inner wrap"><button className="logo-btn" aria-label="PYROS, inicio" aria-current={page==='inicio'?'page':undefined} onClick={()=>navigate('inicio')}><Logo/></button><nav ref={navRef} aria-label="Módulos">{(['explorer','centro','simulation'] as const).map((dest,i)=><button key={dest} aria-current={(page===dest || dest==='explorer'&&['datos','research'].includes(page) || dest==='centro'&&['ranking','scientist'].includes(page))?'page':undefined} onClick={()=>navigate(dest)}><Icon name={(['layers','spark','orbit'] as const)[i]}/>{names[dest]}</button>)}</nav>
     <div className="bar-tools">
       <a className="bar-account" href="#cuenta" aria-current={page==='cuenta'?'page':undefined} title={accountName}><Icon name="user"/><span>{accountName}</span></a>
       <button className="notebook-btn" title="Cuaderno" onClick={()=>setOverlay('notebook')}><Icon name="book"/><span>Cuaderno</span>{history.length>0&&<small>{history.length}</small>}</button>
@@ -168,6 +176,9 @@ export default function App() {
     {['explorer','datos','research'].includes(page)&&<nav className="section-nav wrap" aria-label="Herramientas de investigación">{(['explorer','datos','research'] as const).map(dest=><button key={dest} className="btn quiet" aria-current={page===dest?'page':undefined} onClick={()=>navigate(dest)}>{dest==='explorer'?'Ensayos':names[dest]}</button>)}</nav>}
     {['centro','ranking','scientist'].includes(page)&&<nav className="section-nav wrap" aria-label="Herramientas de análisis">{(['centro','ranking','scientist'] as const).map(dest=><button key={dest} className="btn quiet" aria-current={page===dest?'page':undefined} onClick={()=>navigate(dest)}>{names[dest]}</button>)}</nav>}
     {page==='inicio'&&<InicioView catalog={catalog} go={go}/>}
+    {page==='pitch'&&<Suspense fallback={<main id="main" className="wrap"><p role="status">Cargando el recorrido…</p></main>}>
+      <PitchView catalog={catalog} a={records[0]} b={records[1]}/>
+    </Suspense>}
     {page==='research'&&<main id="main" className="wrap research"><section className="research-hero"><div className="hero-copy"><span className="eyebrow"><span className="pulse"/> Laboratorio de combustión</span><h1>Fuego en <em>microgravedad.</em></h1><p>Compara experimentos de la NASA y descubre qué sucede con una llama cuando cambia la gravedad.</p><button className="btn primary" onClick={()=>navigate('centro')}>Analizar esta evidencia <Icon name="arrow"/></button></div><div className="hero-visual"><img src="./media/flame-design.png" alt="Llama esférica con puntos brillantes de hollín en el experimento Flame Design de la ISS."/><i className="reticle r1"/><i className="reticle r2"/><a href={heroSource} target="_blank" rel="noreferrer">Flame Design · ISS, 2020 · NASA <Icon name="out" size={11}/></a></div></section>
       <div className="section-heading"><div><span className="eyebrow"><span className="micro-rule"/> NASA Research Center</span><h2>Comparador de corridas</h2></div><div className="row-actions"><button className="btn quiet" onClick={()=>setOverlay('catalog')}><Icon name="filter"/> Catálogo <span className="n-count">{records.length}</span></button><button className="btn outline" disabled={loading||saving} onClick={save}><Icon name="save"/>{saving?'Guardando…':'Guardar comparación'}</button></div></div>
       {(notice||loading)&&<p className="notice" role="status">{notice||(loading?'Abriendo cuaderno…':'')}</p>}

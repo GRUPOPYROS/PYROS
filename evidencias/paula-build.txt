@@ -1,0 +1,57 @@
+
+> pyros-microgravity-lab@2.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 226 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                          0.91 kB │ gzip:   0.52 kB
+dist/assets/engine.worker-DzOIa2So.js    1.90 kB
+dist/assets/index-C1afd9-6.css          80.84 kB │ gzip:  17.54 kB
+dist/assets/PSI-102-B9YD7Y0K.js          1.65 kB │ gzip:   0.88 kB
+dist/assets/PSI-100-DjfC-dJz.js          1.75 kB │ gzip:   0.85 kB
+dist/assets/PSI-47-Bjf4tseN.js           1.77 kB │ gzip:   0.93 kB
+dist/assets/PSI-106-Q6lg3M42.js          1.81 kB │ gzip:   0.93 kB
+dist/assets/PSI-98-Bj1wt0dq.js           2.34 kB │ gzip:   1.01 kB
+dist/assets/PSI-68-DhrsLcS9.js           2.52 kB │ gzip:   0.98 kB
+dist/assets/PSI-20-BTgAYTjn.js           2.71 kB │ gzip:   1.19 kB
+dist/assets/inventory-B6bNveml.js        3.94 kB │ gzip:   1.79 kB
+dist/assets/PSI-21-CxkJWuY8.js           4.15 kB │ gzip:   1.51 kB
+dist/assets/PSI-99-CpYpHWmK.js           4.70 kB │ gzip:   1.56 kB
+dist/assets/PSI-22-B82eExEX.js           4.71 kB │ gzip:   1.41 kB
+dist/assets/PitchView-JkuN69Ca.js        4.91 kB │ gzip:   2.08 kB
+dist/assets/PSI-26-Cj7cX0P-.js           6.86 kB │ gzip:   1.98 kB
+dist/assets/PsiDataView-qqUAbQiP.js      7.37 kB │ gzip:   2.65 kB
+dist/assets/lab3d.logic-o-LqfcT2.js      7.76 kB │ gzip:   3.32 kB
+dist/assets/PSI-101-DzMxnJcP.js          8.94 kB │ gzip:   2.16 kB
+dist/assets/PSI-39-CYMFNIqi.js          10.50 kB │ gzip:   2.10 kB
+dist/assets/PSI-25-DFaVuvLx.js          22.58 kB │ gzip:   6.35 kB
+dist/assets/insights-pWUtyGiE.js        25.85 kB │ gzip:   9.94 kB
+dist/assets/PSI-69-Cuh_Dpkx.js          31.00 kB │ gzip:   8.12 kB
+dist/assets/PSI-107-D0dg_99B.js         36.36 kB │ gzip:   6.96 kB
+dist/assets/CentroView-CWfHwOjI.js      43.48 kB │ gzip:  13.50 kB
+dist/assets/PyroChat--Ta6NvCx.js        49.03 kB │ gzip:  17.39 kB
+dist/assets/PSI-10-BMQJMobv.js          54.40 kB │ gzip:  17.10 kB
+dist/assets/PSI-159-UJ-LU3_x.js         56.48 kB │ gzip:  13.61 kB
+dist/assets/index-Cc-v4ZJ6.js          489.58 kB │ gzip: 150.96 kB
+dist/assets/Scene3D-BNBTw_PP.js        621.79 kB │ gzip: 159.45 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 6.81s
