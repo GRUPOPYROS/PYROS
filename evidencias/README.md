@@ -1,5 +1,16 @@
 # Evidencias de la entrega
 
+## PYROS v2.1
+
+| Evidencia | Registro |
+|---|---|
+| Video de respaldo para la defensa | [Recorrido de la demo](demo-recorrido.webm) |
+| CI de `main`, demo empaquetada e informe de cobertura | [Ejecución de GitHub Actions](https://github.com/GRUPOPYROS/PYROS/actions/runs/48105892208) |
+| Pruebas de navegador | [Escritorio y tableta emulada](v21-e2e.txt) |
+| Herramientas MCP y hooks del agente | [Consulta MCP](final-mcp-demo.txt) · [Pruebas de hooks](hooks-agente.txt) |
+
+## Evidencia histórica de PYROS v1.0
+
 | Qué puede comprobar el jurado | Registro |
 |---|---|
 | Comparar → guardar → recargar → recuperar, seleccionar una hipótesis y consultar una cita | [Vídeo de la app en ejecución](demo-jurado.webm) |
@@ -14,4 +25,4 @@
 
 El comando `npm run test:coverage` también genera `coverage/lcov.info` para las herramientas de cobertura. Actions conserva ese archivo con el nombre `pyros-cobertura`.
 
-La tabla conserva los resultados de la verificación local. Para comprobar la ejecución en GitHub y descargar los artefactos, abre el control `verificar` desde el PR de la entrega. [PR de integración](https://github.com/paugallardo-collab/PYROS/pull/4/checks) · [Historial de Actions](https://github.com/paugallardo-collab/PYROS/actions/workflows/ci.yml) · [Orden de revisión](../docs/entrega.md)
+La tabla conserva los resultados de la verificación local de v1.0. [CI del PR de integración](https://github.com/GRUPOPYROS/PYROS/pull/4/checks) · [Historial de Actions](https://github.com/GRUPOPYROS/PYROS/actions/workflows/ci.yml) · [Índice de entrega](../docs/entrega.md)

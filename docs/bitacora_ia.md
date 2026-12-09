@@ -1124,3 +1124,11 @@ Verificación: lint y build correctos; 188/188 pruebas unitarias. Inicio y Centr
   - El primer intento falló con HTTP 422 porque `--target` recibió un SHA abreviado. Se repitió con el SHA completo.
 - **Limpieza.** El agente borró la rama local y remota, detuvo el servidor temporal del puerto 4177 y quitó el worktree temporal.
 - **Autorización.** AGENTS.md, punto 6, del 7 de diciembre de 2026.
+
+## 2026-12-08 · Codex · Cierre documental de la entrega
+
+**Solicitud.** Paula pidió corregir la documentación de entrega, retirar archivos prescindibles y publicar los cambios. Indicó que ella y Sebastián ya revisaron el trabajo del otro y quedaron conformes. En la consulta de GitHub previa a este cambio figuraban 43 PRs con autorías de ambos integrantes y ninguna revisión formal registrada. La declaración del equipo quedó asentada en el [índice de entrega](entrega.md).
+
+**Cambios.** Codex corrigió el repositorio de la propuesta, actualizó el modelo de datos y enlazó la implementación y las mediciones del Web Worker. Aclaró el alcance de la presentación individual de Paula frente al ZIP publicado y actualizó el índice de evidencias. Retiró los marcadores `.gitkeep` prescindibles y la copia PDF de la [continuidad de la sesión](continuidad-v2.html). La demo de la entrega sigue en el release `v2.1`.
+
+**Comprobaciones.** En la auditoría previa, Codex descargó el ZIP de `v2.1` y comprobó en Chromium el guardado y la recuperación en IndexedDB, la ficha local de FLEX-005 y las dos cámaras, con la red externa bloqueada. También ejecutó el cliente MCP. Para este cierre reprodujo hasta el final los 31,64 segundos del video de respaldo en Chromium y comprobó el contenido del PowerPoint para identificar las funciones que pertenecen a los PRs de Paula.
