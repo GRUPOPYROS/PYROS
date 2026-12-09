@@ -1,0 +1,76 @@
+
+Running 2 tests using 1 worker
+
+[1/2] [escritorio] › test\e2e\laboratorio.spec.ts:187:1 › RF-30 · el laboratorio 3D dibuja un laboratorio completo con la llama en volumen, la ley d² publicada y equipo rotulado
+  1) [escritorio] › test\e2e\laboratorio.spec.ts:187:1 › RF-30 · el laboratorio 3D dibuja un laboratorio completo con la llama en volumen, la ley d² publicada y equipo rotulado 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.lab3d').getByRole('group', { name: 'Telemetría' }).locator('[data-evidence="RESULTADO DEL MODELO"]')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.lab3d').getByRole('group', { name: 'Telemetría' }).locator('[data-evidence="RESULTADO DEL MODELO"]') with timeout 5000ms
+      - waiting for locator('.lab3d').getByRole('group', { name: 'Telemetría' }).locator('[data-evidence="RESULTADO DEL MODELO"]')
+
+
+      194 |   await expect(lab.locator('.scene3d-hud')).toHaveText(/t = \d+,\d s · d = \d,\d\d mm/);
+      195 |   // RF-11 · La llama y la lectura de telemetría salen del motor educativo: llevan RESULTADO DEL MODELO.
+    > 196 |   await expect(lab.getByRole('group',{name:'Telemetría'}).locator('[data-evidence="RESULTADO DEL MODELO"]')).toBeVisible();
+          |                                                                                                              ^
+      197 |   await expect(lab.locator('.legend3d [data-evidence="RESULTADO DEL MODELO"]')).toBeVisible();
+      198 |   await expect(lab.locator('.legend3d')).toContainText('ley d² con la tasa publicada de 0,48 mm²/s');
+      199 |   await expect(lab.locator('.legend3d')).toContainText('el catálogo publica 6,34 s');
+        at C:\Users\USER\AppData\Local\Temp\claude\50f7f1ca04d6f73e\e9a6748a-8430-48f1-9327-e775ac1c3574\scratchpad\wt-sim3d\test\e2e\laboratorio.spec.ts:196:110
+
+    Error Context: test-results\laboratorio-RF-30-·-el-lab-a3bff-publicada-y-equipo-rotulado-escritorio\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\laboratorio-RF-30-·-el-lab-a3bff-publicada-y-equipo-rotulado-escritorio\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\laboratorio-RF-30-·-el-lab-a3bff-publicada-y-equipo-rotulado-escritorio\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[2/2] [escritorio] › test\e2e\laboratorio.spec.ts:277:1 › RF-25 · sin WebGL el laboratorio 3D muestra la tabla de parámetros y el aviso de respaldo
+  2) [escritorio] › test\e2e\laboratorio.spec.ts:277:1 › RF-25 · sin WebGL el laboratorio 3D muestra la tabla de parámetros y el aviso de respaldo 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.legend3d [data-evidence="RESULTADO DEL MODELO"]')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.legend3d [data-evidence="RESULTADO DEL MODELO"]') with timeout 5000ms
+      - waiting for locator('.legend3d [data-evidence="RESULTADO DEL MODELO"]')
+
+
+      290 |   await expect(page.getByRole('group',{name:'Parámetros'})).toBeVisible();
+      291 |   // RF-11 · Sin WebGL la leyenda sigue declarando que la llama es RESULTADO DEL MODELO.
+    > 292 |   await expect(page.locator('.legend3d [data-evidence="RESULTADO DEL MODELO"]')).toBeVisible();
+          |                                                                                  ^
+      293 | });
+      294 | test('RF-28 · el tema sigue al sistema, se fija a mano desde Preferencias y se conserva al recargar',async({page})=>{
+      295 |   await page.emulateMedia({colorScheme:'dark'});
+        at C:\Users\USER\AppData\Local\Temp\claude\50f7f1ca04d6f73e\e9a6748a-8430-48f1-9327-e775ac1c3574\scratchpad\wt-sim3d\test\e2e\laboratorio.spec.ts:292:82
+
+    Error Context: test-results\laboratorio-RF-25-·-sin-We-6ee14-tros-y-el-aviso-de-respaldo-escritorio\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\laboratorio-RF-25-·-sin-We-6ee14-tros-y-el-aviso-de-respaldo-escritorio\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\laboratorio-RF-25-·-sin-We-6ee14-tros-y-el-aviso-de-respaldo-escritorio\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  2 failed
+    [escritorio] › test\e2e\laboratorio.spec.ts:187:1 › RF-30 · el laboratorio 3D dibuja un laboratorio completo con la llama en volumen, la ley d² publicada y equipo rotulado 
+    [escritorio] › test\e2e\laboratorio.spec.ts:277:1 › RF-25 · sin WebGL el laboratorio 3D muestra la tabla de parámetros y el aviso de respaldo 
