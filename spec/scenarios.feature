@@ -412,3 +412,11 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Entonces Pyro explica el concepto marcado como explicación de PYROS, con datos citados que lo respaldan
     Y nombra FLEX-006 con 9.6 s como la corrida que ardió más tiempo
     Y «gracias» recibe una respuesta corta sin datos de la pregunta anterior
+
+  @RF-55
+  Escenario: RF-55 Tendencia lineal con incertidumbre en una tabla PSI
+    Dado que abro «Datos y gráficas» en Análisis SI con la tabla PSI-69 de FLEX
+    Cuando marco «Mostrar tendencia lineal»
+    Entonces veo la recta y su banda del 95 % etiquetadas RESULTADO DEL MODELO
+    Y leo n, la pendiente con su intervalo del 95 %, r y R² con unidades
+    Y leo qué otras condiciones varían en esas filas y que la tendencia no indica causa
