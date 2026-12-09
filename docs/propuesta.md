@@ -1,9 +1,9 @@
 # Propuesta — PYROS
 
-> **Estado:** borrador para revisión del equipo y aprobación del profesor.
+> **Documento:** propuesta inicial del proyecto. Para el alcance implementado, consulta la [entrega v2.1](entrega.md).
 > **Asignatura:** Programación Asistida de Aplicaciones — USFQ, semestre 2026-10
-> **Equipo:** Sebastián Rosero y Paula
-> **Repositorio:** https://github.com/SebastianRKN/PYROS
+> **Equipo:** Sebastián Rosero y Paula Gallardo
+> **Repositorio:** [GRUPOPYROS/PYROS](https://github.com/GRUPOPYROS/PYROS)
 
 ## Problema
 
