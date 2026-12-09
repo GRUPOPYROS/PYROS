@@ -27,8 +27,8 @@ export function useComparison(records: Experiment[]) {
   function choose(id: string, slot: Slot) {
     interacted.current = true; setNotice(''); setPair(p => assignSlot(p, id, slot));
   }
-  function restore(item: SavedComparison) {
-    interacted.current = true; setPair([item.a, item.b]); setNotice('Comparación recuperada del cuaderno.');
+  function restore(item: Pick<SavedComparison, 'a' | 'b'>) {
+    interacted.current = true; setPair([item.a, item.b]); setNotice('Comparación recuperada.');
   }
   async function save() {
     setSaving(true);

@@ -206,3 +206,15 @@ La defensa necesita una dirección que abra PYROS sin instalar nada. El build es
 | ID | Criterio verificable | Pruebas |
 | --- | --- | --- |
 | RNF-18 | El flujo `.github/workflows/pages.yml` se ejecuta en cada push a `main` y a mano. Instala con `npm ci`, compila con `--base=/PYROS/` y publica `dist/` con `actions/configure-pages`, `actions/upload-pages-artifact` y `actions/deploy-pages`. Solo tiene los permisos `contents: read`, `pages: write` e `id-token: write`. Los enlaces a las fichas locales de `public/evidence/` llevan la base del build, así que funcionan en `/PYROS/` y en la raíz. La demo pública no tiene API: la cuenta, el guardado en servidor y el asistente con modelo quedan desactivados, igual que en la demo local. | `test/frontend/pages.test.ts`; comprobación manual en la URL publicada |
+
+## RF-60 · Comparaciones en la cuenta de Google
+
+| ID | Criterio verificable | Pruebas |
+| --- | --- | --- |
+| RF-60 | La cabecera enlaza a Cuenta y muestra el nombre devuelto por la sesión. En el Cuaderno, una persona con consentimiento puede guardar explícitamente cada par local en su cuenta. Cuenta muestra el par guardado y permite volver al comparador con los mismos registros A/B. Sin sesión, sin consentimiento o sin servidor, el cuaderno conserva su flujo local. Un fallo de guardado remoto deja intacto el par local y permite reintentar. | `test/e2e/cuenta.spec.ts`, `test/backend/servidor-api.test.ts` |
+
+## RF-61 · Recorrido de 90 segundos
+
+| ID | Criterio verificable | Pruebas |
+| --- | --- | --- |
+| RF-61 | Desde Inicio y el enlace directo `#pitch` se abre una guía de cinco pasos: dato NASA, comparación A/B, simulación de Tierra y microgravedad, respuesta de Pyro con fuente y límites. Usa el catálogo, el motor y Pyro locales. La persona controla el avance por botones o flechas sin límite de tiempo. Cada paso anuncia el progreso y enfoca su título. | `test/e2e/pitch.spec.ts` en escritorio y tablet |

@@ -427,3 +427,20 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Cuando termina el flujo de GitHub Pages
     Entonces https://grupopyros.github.io/PYROS/ abre el inicio de PYROS
     Y «Ver página local» de una fuente abre su ficha dentro de /PYROS/evidence/
+
+  @RF-60
+  Escenario: RF-60 Guardar una comparación en mi cuenta
+    Dado un par guardado en el cuaderno local
+    Cuando inicio sesión con Google
+    Entonces la cabecera muestra mi nombre y el cuaderno me pide aceptar el aviso antes de guardar en el servidor
+    Cuando acepto el aviso y pulso «Guardar en mi cuenta»
+    Entonces el par aparece en Cuenta y puedo recuperar A y B en el comparador
+    Y al cerrar sesión el par sigue en el cuaderno local
+
+  @RF-61
+  Escenario: RF-61 Recorrer una demostración de PYROS con teclado
+    Dado el inicio de PYROS y una copia estática sin servidor
+    Cuando abro el recorrido de 90 segundos y avanzo con el teclado
+    Entonces veo un dato NASA con su fuente, un par A/B y las dos cámaras del modelo
+    Y puedo leer una respuesta de Pyro con su fuente y los límites del modelo
+    Y puedo retroceder o empezar de nuevo sin esperar un temporizador

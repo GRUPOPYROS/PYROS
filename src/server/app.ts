@@ -66,6 +66,8 @@ export function decodeBody(bytes: Buffer): string {
 
 export function createApp(deps: Deps) {
   const now = deps.now ?? (() => new Date());
+  const localGoogle = !!deps.config.googleClientId && new URL(deps.config.origin).hostname === 'localhost'
+    && deps.config.origin.startsWith('http:');
   const metrics = {started: now().toISOString(), requests: 0, errors5xx: 0, byRoute: {} as Record<string, number>, ai: {respuesta: 0, abstencion: 0, generativo: 0, evidencia: 0, cuota: 0}, latencyMsTotal: 0};
   const buckets = new Map<string, {tokens: number; at: number}>();
   /** IP del visitante. Detrás del proxy de confianza es la última de X-Forwarded-For (la que añade el proxy);
@@ -263,7 +265,9 @@ export function createApp(deps: Deps) {
     if (!path.startsWith(root + sep)) { res.writeHead(403, SECURITY); res.end(); return 403; }
     try {
       const bytes = await readFile(path);
-      res.writeHead(200, {...SECURITY, 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'content-length': bytes.length, 'cache-control': /\/assets\//.test(pathname) ? 'public, max-age=31536000, immutable' : 'no-cache'});
+      const headers = localGoogle && (pathname === '/' || pathname === '/index.html')
+        ? {...SECURITY, 'referrer-policy': 'no-referrer-when-downgrade'} : SECURITY;
+      res.writeHead(200, {...headers, 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'content-length': bytes.length, 'cache-control': /\/assets\//.test(pathname) ? 'public, max-age=31536000, immutable' : 'no-cache'});
       res.end(req.method === 'HEAD' ? undefined : bytes);
       return 200;
     } catch { res.writeHead(404, {...SECURITY, 'content-type': 'text/plain; charset=utf-8'}); res.end('No se encuentra el recurso'); return 404; }

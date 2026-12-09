@@ -111,6 +111,20 @@ test('RF-26 · /api/config expone el cliente de Google y la cuota anónima sin e
   assert.equal((await call(h, '/api/no-existe')).status, 404);
 });
 
+test('RF-26 · la página de login en localhost usa la política de referencia requerida por Google', async t => {
+  const local = await start({}, {PUBLIC_ORIGIN: 'http://localhost:8787', STATIC_DIR: '.'});
+  const production = await start({}, {PUBLIC_ORIGIN: 'https://pyros.example.org', STATIC_DIR: '.'});
+  t.after(local.close);
+  t.after(production.close);
+  for (const path of ['/', '/index.html']) {
+    const page = await call(local, path);
+    assert.equal(page.status, 200);
+    assert.equal(page.headers.get('referrer-policy'), 'no-referrer-when-downgrade');
+  }
+  assert.equal((await call(local, '/api/health')).headers.get('referrer-policy'), 'no-referrer');
+  assert.equal((await call(production, '/')).headers.get('referrer-policy'), 'no-referrer');
+});
+
 test('RNF-08 · CSRF: un POST sin x-pyros-csrf o con Origin ajeno o ausente devuelve 403', async t => {
   const h = await start(); t.after(h.close);
   const body = {question: '¿Cuánto duró FLEX-005?'};

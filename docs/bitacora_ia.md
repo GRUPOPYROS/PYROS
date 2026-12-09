@@ -1152,3 +1152,29 @@ Verificación: lint y build correctos; 188/188 pruebas unitarias. Inicio y Centr
 **Solicitud.** Después de la defensa, Paula pidió sustituir la grabación anterior por un recorrido de la versión actual. Codex abrió el [ZIP publicado de `v2.1`](https://github.com/GRUPOPYROS/PYROS/releases/download/v2.1/pyros-v2.1.zip) y grabó la demo en Chromium con las conexiones externas bloqueadas.
 
 **Verificación.** El recorrido muestra una comparación con cita, el guardado y la recuperación tras recargar, el resumen y la gráfica PSI-69 de Análisis SI, las cámaras sincronizadas, el laboratorio 3D y una respuesta de Pyro con fuente. Codex reprodujo el archivo final hasta el cierre e inspeccionó fotogramas de cada paso. [Video actualizado](../evidencias/demo-recorrido.webm)
+
+## 2026-12-08 · Codex · Cuenta y cuaderno (RF-60)
+
+Paula encargó verificar el acceso con Google y conectar la cuenta con el cuaderno de pares. Codex registró el criterio y el escenario antes de modificar la interfaz. La prueba en rojo esperaba un acceso a Cuenta en la cabecera. La interfaz muestra el nombre de la sesión y pide el consentimiento antes de enviar el par. La cuenta permite recuperar el orden A/B, y el cuaderno local sigue disponible después de cerrar sesión.
+
+La primera prueba simulada de Google quedó bloqueada por la CSP del servidor estático. Se aisló la simulación en Playwright y se cubrió la política de referencia de localhost con una prueba separada del servidor. Se verificaron la ruta sin cliente y el acceso simulado, el consentimiento, el reintento de guardado, la recuperación y el cierre de sesión en escritorio y tablet. [Prueba en rojo](../evidencias/rf60-rojo.txt) · [extracto en verde](../evidencias/rf60-verde.txt).
+
+Rama `feat/google-login-real`. Trabajo realizado por Codex a petición de Paula. Revisor sugerido Sebastián Rosero. La prueba real del proveedor queda pendiente hasta que exista un cliente OAuth web del equipo. La guía de despliegue incluye la comprobación con una cuenta de prueba.
+
+## 2026-12-08 · Codex · Recorrido y revisión visual (RF-61)
+
+Paula pidió una contribución adicional para la presentación. Codex añadió la ruta `#pitch`, el acceso en Inicio y cinco pasos con el catálogo FLEX, el motor 2D y el mismo Pyro que usa la aplicación. Se guardó el fallo por ausencia del acceso y después se probó la navegación con teclado, el foco, las fuentes y el reinicio en escritorio y tablet. La primera captura dejaba «Siguiente» bajo el borde de la tablet. Se redujo el alto de la vista de cámaras y se comprobó que el control cabe en 1180 × 820. [Prueba en rojo](../evidencias/rf61-rojo.txt) · [extracto en verde](../evidencias/rf61-verde.txt) · [captura de tablet](../evidencias/paula-pitch-tablet.png).
+
+**Paleta.** `git diff v2.1 -- src/frontend/tokens.css` no muestra cambios. El cambio a Glaciar está en `1fd9616`: el fondo claro pasó de papel (`#f3f1eb`) a azul pálido (`#f4f8fa`), y el botón primario claro de cobre (`#b8481a`) a petróleo (`#176e7a`). `DESIGN.md` aún lista parte de los valores previos. Si el equipo quiere recuperar el aspecto de papel, la propuesta es probar primero `--page`, `--bar`, `--panel` y `--panel-alt` en claro, y conservar primarios y canales con los valores actuales. Antes de aplicar, repetir la auditoría de contraste y revisar con proyector. La revisión actual no cambia los tokens y su auditoría pasa los 86 pares definidos. [Informe de contraste](../evidencias/paula-contraste.txt).
+
+La suite en Windows detectó que el decodificador de Node devolvía U+0096 al leer 0x96 en Windows-1252. Se normalizaron los controles C1 a los caracteres de la codificación y la prueba de PSI-69 volvió a pasar. Se registra como corrección de compatibilidad separada.
+
+Rama `feat/pitch-y-pulido`, sobre `feat/google-login-real`. Trabajo realizado por Codex a petición de Paula. Revisor sugerido Sebastián Rosero. Capturas de Chromium a 1440 × 900 y 1180 × 820.
+
+## 2026-12-08 · Codex · Demo estática y verificaciones de entrega
+
+Codex preparó GitHub Pages sobre la rama del recorrido a petición de Paula. El navegador se compila con la ruta base que devuelve Pages y el workflow publica solo `dist/` tras la integración a `main`. Vite desactiva la carga del archivo de entorno y la exposición de variables de aplicación. Con un valor sintético se verificó que el entorno del cliente solo expone sus cuatro variables internas, y el artefacto quedó sin archivos de entorno. Se abrió la vista previa bajo `/PYROS/` en Chromium de escritorio y tablet, con Inicio, Pitch, fuente NASA local y el aviso de Cuenta sin servidor.
+
+Se ejecutaron `npm run lint`, `npm test`, `npm run build` y `npm run test:e2e`. La suite completa registró 249 pruebas de Node en verde y 89 de navegador en verde con 3 omisiones definidas en la suite. Después del ajuste de foco y altura de las cámaras se repitieron los casos de Cuenta y Pitch en ambas resoluciones, con 6 de 6 en verde. Los hooks de Claude Code se comprobaron dentro de la suite de Node. Los resultados y capturas están en [evidencias](../evidencias/README.md).
+
+Revisor sugerido Sebastián Rosero. La configuración de Pages en GitHub indica origen por workflow y la rama `main` está protegida con el check requerido `verificar`. La publicación definitiva queda a cargo del [PR #43](https://github.com/GRUPOPYROS/PYROS/pull/43). El PR #38 conserva la documentación y las evidencias de la vista previa del workflow inicial. [Cuenta #36](https://github.com/GRUPOPYROS/PYROS/pull/36) · [Pitch #37](https://github.com/GRUPOPYROS/PYROS/pull/37) · [Pages #38](https://github.com/GRUPOPYROS/PYROS/pull/38).
