@@ -413,6 +413,14 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Y nombra FLEX-006 con 9.6 s como la corrida que ardió más tiempo
     Y «gracias» recibe una respuesta corta sin datos de la pregunta anterior
 
+  @RNF-17
+  Escenario: RNF-17 El orquestador delega en dos agentes especializados
+    Dado que el orquestador recibe una tarea de diseño y otra del laboratorio 3D
+    Cuando delega cada una en su agente con archivos, criterio y comando de verificación
+    Entonces el agente diseno solo edita estilos, marcado visual, capturas y presentación
+    Y el agente simulacion-3d solo edita el motor, el laboratorio 3D y sus pruebas
+    Y ninguno de los dos fusiona ni publica: el orquestador revisa e integra
+
   @RF-55
   Escenario: RF-55 Tendencia lineal con incertidumbre en una tabla PSI
     Dado que abro «Datos y gráficas» en Análisis SI con la tabla PSI-69 de FLEX

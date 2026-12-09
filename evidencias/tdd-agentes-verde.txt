@@ -1,0 +1,7 @@
+# RNF-17 · verde: test/hooks/agentes.test.mjs en docs/agentes-especializados, 2026-12-08
+✔ RNF-17 · cada agente tiene nombre, descripción y herramientas sin acceso a la web ni a otros agentes
+✔ RNF-17 · los alcances de edición no se solapan y ninguno toca datos, IA, MCP ni servidor
+✔ RNF-17 · AGENTS.md describe el orquestador y los dos agentes, y solo el orquestador integra
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0

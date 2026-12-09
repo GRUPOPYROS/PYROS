@@ -1,0 +1,9 @@
+# RNF-17 · rojo: test/hooks/agentes.test.mjs contra AGENTS.md de main (f71f0b0), sin .claude/agents, 2026-12-08
+[Error: ENOENT: no such file or directory, open 'C:\Users\USER\AppData\Local\Temp\claude\50f7f1ca04d6f73e\e9a6748a-8430-48f1-9327-e775ac1c3574\scratchpad\red\.claude\agents\simulacion-3d.md'] {
+  code: 'ENOENT',
+✖ test\hooks\agentes.test.mjs
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+✖ test\hooks\agentes.test.mjs

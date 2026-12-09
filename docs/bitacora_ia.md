@@ -1178,3 +1178,58 @@ Codex preparó GitHub Pages sobre la rama del recorrido a petición de Paula. El
 Se ejecutaron `npm run lint`, `npm test`, `npm run build` y `npm run test:e2e`. La suite completa registró 249 pruebas de Node en verde y 89 de navegador en verde con 3 omisiones definidas en la suite. Después del ajuste de foco y altura de las cámaras se repitieron los casos de Cuenta y Pitch en ambas resoluciones, con 6 de 6 en verde. Los hooks de Claude Code se comprobaron dentro de la suite de Node. Los resultados y capturas están en [evidencias](../evidencias/README.md).
 
 Revisor sugerido Sebastián Rosero. La configuración de Pages en GitHub indica origen por workflow y la rama `main` está protegida con el check requerido `verificar`. La publicación definitiva queda a cargo del [PR #43](https://github.com/GRUPOPYROS/PYROS/pull/43). El PR #38 conserva la documentación y las evidencias de la vista previa del workflow inicial. [Cuenta #36](https://github.com/GRUPOPYROS/PYROS/pull/36) · [Pitch #37](https://github.com/GRUPOPYROS/PYROS/pull/37) · [Pages #38](https://github.com/GRUPOPYROS/PYROS/pull/38).
+
+## 2026-12-08 · Claude Code · Orquestador y dos agentes, tendencias PSI, Pages y cierre (RNF-17, RF-55, RNF-18)
+
+**Instrucción.** Sebastián pidió terminar todo lo que faltaba de la rúbrica. También pidió reemplazar AGENTS.md, que describía un único agente que hacía todo el programa, por dos agentes: uno para la simulación 3D y otro solo para el diseño. Indicó que el equipo había revisado los PR sin dejar comentarios. Después dio por cerrado el trabajo de los agentes («ya no es necesario lo de los dos agentes») y pidió hacer el resto en ese momento.
+
+**Herramientas.** Claude Code (Opus 5.5) actuó como orquestador. Lanzó tres subagentes generales: dos con el texto de una definición y uno sin ella. Se usaron worktrees temporales con `node_modules` enlazado, Playwright, el navegador integrado de la app de escritorio y `gh`.
+
+**Decisiones y trabajo del agente.**
+- **RNF-17.**
+  - AGENTS.md describe al orquestador y a los agentes `simulacion-3d` y `diseno`, con alcances que no se solapan.
+  - Las definiciones están en `.claude/agents/`. `test/hooks/agentes.test.mjs` comprueba su formato y sus reglas: falla contra `main` y pasa en la rama.
+  - [docs/multiagente.md](multiagente.md) recoge el flujo, el caso real y la comparación con un agente generalista sobre la misma auditoría.
+- **Trazabilidad.** La tabla de `spec/spec.md` llega ahora hasta RNF-18; antes se detenía en RF-41 y RNF-12.
+- **RF-55 ([PR #42](https://github.com/GRUPOPYROS/PYROS/pull/42)).**
+  - Tendencia lineal sobre las tablas PSI, con intervalo t del 95 % y banda de confianza. Se calcula solo a petición y se etiqueta RESULTADO DEL MODELO.
+  - En PSI-69: n = 258, pendiente 1,58 (IC 95 %: 1,29 a 1,88) y R² = 0,30. Avisa de que las filas mezclan combustibles y presiones.
+  - Se validó contra Anscombe I y contra tablas t.
+- **RNF-18 ([PR #43](https://github.com/GRUPOPYROS/PYROS/pull/43)).** Workflow de Pages con acciones oficiales y base `/PYROS/`. El agente activó Pages (`build_type=workflow`). La demo responde en https://grupopyros.github.io/PYROS/.
+- **Protección de `main`** (`PUT /branches/main/protection`):
+  - exige PR, el control `verificar` y conversaciones resueltas, también a administradores;
+  - impide el force push y el borrado;
+  - deja en 0 las aprobaciones obligatorias.
+- **Caso real.**
+  - `simulacion-3d` ([PR #47](https://github.com/GRUPOPYROS/PYROS/pull/47)): auditoría con 10 hallazgos y cinco capturas del HUD. Dos correcciones con TDD:
+    - la llama 3D lleva la etiqueta RESULTADO DEL MODELO;
+    - los rangos del HUD salen de `ENGINE_LIMITS`.
+  - `diseno` ([PR #48](https://github.com/GRUPOPYROS/PYROS/pull/48)): capturas del inicio Glaciar, recorrido v2.1 en `scripts/grabar-demo.mjs` y presentación con su PDF.
+  - Generalista de control: hizo la misma auditoría sin definición.
+- **RF-56.** La segunda ronda se registró, pero se retiró sin implementar cuando Sebastián dio por cerrado el trabajo de los agentes. Sus puntos quedan como pendientes en `docs/multiagente.md`.
+- **PR de Paula.**
+  - [#36](https://github.com/GRUPOPYROS/PYROS/pull/36) tenía conflictos con `main` en el README, `evidencias/README.md`, la bitácora y la spec.
+  - El agente integró `main` tres veces con un merge, sin force push y conservando el contenido de ambas ramas. Después pasaron el lint, `tsc` y 256 de 256 pruebas.
+  - Dejó un comentario propio y no aprobó.
+- **Merges del agente.**
+  - Con la CI en verde y la aprobación de Paula, por la instrucción «Sí, fusiónalos»: #42 (`9956d1e`) y #43 (`a0518d9`).
+  - Con la CI en verde y sin revisión humana todavía, por la instrucción «hazlo ahora todo»: #47 (`58784f0`) y #48 (`40dc8d5`).
+  - #36 lo fusionó el equipo.
+
+**Comprobaciones (ejecución automatizada).**
+- `npm test` por rama: 251 en agentes, 253 en tendencias, 250 en Pages, 256 en la rama 3D tras integrar `main` y 255 en diseño.
+- E2E: Análisis SI con 17 pruebas que pasan y 1 omitida; laboratorio con 36 que pasan.
+- `scripts/auditar-contraste.mjs`: 86 pares y ninguno por debajo del mínimo.
+- [Cobertura al cierre](../evidencias/cobertura-cierre.txt): 258 pruebas, 98,89 % de líneas y 89,06 % de ramas.
+- [Estado de CI, protección y Pages](../evidencias/ci-cierre.txt).
+
+**Errores detectados.**
+- En Git Bash, `--base=/PYROS/` se convirtió en una ruta de Windows («/Program Files/Git/PYROS/»). Se repitió con `MSYS_NO_PATHCONV=1`. En la CI de Linux no ocurre.
+- `git checkout --theirs` en la spec de la rama 3D descartó las filas nuevas de RF-11 y RNF-06. Se volvieron a aplicar en un commit aparte.
+- Los subagentes se detuvieron por el límite de uso de 5 horas de la cuenta y se reanudaron después.
+- Con la máquina cargada, el hook de PreToolUse que protege los archivos de entorno agotó su tiempo dos veces. El comando se repitió sin cambios.
+
+**Revisión humana.** Paula aprobó #42 y #43. Pendiente:
+- la aprobación de Sebastián en #36;
+- las revisiones de #47, #48 y de este PR;
+- una prueba en un dispositivo físico.
