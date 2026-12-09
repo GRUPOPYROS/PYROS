@@ -1,0 +1,6 @@
+
+Running 2 tests using 1 worker
+
+[1/2] [escritorio] › test\e2e\laboratorio.spec.ts:187:1 › RF-30 · el laboratorio 3D dibuja un laboratorio completo con la llama en volumen, la ley d² publicada y equipo rotulado
+[2/2] [escritorio] › test\e2e\laboratorio.spec.ts:277:1 › RF-25 · sin WebGL el laboratorio 3D muestra la tabla de parámetros y el aviso de respaldo
+  2 passed (23.6s)

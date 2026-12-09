@@ -1,20 +1,25 @@
 # PYROS · Fuego en microgravedad
 
-¿Cómo cambia la forma de una llama cuando solo cambia la gravedad? PYROS reúne los datos publicados de la NASA, resume qué pasó en cada comparación con su fuente y muestra dos cámaras sincronizadas de un modelo educativo que solo cambia la gravedad. También permite recorrer los 12 programas de combustión de la NASA del inventario PSI, investigar seis corridas publicadas, compararlas, ordenarlas por similitud con un escenario de misión y guardar sesiones de investigación con sus citas.
+[![CI de PYROS](https://github.com/GRUPOPYROS/PYROS/actions/workflows/ci.yml/badge.svg)](https://github.com/GRUPOPYROS/PYROS/actions/workflows/ci.yml)
+[Cobertura de la suite de Node · 99,16 % de líneas](evidencias/paula-cobertura.txt)
+
+¿Cómo cambia la forma de una llama en microgravedad? Compara datos publicados por la NASA, consulta sus fuentes y repite la comparación en dos cámaras sincronizadas de un modelo educativo.
 
 PYROS está inspirado en el reto *Flame in Freefall* de NASA Space Apps Challenge 2026. No es software de certificación ni predice incendios reales: el simulador es un **modelo educativo** y el ranking mide **similitud de condiciones, no riesgo**.
 
 Proyecto final de **Programación Asistida de Aplicaciones, USFQ**, de Paula Gallardo y Sebastián Rosero. [Guía para Sebastián: instalar, probar y colaborar](docs/guia-para-sebastian.md) · [Guion de defensa](docs/defensa.md) · [Demo grabada](evidencias/demo-recorrido.webm) · [Notas de la versión v2.1](docs/release-v2.1.md) · [Entrega y rúbrica](docs/entrega.md)
 
-![Página de inicio en escritorio: logotipo PYROS, Analizar evidencia, Explorar investigaciones, Abrir simulador, los tres pasos y el carrusel de los programas de la NASA.](evidencias/orbita-escritorio.png)
+![Recorrido de PYROS en cinco pantallas: dato de la NASA, comparación, cámaras, Pyro y límites.](evidencias/paula-pitch.gif)
 
-**Página de inicio.** El logotipo de llama se anima (quieto con movimiento reducido). **Analizar evidencia** es la acción principal; **Explorar investigaciones** y **Abrir simulador** la acompañan, y tres pasos explican el recorrido: explora, compara, interpreta. El carrusel recorre los 12 programas del inventario PSI y cada tarjeta dice si sus corridas ya están en PYROS o si los datos aún no se han ingerido. Al pasar el puntero o enfocar una tarjeta aparece una previsualización; al pulsarla se abre un detalle con acciones reales: el Explorador filtrado, Análisis SI, Datos PSI y los enlaces a PSI y DOI. **Pausar**, **Anterior** y **Siguiente** controlan el carrusel, que también se detiene con el puntero, el foco o la pestaña oculta.
+**Página de inicio.** El botón **Recorrido de 90 segundos** abre cinco pasos que conectan el dato de la NASA, la comparación A/B, las dos cámaras, una respuesta de Pyro con fuente y los límites del modelo. **Explorar investigaciones** y **Abrir simulador** ofrecen acceso directo. El carrusel muestra los 12 programas del inventario PSI y sus fuentes.
 
 | Tableta | Móvil | Detalle de un programa |
 | --- | --- | --- |
-| ![Inicio en tableta horizontal](evidencias/orbita-tablet.png) | ![Inicio en un teléfono de 390 px](evidencias/orbita-movil.png) | ![Detalle de FLEX abierto debajo del carrusel](evidencias/orbita-detalle.png) |
+| ![Inicio en tableta horizontal](evidencias/paula-inicio-tablet.png) | ![Inicio en un teléfono de 390 px](evidencias/inicio-movil.png) | ![Detalle de FLEX abierto debajo del carrusel](evidencias/inicio-detalle.png) |
 
 ## Abrir la demo
+
+**En línea.** La [demo de GitHub Pages](https://grupopyros.github.io/PYROS/) queda disponible después de integrar y ejecutar el [workflow de publicación del PR #43](https://github.com/GRUPOPYROS/PYROS/pull/43). La [guía de despliegue](docs/despliegue.md#demo-estática-en-github-pages) explica las funciones de esta versión y cómo activarla.
 
 **Con el ZIP de la entrega.** Instala Node.js 22.17 o posterior, extrae todo el ZIP y abre `ABRIR-PYROS.cmd` en Windows. En otros sistemas, ejecuta `node scripts/servir.mjs` desde la carpeta extraída. Con el servidor en marcha, abre la dirección local. Los datos, imágenes, tipografía y páginas de evidencia vienen en el paquete. [Descargar PYROS v2.1](https://github.com/GRUPOPYROS/PYROS/releases/download/v2.1/pyros-v2.1.zip) · [Inicio](http://127.0.0.1:4173/) · [Análisis SI](http://127.0.0.1:4173/#centro) · [Comparador](http://127.0.0.1:4173/#comparador)
 
@@ -28,14 +33,16 @@ npm run build
 node scripts/servir.mjs
 ```
 
-Abre **http://127.0.0.1:4173/**: verás el inicio con el carrusel de programas. Pulsa **Analizar evidencia** para consultar resúmenes, clasificaciones y fuentes. Cada módulo tiene su enlace (`#comparador`, `#explorar`, `#centro`, `#simulacion`, `#laboratorio-3d`, `#ia`, `#datos`, `#cuenta`), y un programa se puede indicar después de una barra: `#explorar/FLEX`. La primera instalación con `npm ci` necesita acceso al registro de paquetes. Una vez compilada la aplicación, el servidor solo requiere Node. Para editar con recarga automática, ejecuta `npm run dev` y abre la dirección que Vite imprima en la terminal.
+Abre **http://127.0.0.1:4173/**. Puedes entrar directamente a `#pitch`, `#comparador`, `#explorar`, `#centro`, `#simulacion`, `#laboratorio-3d`, `#ia`, `#datos` o `#cuenta`. Para filtrar por programa, usa un enlace como `#explorar/FLEX`. La primera instalación con `npm ci` necesita acceso al registro de paquetes. Para editar con recarga automática, ejecuta `npm run dev` y abre la dirección que Vite imprima en la terminal.
 
 ## Presentación de 90 segundos
+
+Abre [el recorrido guiado local](http://127.0.0.1:4173/#pitch) para esta secuencia en cinco pasos. La tabla propone los tiempos para recorrer los módulos durante una demostración en vivo.
 
 | Tiempo | En pantalla | Pregunta o resultado |
 | --- | --- | --- |
 | Antes | Deja el inicio a la vista y pulsa la tarjeta **FLEX** del carrusel. | El detalle muestra su investigación PSI-69, DOI, fechas y las acciones. [Guion completo](docs/defensa.md) |
-| 0–25 s | Pulsa **Analizar evidencia**. Lee el resumen de la selección: cada línea es un dato publicado con su fuente. | ¿Qué cambió entre los ensayos? Oxígeno, presión, flujo y tiempo de combustión, con la corrida que lo publica. |
+| 0–25 s | Pulsa **Análisis SI**. Lee el resumen de la selección y abre una de sus fuentes. | ¿Qué cambió entre los ensayos seleccionados? |
 | 25–55 s | Pulsa **Simulador** y, a los cinco segundos, **Pausar**. | Lee la relación alto/ancho de ambos canales en el mismo instante. La presión, el O₂, la temperatura, la fuente y el flujo están igualados; solo cambia la gravedad. Es un modelo educativo, no una medición. |
 | 55–90 s | Pulsa **Volver al catálogo**. Abre **Observaciones** para FLEX-005 y FLEX-006, luego la fuente de FLEX-005. | A igual presión y fracción de O₂, la tabla publica 6,34 s y 9,6 s de combustión. Los diámetros iniciales de gota también cambian. |
 
@@ -68,7 +75,7 @@ La navegación principal tiene tres secciones (RF-42): **Investigaciones** (Expl
 
 | Módulo | Qué permite | Requisitos |
 | --- | --- | --- |
-| **Inicio** | Entrada de PYROS: Analizar evidencia, accesos a investigaciones y simulador, los tres pasos del recorrido, carrusel de los 12 programas PSI con previsualización y detalle, y tres bloques que abren el laboratorio 3D, AI Scientist y Análisis SI. Rutas por hash. | RF-37, RF-38, RF-39, RF-40, RF-41 |
+| **Inicio** | Entrada a investigaciones, simulación y recorrido guiado; carrusel de los programas PSI con previsualización y detalle. | RF-37 a RF-41, RF-61 |
 | **Comparador** | Contrastar dos corridas: condiciones, observaciones, unidades, límites y fuente de cada valor. | RF-01, RF-02 |
 | **Análisis SI** (antes Centro SI) | Panel de inteligencia de evidencia en cinco pestañas que se recorren con el teclado: **Resumen** abre con «Lo esencial» (qué estás viendo, qué cambió entre ensayos comparables y qué no se puede concluir), la interpretación de la IA en tarjetas con su advertencia y la evidencia completa plegada por tipo; **Datos y gráficas** (valores publicados con fuente, dispersión, ley d² y tablas PSI); **Comparar y clasificar** (ensayos comparables y tres clasificaciones separadas); **Hábitats y seguridad** (las 5 investigaciones más relevantes por hábitat, ampliables a 19, y el mapa de controles del reto) y **Escena 3D** de una corrida o dos lado a lado. Los filtros quedan siempre a la vista. | RF-32 a RF-36, RF-44 a RF-49, RF-53 |
 | **Explorador** | Filtrar por texto, investigación, combustible, tipo, eje de seguridad y rangos de O₂, presión y flujo; comparar de 2 a 6 corridas; guardar sesiones con nota y citas, y exportarlas en JSON. | RF-08, RF-09, RF-13 |
@@ -77,7 +84,7 @@ La navegación principal tiene tres secciones (RF-42): **Investigaciones** (Expl
 | **AI Scientist** | Sin servidor: preguntas sobre el par activo con citas, o abstención con «no hay evidencia suficiente». Con el servidor v2: conversación con memoria, verificación y un informe descargable (Markdown y HTML). | RF-05, RF-14, RF-20, RF-21, RF-24 |
 | **Datos PSI** | Cobertura de los 12 programas y las 19 investigaciones PSI del reto, con lo que falta por ingerir. | RF-17, RF-18 |
 | **Pyro** | Llama astronauta abajo a la derecha. Sus burbujas de ayuda desaparecen a los 4 s y su chat responde en el navegador con los datos citados: corridas, programas, investigaciones y tablas PSI, comparaciones, superlativos («¿cuál ardió más tiempo?»), materiales, el mapa de seguridad del reto y un glosario (microgravedad, llama de difusión, PSI, ley d²) marcado como explicación de PYROS. Ante causas, riesgos o hipótesis responde «no hay evidencia suficiente» y dice qué falta. Se oculta o se detiene desde Preferencias. | RF-29, RF-43, RF-51, RF-52, RF-54 |
-| **Cuenta** | Uso sin cuenta. Inicio de sesión con Google para guardar en el servidor, con consentimiento, exportación y borrado. Administración de cuotas. | RF-26, RF-27 |
+| **Cuenta** | Inicio de sesión con Google. Guardado y recuperación de pares del Cuaderno con consentimiento, exportación, borrado y administración de cuotas. | RF-26, RF-27, RF-60 |
 
 ## Investigar una comparación
 

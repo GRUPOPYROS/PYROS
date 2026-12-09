@@ -147,9 +147,10 @@ export function InicioView({catalog, go}: {catalog: Catalog; go: Go}) {
       <div className="orbita-copy">
         <p className="home-eyebrow">Laboratorio de combustión espacial</p>
         <h1 id="inicio-titulo" className="orbita-word"><span className="orbita-mark"><span className="orbita-glow" aria-hidden="true"/><BrandMark className="orbita-flame" width={64} height={72}/></span>PYROS</h1>
-        <p className="orbita-lead">Explora cómo cambia el fuego cuando cambia la gravedad.</p>
+        <p className="orbita-lead">Investiga cómo arde una llama en microgravedad con ensayos de la NASA y un simulador interactivo.</p>
         <div className="orbita-actions">
-          <button className="btn primary" onClick={() => go('explorer')}><Icon name="layers"/> Explorar investigaciones</button>
+          <button className="btn primary" onClick={() => go('pitch')}><Icon name="play"/> Recorrido de 90 segundos</button>
+          <button className="btn quiet" onClick={() => go('explorer')}><Icon name="layers"/> Explorar investigaciones</button>
           <button className="btn quiet" onClick={() => go('simulation')}><Icon name="orbit"/> Abrir simulador</button>
         </div>
         <dl className="orbita-facts">

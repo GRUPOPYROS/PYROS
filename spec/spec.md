@@ -81,7 +81,7 @@ Archivos: `model` = `test/sim-engine/model.test.ts`, `catalog` = `test/frontend/
 | RF-07 | Extinguir por falta de oxígeno · Ordenar altura por gravedad | model: «Con 0 % de O₂ no hay llama…», «El umbral educativo de O₂…», «El rango de O₂ admite 0–40 %…», «La altura de llama crece con la gravedad…», «Sin flujo lateral ni flotación…»; e2e: «sin oxígeno ambas cámaras muestran «Sin llama»…» |
 | RF-08 · RNF-05 | Validar el catálogo versionado | schema (`test/frontend/schema.test.ts`): «el catálogo v2 cumple el esquema…», «la migración no pierde ni altera…», «cada dato científico resuelve su fuente…», «cada valor normalizado se reproduce…», «el esquema rechaza referencias rotas…» |
 | RF-10 | Definir un escenario | schema: «un parámetro de escenario sin fuente…»; ranking: «los escenarios versionados resuelven sus fuentes…»; vm: «editar un valor con fuente lo convierte en SUPUESTO…»; e2e: «RF-10/RF-12 · el ranking explica cada variable…» |
-| RF-11 | Distinguir el origen de la información | e2e: «RF-11 · cada módulo muestra su etiqueta de origen»; `EvidenceTag` y `EVIDENCE_KINDS` |
+| RF-11 | Distinguir el origen de la información | e2e: «RF-11 · cada módulo muestra su etiqueta de origen» y, en el laboratorio 3D, RESULTADO DEL MODELO en la telemetría y en la llama («RF-30 · …» y «RF-25 · sin WebGL…», `test/e2e/laboratorio.spec.ts`); `EvidenceTag` y `EVIDENCE_KINDS` |
 | RF-12 | Ordenar por similitud | ranking: 7 pruebas (determinismo, faltantes, unidades, pesos, gravedad parcial, límites); e2e: «RF-10/RF-12…» |
 | RF-09 | Comparar varias corridas | explore (`test/frontend/explore.test.ts`): 7 pruebas (filtros categóricos, rangos normalizados y abiertos, faltantes, relaciones, conversión mmHg/kPa, avisos, límites 2–6); e2e: «RF-09/RF-13 · filtra, compara tres corridas…» |
 | RF-13 | Guardar una sesión de investigación | sessions (`test/frontend/sessions.test.ts`): 4 pruebas (creación determinista, rechazo de datos inexistentes, validación al leer, exportación con citas); e2e: «RF-09/RF-13…», «RF-13 · un escenario editado se guarda…». Límite: una sesión de escenario se guarda y exporta, pero aún no se restaura en la vista Escenarios. |
@@ -92,7 +92,7 @@ Archivos: `model` = `test/sim-engine/model.test.ts`, `catalog` = `test/frontend/
 | RF-14 | Preguntar con y sin evidencia | evaluation (`test/frontend/evaluation.test.ts`, 18 preguntas en `test/fixtures/preguntas-evaluacion.json`); ollama: 3 pruebas nuevas (límites, inyección, errores) |
 | RF-15 | Consultar registro | `test/backend/mcp-ranking.test.mjs`: escenarios con procedencia, ranking determinista y limitado, errores tipados |
 | RNF-07 | Rechazar defecto | `test/backend/servidor-demo.test.mjs` (CSP, cabeceras, traversal, métodos); umbrales en `scripts/tests.mjs`; 20 E2E con la CSP activa |
-| RNF-06 | Medir motor | contract (`test/sim-engine/contract.test.ts`): contrato, barrido de 768 combinaciones, reloj extremo y determinismo; `scripts/barrido-motor.ts`, `scripts/medir-render.mjs` |
+| RNF-06 | Medir motor | contract (`test/sim-engine/contract.test.ts`): contrato, barrido de 768 combinaciones, reloj extremo y determinismo; `test/sim-engine/escena3d.test.ts`: «RNF-06 · el HUD del laboratorio 3D usa el contrato del motor…»; `scripts/barrido-motor.ts`, `scripts/medir-render.mjs` |
 | RNF-04 | Medir motor | `scripts/medir-motor.mjs` → `evidencias/medicion-motor*.json` (ensayo, no prueba de aprobado/suspenso) |
 | RF-17 | Consultar la cobertura de datos | `test/backend/psi-inventario.test.ts`: 12 programas con sus 19 investigaciones, esquema que rechaza huérfanas, tamaños en base binaria, cobertura «pendiente» sin archivos y «parcial» con una sola tabla; e2e: «v2 · sin servidor…» (Datos PSI muestra 12 programas y 19 investigaciones); [inventario de datos](../docs/inventario-datos.md) |
 | RF-18 | Ingerir una tabla PSI | `test/backend/psi-inventario.test.ts`: cabecera con unidad original, celdas vacías como `null`, BOM, CRLF y filas irregulares, formato por firma, manifiesto con SHA-256, tamaño y procesador. Windows-1252 con «–» como `null`, filas solo con separadores omitidas y contadas, filas declaradas contando la cabecera (`tdd-psi-tablas-rojo/verde.txt`); ingesta real de las 20 tablas originales con `npm run psi:ingest` (`evidencias/psi-ingesta.txt`) |
@@ -229,3 +229,15 @@ La defensa necesita una dirección que abra PYROS sin instalar nada. El build es
 | ID | Criterio verificable | Pruebas |
 | --- | --- | --- |
 | RNF-18 | El flujo `.github/workflows/pages.yml` se ejecuta en cada push a `main` y a mano. Instala con `npm ci`, compila con `--base=/PYROS/` y publica `dist/` con `actions/configure-pages`, `actions/upload-pages-artifact` y `actions/deploy-pages`. Solo tiene los permisos `contents: read`, `pages: write` e `id-token: write`. Los enlaces a las fichas locales de `public/evidence/` llevan la base del build, así que funcionan en `/PYROS/` y en la raíz. La demo pública no tiene API: la cuenta, el guardado en servidor y el asistente con modelo quedan desactivados, igual que en la demo local. | `test/frontend/pages.test.ts`; comprobación manual en la URL publicada |
+
+## RF-60 · Comparaciones en la cuenta de Google
+
+| ID | Criterio verificable | Pruebas |
+| --- | --- | --- |
+| RF-60 | La cabecera enlaza a Cuenta y muestra el nombre devuelto por la sesión. En el Cuaderno, una persona con consentimiento puede guardar explícitamente cada par local en su cuenta. Cuenta muestra el par guardado y permite volver al comparador con los mismos registros A/B. Sin sesión, sin consentimiento o sin servidor, el cuaderno conserva su flujo local. Un fallo de guardado remoto deja intacto el par local y permite reintentar. | `test/e2e/cuenta.spec.ts`, `test/backend/servidor-api.test.ts` |
+
+## RF-61 · Recorrido de 90 segundos
+
+| ID | Criterio verificable | Pruebas |
+| --- | --- | --- |
+| RF-61 | Desde Inicio y el enlace directo `#pitch` se abre una guía de cinco pasos: dato NASA, comparación A/B, simulación de Tierra y microgravedad, respuesta de Pyro con fuente y límites. Usa el catálogo, el motor y Pyro locales. La persona controla el avance por botones o flechas sin límite de tiempo. Cada paso anuncia el progreso y enfoca su título. | `test/e2e/pitch.spec.ts` en escritorio y tablet |

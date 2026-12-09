@@ -11,7 +11,8 @@ export function useServer() {
   const refresh = useCallback(async () => {
     const p = await probeServer();
     setProbe(p);
-    if (p.online) { setUser(p.config.usuario); setQuota(p.config.cuota); }
+    setUser(p.online ? p.config.usuario : null);
+    setQuota(p.online ? p.config.cuota : null);
     return p;
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);

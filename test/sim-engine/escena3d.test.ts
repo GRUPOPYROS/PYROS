@@ -4,7 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { parseCatalog, parseScenarioSet } from '../../src/data/schema.ts';
-import { BODIES, MODE_LABELS, editScene, fabricPlane, flowArrow, gravityArrow, sceneFromRun, sceneFromScenario, sensorLayout, toEngineConditions } from '../../src/sim-engine/scene3d.logic.ts';
+import { ENGINE_LIMITS } from '../../src/sim-engine/model.ts';
+import { BODIES, MODE_LABELS, RANGES, editScene, fabricPlane, flowArrow, gravityArrow, sceneFromRun, sceneFromScenario, sensorLayout, toEngineConditions } from '../../src/sim-engine/scene3d.logic.ts';
 
 const read = async (p: string) => JSON.parse(await readFile(new URL(p, import.meta.url), 'utf8'));
 const catalog = parseCatalog(await read('../../src/data/catalog.v2.json'));
@@ -86,6 +87,21 @@ test('RF-25 · el tejido se dibuja a escala real (1 unidad = 10 cm) o con un tam
 test('RF-25 · las condiciones para el motor educativo se recortan a su contrato y sin flujo se usa 0 declarado', () => {
   const c = toEngineConditions(sceneFromRun(run('FLEX-005')));
   assert.deepEqual({p: Math.round(c.pressure * 10) / 10, o: c.oxygen, w: c.wind}, {p: 101.3, o: 21, w: 0});
-  const fast = toEngineConditions(editScene(sceneFromRun(run('SAFFIRE-V-2')), 'flow', 1.5));
+  // Recorte de seguridad: un estado construido fuera del contrato no llega al motor.
+  const s = sceneFromRun(run('SAFFIRE-V-2'));
+  const fast = toEngineConditions({...s, flow: {...s.flow, value: 1.5}});
   assert.equal(fast.wind, 0.35, 'el motor admite hasta 0,35 m/s');
+});
+
+test('RNF-06 · el HUD del laboratorio 3D usa el contrato del motor: un parámetro editado nunca se recorta en silencio', () => {
+  for (const k of ['oxygen', 'pressure', 'flow'] as const) {
+    const e = ENGINE_LIMITS[k === 'flow' ? 'wind' : k];
+    assert.deepEqual([RANGES[k].min, RANGES[k].max, RANGES[k].unit], [e.min, e.max, e.unit], k);
+  }
+  const s = sceneFromRun(run('SAFFIRE-V-2'));
+  assert.throws(() => editScene(s, 'flow', 1.5), /0–0,35|0–0.35/);
+  assert.throws(() => editScene(s, 'pressure', 10), /60–125/);
+  // Lo editable llega al motor sin cambios: lo que muestra el HUD es lo que calcula el motor.
+  const c = toEngineConditions(editScene(editScene(s, 'flow', 0.35), 'pressure', 60));
+  assert.deepEqual([c.wind, c.pressure], [0.35, 60]);
 });

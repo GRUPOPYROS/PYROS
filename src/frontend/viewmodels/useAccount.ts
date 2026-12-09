@@ -25,15 +25,16 @@ export function useAccount(server: ServerVM) {
   useEffect(() => { if (user) void loadItems(); else setItems([]); }, [user, loadItems]);
   useEffect(() => { if (user?.role === 'admin') void loadAdmin(); else setAdmin(null); }, [user, loadAdmin]);
 
-  async function run(label: string, fn: () => Promise<void>) {
+  const run = useCallback(async (label: string, fn: () => Promise<void>) => {
     setBusy(true); setStatus(label);
     try { await fn(); } catch (e) { setStatus(message(e, 'No se pudo completar la acción.')); } finally { setBusy(false); }
-  }
+  }, []);
+  const {refresh} = server;
+  const login = useCallback((credential: string) => run('Verificando tu identidad con Google…', async () => {
+    setUser((await api.loginGoogle(credential)).usuario); await refresh(); setStatus('Sesión iniciada.');
+  }), [api, refresh, run, setUser]);
   return {
-    user, items, status, busy, admin,
-    login: (credential: string) => run('Verificando tu identidad con Google…', async () => {
-      setUser((await api.loginGoogle(credential)).usuario); await server.refresh(); setStatus('Sesión iniciada.');
-    }),
+    user, items, status, busy, admin, login,
     logout: () => run('Cerrando sesión…', async () => { await api.logout(); setUser(null); await server.refresh(); setStatus('Sesión cerrada.'); }),
     acceptConsent: () => run('Guardando tu consentimiento…', async () => { setUser((await api.consent()).usuario); setStatus('Aviso aceptado: ya puedes guardar en el servidor.'); }),
     removeItem: (id: string) => run('Borrando el elemento…', async () => { await api.deleteItem(id); await loadItems(); setStatus('Elemento borrado.'); }),
