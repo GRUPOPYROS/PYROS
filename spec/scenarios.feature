@@ -413,6 +413,21 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Y nombra FLEX-006 con 9.6 s como la corrida que ardió más tiempo
     Y «gracias» recibe una respuesta corta sin datos de la pregunta anterior
 
+  @RF-55
+  Escenario: RF-55 Tendencia lineal con incertidumbre en una tabla PSI
+    Dado que abro «Datos y gráficas» en Análisis SI con la tabla PSI-69 de FLEX
+    Cuando marco «Mostrar tendencia lineal»
+    Entonces veo la recta y su banda del 95 % etiquetadas RESULTADO DEL MODELO
+    Y leo n, la pendiente con su intervalo del 95 %, r y R² con unidades
+    Y leo qué otras condiciones varían en esas filas y que la tendencia no indica causa
+
+  @RNF-18
+  Escenario: RNF-18 Abrir la demo pública sin instalar nada
+    Dado que se fusiona un cambio en main
+    Cuando termina el flujo de GitHub Pages
+    Entonces https://grupopyros.github.io/PYROS/ abre el inicio de PYROS
+    Y «Ver página local» de una fuente abre su ficha dentro de /PYROS/evidence/
+
   @RF-60
   Escenario: RF-60 Guardar una comparación en mi cuenta
     Dado un par guardado en el cuaderno local
