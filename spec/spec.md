@@ -127,6 +127,7 @@ Archivos: `model` = `test/sim-engine/model.test.ts`, `catalog` = `test/frontend/
 | RNF-12 | Usar PYROS en cualquier pantalla | e2e: «RNF-12 · sin desplazamiento horizontal, cabecera sin solapes y controles táctiles de 44 px de 320 a 2560 px» (incluye el inicio) y «RNF-12 · inicio de 320 a 2560 px: Pyro no abre su burbuja sobre el carrusel…»; unitaria: `test/frontend/tema-pyro.test.ts` (ayuda del inicio sin apertura automática) |
 | RNF-09 | Consultar la salud del servicio | api: «/api/health informa almacén, IA… con encabezados de seguridad» (log con ruta y estado, sin correo ni token) |
 | RF-55 | Tendencia lineal con incertidumbre en una tabla PSI | `test/frontend/tendencia.test.ts` (cuantiles t, Anscombe I, casos sin cálculo, PSI-69 real, texto sin causas); e2e: «RF-55 · …» (`test/e2e/centro.spec.ts`) |
+| RNF-18 | Abrir la demo pública sin instalar nada | `test/frontend/pages.test.ts` (flujo con acciones oficiales, base `/PYROS/`, permisos mínimos y enlaces locales con la base); comprobación manual en https://grupopyros.github.io/PYROS/ |
 
 
 ## RF-42 · Experiencia centrada en NASA
@@ -198,3 +199,10 @@ El reto pide analizar tendencias en los datos. Las gráficas de «Datos y gráfi
 | ID | Criterio verificable | Pruebas |
 | --- | --- | --- |
 | RF-55 | En la gráfica de una tabla PSI, la casilla «Mostrar tendencia lineal» (apagada por defecto) añade la recta de mínimos cuadrados y su banda de confianza del 95 % para la media, etiquetadas RESULTADO DEL MODELO. Muestra n, pendiente con su intervalo del 95 % (t de Student con n − 2 grados de libertad), intercepto, r, R² y error estándar residual, con unidades. Si el intervalo de la pendiente incluye el cero, lo dice. Lista las otras columnas que varían en esas filas (por ejemplo, combustible y presión) porque la recta no separa sus efectos. No se calcula con menos de tres filas o sin variación en X. El texto declara que describe una covariación en el rango observado: no habla de causas ni extrapola. | `test/frontend/tendencia.test.ts`; e2e «RF-55 · …» en `test/e2e/centro.spec.ts` |
+
+## RNF-18 · Demo pública en GitHub Pages
+La defensa necesita una dirección que abra PYROS sin instalar nada. El build estático ya funciona sin servidor; se publica con las acciones oficiales de GitHub Pages en cada push a `main`.
+
+| ID | Criterio verificable | Pruebas |
+| --- | --- | --- |
+| RNF-18 | El flujo `.github/workflows/pages.yml` se ejecuta en cada push a `main` y a mano. Instala con `npm ci`, compila con `--base=/PYROS/` y publica `dist/` con `actions/configure-pages`, `actions/upload-pages-artifact` y `actions/deploy-pages`. Solo tiene los permisos `contents: read`, `pages: write` e `id-token: write`. Los enlaces a las fichas locales de `public/evidence/` llevan la base del build, así que funcionan en `/PYROS/` y en la raíz. La demo pública no tiene API: la cuenta, el guardado en servidor y el asistente con modelo quedan desactivados, igual que en la demo local. | `test/frontend/pages.test.ts`; comprobación manual en la URL publicada |
