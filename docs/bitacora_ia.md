@@ -1132,3 +1132,7 @@ Verificación: lint y build correctos; 188/188 pruebas unitarias. Inicio y Centr
 **Cambios.** Codex corrigió el repositorio de la propuesta, actualizó el modelo de datos y enlazó la implementación y las mediciones del Web Worker. Aclaró el alcance de la presentación individual de Paula frente al ZIP publicado y actualizó el índice de evidencias. Retiró los marcadores `.gitkeep` prescindibles y la copia PDF de la [continuidad de la sesión](continuidad-v2.html). La demo de la entrega sigue en el release `v2.1`.
 
 **Comprobaciones.** En la auditoría previa, Codex descargó el ZIP de `v2.1` y comprobó en Chromium el guardado y la recuperación en IndexedDB, la ficha local de FLEX-005 y las dos cámaras, con la red externa bloqueada. También ejecutó el cliente MCP. Para este cierre reprodujo hasta el final los 31,64 segundos del video de respaldo en Chromium y comprobó el contenido del PowerPoint para identificar las funciones que pertenecen a los PRs de Paula.
+
+**Corrección en Windows.** La prueba RF-18 falló localmente porque esta versión de Node interpretaba el byte `0x96` como un carácter de control. La columna de tiempo quedaba clasificada como texto. Se incorporó la [corrección del PR #37](https://github.com/GRUPOPYROS/PYROS/commit/bd304109f52b34655b1371dbdadc36f0ef724e2d) y las 13 pruebas de ingestión pasaron. El cambio afecta la importación de archivos PSI. La demo sigue leyendo el JSON ya generado.
+
+**Integración.** Los cambios y la inspección de Codex se documentan en el [PR #44](https://github.com/GRUPOPYROS/PYROS/pull/44).
