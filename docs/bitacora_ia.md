@@ -1146,3 +1146,9 @@ Verificación: lint y build correctos; 188/188 pruebas unitarias. Inicio y Centr
 **Verificación.** Codex comprobó que el control `verificar` terminó correctamente para el commit `9b1dec0`. El PR conserva las salidas de la prueba en rojo y en verde, y registra que la ficha de FLEX-005 respondió HTTP 200 en la vista previa local bajo `/PYROS/`. La aprobación de Paula aparece en GitHub desde su propia cuenta. [Ejecución de CI](https://github.com/GRUPOPYROS/PYROS/actions/runs/48127049326) · [Revisión de Paula](https://github.com/GRUPOPYROS/PYROS/pull/43#pullrequestreview-6252452412)
 
 **Estado del despliegue.** Al registrar esta evidencia, el PR seguía abierto y la dirección de Pages respondía HTTP 404. La comprobación pública queda pendiente de la primera publicación. La demo de la entrega se puede ejecutar con el [ZIP de `v2.1`](https://github.com/GRUPOPYROS/PYROS/releases/download/v2.1/pyros-v2.1.zip) y el [video de respaldo](../evidencias/demo-recorrido.webm) está disponible en el repositorio.
+
+## 2026-12-08 · Codex · Actualización del video de respaldo
+
+**Solicitud.** Después de la defensa, Paula pidió sustituir la grabación anterior por un recorrido de la versión actual. Codex abrió el [ZIP publicado de `v2.1`](https://github.com/GRUPOPYROS/PYROS/releases/download/v2.1/pyros-v2.1.zip) y grabó la demo en Chromium con las conexiones externas bloqueadas.
+
+**Verificación.** El recorrido muestra una comparación con cita, el guardado y la recuperación tras recargar, el resumen y la gráfica PSI-69 de Análisis SI, las cámaras sincronizadas, el laboratorio 3D y una respuesta de Pyro con fuente. Codex reprodujo el archivo final hasta el cierre e inspeccionó fotogramas de cada paso. [Video actualizado](../evidencias/demo-recorrido.webm)

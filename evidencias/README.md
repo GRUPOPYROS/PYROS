@@ -4,7 +4,7 @@
 
 | Evidencia | Registro |
 |---|---|
-| Video de respaldo para la defensa | [Recorrido de la demo](demo-recorrido.webm) |
+| Video de respaldo grabado desde el ZIP de v2.1 | [Recorrido de un minuto](demo-recorrido.webm) |
 | CI de `main`, demo empaquetada e informe de cobertura | [Ejecución de GitHub Actions](https://github.com/GRUPOPYROS/PYROS/actions/runs/48105892208) |
 | Pruebas de navegador | [Escritorio y tableta emulada](v21-e2e.txt) |
 | Herramientas MCP y hooks del agente | [Consulta MCP](final-mcp-demo.txt) · [Pruebas de hooks](hooks-agente.txt) |
