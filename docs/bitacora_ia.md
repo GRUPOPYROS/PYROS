@@ -1136,3 +1136,13 @@ Verificación: lint y build correctos; 188/188 pruebas unitarias. Inicio y Centr
 **Corrección en Windows.** La prueba RF-18 falló localmente porque esta versión de Node interpretaba el byte `0x96` como un carácter de control. La columna de tiempo quedaba clasificada como texto. Se incorporó la [corrección del PR #37](https://github.com/GRUPOPYROS/PYROS/commit/bd304109f52b34655b1371dbdadc36f0ef724e2d) y las 13 pruebas de ingestión pasaron. El cambio afecta la importación de archivos PSI. La demo sigue leyendo el JSON ya generado.
 
 **Integración.** Los cambios y la inspección de Codex se documentan en el [PR #44](https://github.com/GRUPOPYROS/PYROS/pull/44).
+
+## 2026-12-08 · Codex · Evidencia de GitHub Pages (RNF-18)
+
+**Solicitud.** Paula pidió completar la bitácora pendiente del [PR #43](https://github.com/GRUPOPYROS/PYROS/pull/43) para el cierre de la entrega.
+
+**Trabajo registrado en el PR.** La descripción atribuye a Claude Code la preparación de la publicación y la configuración de GitHub Pages con autorización de Sebastián. El workflow compila la demo estática con `--base=/PYROS/`, publica `dist/` mediante las acciones oficiales de GitHub y ajusta los enlaces a las fichas locales de la NASA para que incluyan esa base. El workflow declara `contents: read`, `pages: write` e `id-token: write` y usa la identidad de la ejecución para publicar. La demo estática conserva el cuaderno local. Las funciones que requieren la API se ejecutan con el servidor de PYROS. [Cambios del PR #43](https://github.com/GRUPOPYROS/PYROS/pull/43/files)
+
+**Verificación.** Codex comprobó que el control `verificar` terminó correctamente para el commit `9b1dec0`. El PR conserva las salidas de la prueba en rojo y en verde, y registra que la ficha de FLEX-005 respondió HTTP 200 en la vista previa local bajo `/PYROS/`. La aprobación de Paula aparece en GitHub desde su propia cuenta. [Ejecución de CI](https://github.com/GRUPOPYROS/PYROS/actions/runs/48127049326) · [Revisión de Paula](https://github.com/GRUPOPYROS/PYROS/pull/43#pullrequestreview-6252452412)
+
+**Estado del despliegue.** Al registrar esta evidencia, el PR seguía abierto y la dirección de Pages respondía HTTP 404. La comprobación pública queda pendiente de la primera publicación. La demo de la entrega se puede ejecutar con el [ZIP de `v2.1`](https://github.com/GRUPOPYROS/PYROS/releases/download/v2.1/pyros-v2.1.zip) y el [video de respaldo](../evidencias/demo-recorrido.webm) está disponible en el repositorio.
