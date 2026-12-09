@@ -1,0 +1,42 @@
+TAP version 13
+# (node:17144) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RF-62 · la ruta conserva el orden del par y distingue una ruta de comparación inválida
+not ok 1 - RF-62 · la ruta conserva el orden del par y distingue una ruta de comparación inválida
+  ---
+  duration_ms: 4.4926
+  type: 'test'
+  location: 'C:\\FlutterProjects\\Prog.-Asistida-de-Aplicaciones\\ProyectoFinal\\PYROS-equipo\\test\\frontend\\inicio.test.ts:34:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + undefined
+    - [
+    -   'FLEX-006',
+    -   'FLEX-005'
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'FLEX-006'
+    1: 'FLEX-005'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/FlutterProjects/Prog.-Asistida-de-Aplicaciones/ProyectoFinal/PYROS-equipo/test/frontend/inicio.test.ts:37:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 566.678

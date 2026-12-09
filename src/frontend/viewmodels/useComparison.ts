@@ -4,13 +4,19 @@ import type { Experiment } from '../research';
 import { assignSlot, upsertHistory, type Pair, type Slot } from './comparison.logic';
 
 /** ViewModel del comparador: selección A/B, cuaderno persistente (IndexedDB) y avisos. */
-export function useComparison(records: Experiment[]) {
-  const [pair, setPair] = useState<Pair>([records[0].id, records[1].id]);
+export function useComparison(records: Experiment[], linked: Pair | null | undefined) {
+  const [pair, setPair] = useState<Pair>(linked ?? [records[0].id, records[1].id]);
   const [history, setHistory] = useState<SavedComparison[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
-  const interacted = useRef(false);
+  const interacted = useRef(!!linked);
+
+  useEffect(() => {
+    if (!linked) return;
+    interacted.current = true;
+    setPair(linked);
+  }, [linked]);
 
   useEffect(() => {
     let alive = true;

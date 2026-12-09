@@ -31,6 +31,18 @@ test('RF-38 · cada módulo tiene un hash que se lee y se escribe igual; un hash
   }
 });
 
+test('RF-62 · la ruta conserva el orden del par y distingue una ruta de comparación inválida', () => {
+  const known = new Set(['FLEX-005', 'FLEX-006']);
+  const route = parseHash('#comparador/FLEX-006/FLEX-005', known);
+  assert.deepEqual(route.comparison, ['FLEX-006', 'FLEX-005']);
+  assert.equal(toHash(route), '#comparador/FLEX-006/FLEX-005');
+  assert.equal(parseHash('#comparador/FLEX-005/FLEX-005', known).comparison, null);
+  assert.equal(parseHash('#comparador/FLEX-005/DESCONOCIDO', known).comparison, null);
+  assert.equal(parseHash('#comparador/FLEX-005/FLEX-006/extra', known).comparison, null);
+  assert.equal(parseHash('#comparador/FLEX-005/%zz', known).comparison, null);
+  assert.equal(parseHash('#comparador', known).comparison, undefined);
+});
+
 test('RF-39 · una tarjeta por programa del inventario, con su estado real en PYROS', () => {
   // Manifiesto con solo la tabla de FLEX: el estado de cada tarjeta no depende de qué más se haya ingerido.
   const cards = programCards(inventory, catalog, {...manifest, files: manifest.files.filter(f => f.psiId === 'PSI-69')});

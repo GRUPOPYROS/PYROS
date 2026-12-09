@@ -3,11 +3,12 @@
 import type { Catalog } from '../../data/schema.ts';
 import type { Inventory, Manifest } from '../../data/psi/inventory.ts';
 import { PROGRAM_IDS, psiUrl, type ProgramId } from '../../data/psi/programs.ts';
+import type { Pair } from './comparison.logic.ts';
 
 export { psiUrl };
 
 export type Page = 'inicio' | 'research' | 'centro' | 'explorer' | 'ranking' | 'scientist' | 'simulation' | 'datos' | 'cuenta' | 'pitch';
-export interface Route { page: Page; program: '' | ProgramId; view3d: boolean }
+export interface Route { page: Page; program: '' | ProgramId; view3d: boolean; comparison?: Pair | null }
 
 const SLUGS: Record<Page, string> = {
   inicio: 'inicio', research: 'comparador', centro: 'centro', explorer: 'explorar', ranking: 'escenarios',
@@ -17,9 +18,18 @@ const BY_SLUG = new Map(Object.entries(SLUGS).map(([page, slug]) => [slug, page 
 const HOME: Route = {page: 'inicio', program: '', view3d: false};
 
 /** «#explorar/FLEX» → Explorador filtrado por FLEX. Un hash desconocido abre el inicio; un programa desconocido se ignora. */
-export function parseHash(hash: string): Route {
+export function parseHash(hash: string, recordIds?: ReadonlySet<string>): Route {
+  const raw = hash.replace(/^#/, '');
+  if (raw.startsWith('comparador/')) {
+    let comparison: Pair | null = null;
+    try {
+      const [, a, b, extra] = raw.split('/').map(segment => decodeURIComponent(segment));
+      if (extra === undefined && a !== b && recordIds?.has(a) && recordIds.has(b)) comparison = [a, b];
+    } catch { /* Un enlace incompleto o mal codificado se muestra como inválido. */ }
+    return {page: 'research', program: '', view3d: false, comparison};
+  }
   let text: string;
-  try { text = decodeURIComponent(hash.replace(/^#/, '')); } catch { return HOME; }
+  try { text = decodeURIComponent(raw); } catch { return HOME; }
   const [slug = '', rawProgram = ''] = text.split('/');
   if (slug === 'jurado') return {...HOME, page: 'simulation'};
   if (slug === 'laboratorio-3d') return {...HOME, page: 'simulation', view3d: true};
@@ -30,6 +40,7 @@ export function parseHash(hash: string): Route {
 }
 export function toHash(r: Route): string {
   if (r.page === 'simulation' && r.view3d) return '#laboratorio-3d';
+  if (r.page === 'research' && r.comparison) return '#comparador/' + r.comparison.map(encodeURIComponent).join('/');
   return '#' + SLUGS[r.page] + (r.program ? '/' + r.program : '');
 }
 
