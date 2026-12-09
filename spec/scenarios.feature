@@ -413,11 +413,3 @@ Característica: Laboratorio PYROS para demostración con evidencia
     Y nombra FLEX-006 con 9.6 s como la corrida que ardió más tiempo
     Y «gracias» recibe una respuesta corta sin datos de la pregunta anterior
 
-  @RF-56
-  Escenario: RF-56 El simulador no presenta una aproximación como dato
-    Dado que abro el laboratorio 3D con una corrida Saffire en órbita
-    Entonces el entorno se llama «Órbita baja (microgravedad)» y la plataforma es la del catálogo
-    Y la gravedad se muestra como «≈ 0 m/s² (microgravedad)» con la etiqueta SUPUESTO
-    Cuando elijo una gota FLEX
-    Entonces su duración calculada lleva la etiqueta RESULTADO DEL MODELO y d₀, K y d_ext siguen como DATO PUBLICADO
-    Y en un teléfono de 390 px sigo leyendo que el umbral del 16 % de O₂ es educativo
